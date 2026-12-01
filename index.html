@@ -607,7 +607,7 @@
 
     textarea.auto-expand {
       resize: none;
-      min-height: 50px;
+      min-height: 40px;
     }
 
     input[type="text"].auto-expand {
@@ -1181,7 +1181,7 @@
           </div>
           <p class="step-guide" id="rGuideText">선택된 감정에 맞춘 몸·에너지 신호 버튼 5개입니다.</p>
           <div class="chip-group" id="bodySignals"></div>
-          <input type="text" id="rNote" class="auto-expand" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)" />
+          <textarea id="rNote" class="auto-expand" rows="1" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)"></textarea>
         </div>
 
         <!-- U: 이해하기 -->
@@ -1970,8 +1970,9 @@
     function autoResizeField(el) {
       if (!el) return;
       if (el.tagName === "TEXTAREA") {
+        const minH = el.id === "rNote" ? 40 : 50;
         el.style.height = "auto";
-        el.style.height = `${Math.max(50, el.scrollHeight)}px`;
+        el.style.height = `${Math.max(minH, el.scrollHeight)}px`;
       } else if (el.tagName === "INPUT" && el.type === "text") {
         const computed = getComputedStyle(el);
         const padX = (parseFloat(computed.paddingLeft) || 0) + (parseFloat(computed.paddingRight) || 0);
