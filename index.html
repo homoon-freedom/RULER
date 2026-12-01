@@ -16,6 +16,11 @@
       --radius: 14px;
       --shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
       --header-h: 54px;
+      --cell-w: 88px;
+      --cell-h: 72px;
+      --gap: 6px;
+      --vp-pad: 8px;
+      --meter-h: 392px;
     }
 
     * {
@@ -141,84 +146,81 @@
       margin-bottom: 10px;
     }
 
-    /* 세로축 왼쪽 라벨(아래 -> 위: 낮음, 활력, 높음) + 세로점수 + 슬라이딩 무드미터 */
+    /* 세로축 왼쪽 라벨(위 -> 아래: 높음, 활력, 낮음) + 세로점수 10개 + 슬라이딩 무드미터 */
     .meter-main-row {
       display: flex;
       align-items: stretch;
-      gap: 4px;
-      height: 330px;
+      gap: 5px;
+      height: var(--meter-h);
     }
 
     .y-axis-vertical-caption {
       width: 18px;
       flex-shrink: 0;
       writing-mode: vertical-rl;
-      transform: rotate(180deg);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.68rem;
       font-weight: 800;
       color: #334155;
-      padding: 4px 0;
+      padding: 6px 0;
       user-select: none;
     }
 
     .y-score-col {
-      width: 32px;
+      width: 34px;
       flex-shrink: 0;
       display: grid;
       grid-template-rows: repeat(10, 1fr);
-      gap: 2px;
+      gap: 3px;
+      padding: 1px 0;
     }
 
     .score-btn {
       padding: 0;
-      border-radius: 6px;
-      font-size: 0.68rem;
+      border-radius: 8px;
+      font-size: 0.7rem;
       font-weight: 800;
       border: 1px solid var(--border);
-      background: #f8fafc;
+      background: #ffffff;
       color: #334155;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
-    .score-btn.neg-x { background: #fff7ed; }
-    .score-btn.pos-x { background: #f0fdf4; }
-    .score-btn.pos-y { background: #fef2f2; }
-    .score-btn.neg-y { background: #eff6ff; }
     .score-btn.active {
       background: #0f172a;
       color: #ffffff;
       border-color: #0f172a;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
     }
 
     .mood-viewport {
       flex: 1;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
-      border-radius: 10px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: #f8fafc;
-      padding: 6px;
+      padding: var(--vp-pad);
       position: relative;
       touch-action: pan-x pan-y;
     }
 
     .mood-grid {
       display: grid;
-      grid-template-columns: repeat(10, 68px);
-      grid-auto-rows: 58px;
-      gap: 4px;
+      grid-template-columns: repeat(10, var(--cell-w));
+      grid-auto-rows: var(--cell-h);
+      gap: var(--gap);
       width: max-content;
     }
 
     .cell {
-      border-radius: 7px;
-      padding: 3px 2px;
+      border-radius: 12px;
+      padding: 5px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -226,55 +228,61 @@
       text-align: center;
       cursor: pointer;
       border: 2px solid transparent;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
       user-select: none;
     }
 
+    .cell.line-highlight {
+      box-shadow: inset 0 0 0 2.5px var(--line-ring, rgba(15, 23, 42, 0.45)), 0 0 8px var(--line-glow, transparent);
+    }
+
     .cell.selected {
-      border-color: #0f172a;
-      transform: scale(1.05);
+      border-color: var(--sel-border, #0f172a);
+      transform: scale(1.03);
       z-index: 3;
-      box-shadow: 0 0 0 2px #ffffff, 0 4px 10px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 0 0 2.5px var(--sel-ring, #ffffff), inset 0 0 0 2px var(--sel-border, #0f172a), 0 5px 14px rgba(15, 23, 42, 0.35);
     }
 
     .cell .ko {
-      font-size: 0.72rem;
+      font-size: 0.84rem;
       font-weight: 800;
-      line-height: 1.12;
+      line-height: 1.18;
       word-break: keep-all;
     }
 
     .cell .en {
-      font-size: 0.56rem;
-      opacity: 0.88;
+      font-size: 0.68rem;
+      opacity: 0.9;
       margin-top: 2px;
-      line-height: 1.05;
+      line-height: 1.1;
     }
 
-    /* 가로축(하단 이동) + 아래 라벨(낮음, 쾌적함, 높음) */
+    /* 가로축(하단 전체 10개 점수) + 아래 라벨(낮음, 쾌적함, 높음) */
     .x-bottom-area {
-      margin-top: 6px;
-      padding-left: 54px; /* 왼쪽 세로라벨(18px) + 세로점수(32px) + 간격(4px) 정렬 */
+      margin-top: 8px;
+      padding-left: 57px;
     }
 
     .x-score-bar {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
-      gap: 2px;
+      gap: 3px;
     }
 
     .x-score-bar .score-btn {
-      padding: 5px 0;
+      height: 32px;
+      width: 100%;
+      font-size: 0.7rem;
     }
 
     .x-axis-caption {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: #334155;
-      margin-top: 5px;
+      margin-top: 6px;
       padding: 0 2px;
     }
 
@@ -504,28 +512,28 @@
     <section class="card">
       <div class="section-title">
         <span>1. 무드 미터 (활력 · 쾌적함)</span>
-        <span style="font-size:0.7rem; color:var(--muted); font-weight:700;">상하좌우 슬라이드</span>
+        <span style="font-size:0.7rem; color:var(--muted); font-weight:700;">배경색 맞춤 라인 표시</span>
       </div>
-      <p class="section-sub">왼쪽 <strong>활력(+1~5 / -1~-5)</strong>과 아래 <strong>쾌적함(-5~-1 / +1~+5)</strong> 점수를 선택해 감정을 찾으세요.</p>
+      <p class="section-sub">왼쪽 <strong>활력</strong> 번호를 누른 뒤 아래 <strong>쾌적함</strong> 번호를 누르면 각각 해당 라인이 중앙에 옵니다.</p>
 
       <div class="meter-main-row">
-        <!-- 아래 -> 위 방향(rotate 180deg): flex-start가 아래(낮음), center가 가운데(활력), flex-end가 위(높음) -->
+        <!-- 위 -> 아래 방향: 높음, 활력, 낮음 -->
         <div class="y-axis-vertical-caption">
-          <span>낮음</span>
-          <span>활력</span>
           <span>높음</span>
+          <span>활력</span>
+          <span>낮음</span>
         </div>
 
-        <!-- 세로 점수 (+5 ~ +1, -1 ~ -5) -->
+        <!-- 한눈에 보이는 세로 점수 (+5 ~ +1, -1 ~ -5) -->
         <div class="y-score-col" id="yScoreCol"></div>
 
-        <!-- 내부 슬라이딩 무드 미터 -->
+        <!-- 내부 상하좌우 슬라이딩 무드 미터 -->
         <div class="mood-viewport" id="moodViewport">
           <div class="mood-grid" id="moodGrid"></div>
         </div>
       </div>
 
-      <!-- 가로축 점수 및 아래 라벨(낮음, 쾌적함, 높음) -->
+      <!-- 한눈에 보이는 가로축 점수 및 아래 라벨(낮음, 쾌적함, 높음) -->
       <div class="x-bottom-area">
         <div class="x-score-bar" id="xScoreBar"></div>
         <div class="x-axis-caption">
@@ -688,6 +696,11 @@
     ];
 
     const STORAGE_KEY = "ruler_mood_meter_mobile_v1";
+    const CELL_W = 88;
+    const CELL_H = 72;
+    const GAP = 6;
+    const VP_PAD = 8;
+
     let currentRow = null;
     let currentCol = null;
     let selectedCell = null;
@@ -697,33 +710,50 @@
       const distC = c < 5 ? (4 - c) : (c - 5);
       const intensity = (distR + distC) / 8;
 
-      let bg, color, quadName;
+      let bg, color, quadName, isDarkBg;
       if (r < 5 && c < 5) {
         quadName = "빨강(높은 활력·낮은 쾌적함)";
         const l = Math.round(74 - intensity * 36);
         bg = `hsl(2, 78%, ${l}%)`;
-        color = l < 55 ? "#ffffff" : "#450a0a";
+        isDarkBg = l < 56;
+        color = isDarkBg ? "#ffffff" : "#450a0a";
       } else if (r < 5 && c >= 5) {
         quadName = "노랑(높은 활력·높은 쾌적함)";
         const l = Math.round(80 - intensity * 30);
         bg = `hsl(44, 94%, ${l}%)`;
+        isDarkBg = false;
         color = "#422006";
       } else if (r >= 5 && c < 5) {
         quadName = "파랑(낮은 활력·낮은 쾌적함)";
         const l = Math.round(74 - intensity * 36);
         bg = `hsl(214, 72%, ${l}%)`;
-        color = l < 55 ? "#ffffff" : "#172554";
+        isDarkBg = l < 56;
+        color = isDarkBg ? "#ffffff" : "#172554";
       } else {
         quadName = "초록(낮은 활력·높은 쾌적함)";
         const l = Math.round(74 - intensity * 38);
         bg = `hsl(138, 56%, ${l}%)`;
-        color = l < 52 ? "#ffffff" : "#052e16";
+        isDarkBg = l < 54;
+        color = isDarkBg ? "#ffffff" : "#052e16";
       }
+
+      const lineRing = isDarkBg
+        ? "rgba(255, 255, 255, 0.78)"
+        : "rgba(15, 23, 42, 0.58)";
+      const lineGlow = isDarkBg
+        ? "rgba(255, 255, 255, 0.22)"
+        : "rgba(15, 23, 42, 0.14)";
+      const selBorder = isDarkBg ? "#ffffff" : "#0f172a";
+      const selRing = isDarkBg ? "rgba(15, 23, 42, 0.75)" : "#ffffff";
 
       return {
         bg,
         color,
         quadName,
+        lineRing,
+        lineGlow,
+        selBorder,
+        selRing,
         energyScore: Y_SCORES[r],
         pleasantScore: X_SCORES[c]
       };
@@ -738,7 +768,7 @@
       X_SCORES.forEach((score, c) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `score-btn ${score < 0 ? "neg-x" : "pos-x"}`;
+        btn.className = "score-btn";
         btn.dataset.col = c;
         btn.textContent = score > 0 ? `+${score}` : `${score}`;
         btn.onclick = () => onSelectX(c);
@@ -748,7 +778,7 @@
       Y_SCORES.forEach((score, r) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `score-btn ${score > 0 ? "pos-y" : "neg-y"}`;
+        btn.className = "score-btn";
         btn.dataset.row = r;
         btn.textContent = score > 0 ? `+${score}` : `${score}`;
         btn.onclick = () => onSelectY(r);
@@ -769,26 +799,60 @@
           div.dataset.col = c;
           div.style.backgroundColor = style.bg;
           div.style.color = style.color;
+          div.style.setProperty("--line-ring", style.lineRing);
+          div.style.setProperty("--line-glow", style.lineGlow);
+          div.style.setProperty("--sel-border", style.selBorder);
+          div.style.setProperty("--sel-ring", style.selRing);
           div.innerHTML = `<span class="ko">${item.ko}</span><span class="en">${item.en}</span>`;
-          div.onclick = () => applyCoordinates(r, c, true);
+          div.onclick = () => applyCoordinates(r, c, { alignY: true, alignX: true });
           grid.appendChild(div);
         });
       });
     }
 
+    function centerRowLine(r) {
+      const vp = document.getElementById("moodViewport");
+      if (!vp || r === null || r === undefined) return;
+
+      const rowStep = CELL_H + GAP;
+      const rowCenterInContent = VP_PAD + r * rowStep + CELL_H / 2;
+      const targetTop = Math.round(rowCenterInContent - vp.clientHeight / 2);
+      const maxTop = Math.max(0, vp.scrollHeight - vp.clientHeight);
+
+      vp.scrollTo({
+        top: Math.max(0, Math.min(maxTop, targetTop)),
+        left: vp.scrollLeft,
+        behavior: "smooth"
+      });
+    }
+
+    function centerColLine(c) {
+      const vp = document.getElementById("moodViewport");
+      if (!vp || c === null || c === undefined) return;
+
+      const colStep = CELL_W + GAP;
+      const colCenterInContent = VP_PAD + c * colStep + CELL_W / 2;
+      const targetLeft = Math.round(colCenterInContent - vp.clientWidth / 2);
+      const maxLeft = Math.max(0, vp.scrollWidth - vp.clientWidth);
+
+      vp.scrollTo({
+        top: vp.scrollTop,
+        left: Math.max(0, Math.min(maxLeft, targetLeft)),
+        behavior: "smooth"
+      });
+    }
+
     function onSelectY(r) {
-      currentRow = r;
-      if (currentCol === null) currentCol = 4;
-      applyCoordinates(currentRow, currentCol, true);
+      const nextCol = currentCol !== null ? currentCol : 5;
+      applyCoordinates(r, nextCol, { alignY: true, alignX: false });
     }
 
     function onSelectX(c) {
-      currentCol = c;
-      if (currentRow === null) currentRow = 4;
-      applyCoordinates(currentRow, currentCol, true);
+      const nextRow = currentRow !== null ? currentRow : 6;
+      applyCoordinates(nextRow, c, { alignY: false, alignX: true });
     }
 
-    function applyCoordinates(r, c, scrollIntoView = false) {
+    function applyCoordinates(r, c, alignOpts = { alignY: false, alignX: false }) {
       currentRow = r;
       currentCol = c;
 
@@ -799,13 +863,23 @@
         btn.classList.toggle("active", Number(btn.dataset.col) === c);
       });
 
-      document.querySelectorAll(".cell.selected").forEach(el => el.classList.remove("selected"));
-      const cellEl = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
-      if (cellEl) {
-        cellEl.classList.add("selected");
-        if (scrollIntoView) {
-          cellEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      document.querySelectorAll(".cell").forEach(el => {
+        const er = Number(el.dataset.row);
+        const ec = Number(el.dataset.col);
+        el.classList.remove("selected", "line-highlight");
+        if (er === r || ec === c) {
+          el.classList.add("line-highlight");
         }
+        if (er === r && ec === c) {
+          el.classList.add("selected");
+        }
+      });
+
+      if (alignOpts.alignY) {
+        centerRowLine(r);
+      }
+      if (alignOpts.alignX) {
+        centerColLine(c);
       }
 
       const item = MOOD_DATA[r][c];
@@ -897,7 +971,7 @@
     function restoreEntryToForm(rec) {
       document.getElementById("entryDate").value = rec.date;
       document.getElementById("entryTimeSlot").value = rec.timeSlot;
-      applyCoordinates(rec.emotion.r, rec.emotion.c, true);
+      applyCoordinates(rec.emotion.r, rec.emotion.c, { alignY: true, alignX: true });
       setActiveChips("bodySignals", rec.bodySignals || []);
       document.getElementById("rNote").value = rec.rNote || "";
       document.getElementById("uNote").value = rec.uNote || "";
@@ -1003,6 +1077,8 @@
     renderAxisSelectors();
     renderGrid();
     renderHistory();
+
+    requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
   </script>
 </body>
 </html>
