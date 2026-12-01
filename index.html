@@ -98,6 +98,7 @@
       font-weight: 800;
       cursor: pointer;
       transition: all 0.12s ease;
+      flex-shrink: 0;
     }
 
     .icon-btn:hover {
@@ -174,6 +175,50 @@
       background: #eff6ff;
       border-color: #93c5fd;
       color: #1d4ed8;
+    }
+
+    .mini-icon-btn.danger {
+      color: #dc2626;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .mini-icon-btn.danger:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .history-icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .history-icon-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .history-icon-btn.danger {
+      color: #dc2626;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .history-icon-btn.danger:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
     }
 
     button {
@@ -376,6 +421,7 @@
       padding: 0 2px;
     }
 
+    /* 무드 미터 하단 선택된 감정 배너 */
     .selected-banner {
       margin-top: 10px;
       padding: 10px 12px;
@@ -383,36 +429,27 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .selected-banner-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.2;
     }
 
     .selected-badge {
       display: inline-flex;
       align-items: center;
-      padding: 5px 11px;
+      justify-content: center;
+      padding: 5px 12px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.86rem;
-    }
-
-    .banner-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .coord-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #334155;
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 4px 9px;
-      border-radius: 999px;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     /* RULER 폼 */
@@ -424,7 +461,6 @@
 
     .date-bar {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
       align-items: center;
       justify-content: space-between;
@@ -434,13 +470,27 @@
 
     .date-bar input[type="date"],
     .date-bar select {
-      padding: 6px 8px;
+      height: 34px;
+      padding: 0 8px;
       border-radius: 8px;
       border: 1px solid var(--border);
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--text);
       background: #fff;
+    }
+
+    .edit-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 5px 10px;
+      border-radius: 8px;
     }
 
     .ruler-step {
@@ -608,21 +658,49 @@
       background: #fff;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .history-top {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 6px;
-      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .history-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
     }
 
     .history-meta {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--muted);
       font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .history-emotion-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .history-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .history-body {
@@ -885,13 +963,6 @@
       font-weight: 700;
     }
 
-    .glossary-toggle-hint {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-left: 4px;
-    }
-
     .glossary-desc {
       font-size: 0.78rem;
       color: #334155;
@@ -1060,14 +1131,8 @@
       </div>
 
       <div class="selected-banner">
-        <div>
-          <span style="font-size:0.7rem; color:var(--muted); display:block; margin-bottom:3px;">선택된 감정 (L: 명명하기)</span>
-          <div class="selected-badge" id="selectedBadge">점수 또는 칸을 선택하세요</div>
-        </div>
-        <div class="banner-right">
-          <div class="coord-pill" id="selectedCoord">활력: - / 쾌적함: -</div>
-          <button type="button" onclick="openCurrentEmotionModal()" style="font-size:0.72rem; padding:4px 9px;">책 해설</button>
-        </div>
+        <span class="selected-banner-label">선택된 감정 (L: 명명하기)</span>
+        <div class="selected-badge" id="selectedBadge">점수 또는 칸을 선택하세요</div>
       </div>
     </section>
 
@@ -1089,7 +1154,20 @@
               <option value="감정 흔들릴 때">감정 흔들릴 때</option>
             </select>
           </div>
-          <button type="button" class="primary" onclick="saveEntry()">기록 저장</button>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <button type="button" id="cancelEditRecordBtn" class="mini-icon-btn" style="display:none;" onclick="cancelEditRecord()" title="수정 취소" aria-label="수정 취소">✕</button>
+            <button type="button" class="icon-btn save-icon" onclick="saveEntry()" title="기록 저장" aria-label="기록 저장">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="recordEditNotice" class="edit-mode-badge" style="display:none;">
+          <span>선택한 기록을 수정 중입니다. 저장 아이콘을 누르면 반영됩니다.</span>
         </div>
 
         <!-- R: 인식하기 -->
@@ -1241,7 +1319,7 @@
     </div>
   </div>
 
-  <!-- 클립보드 직접 붙여넣기 보조 모달창 (브라우저 클립보드 권한 차단 시 대비) -->
+  <!-- 클립보드 직접 붙여넣기 보조 모달창 -->
   <div class="modal-backdrop" id="pasteFallbackModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pasteFallbackTitle">
       <div class="modal-header">
@@ -1442,6 +1520,7 @@
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
             </button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
           </div>
         </div>
 
@@ -1474,6 +1553,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const EDIT_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+    const TRASH_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
+
     const Y_SCORES = [5, 4, 3, 2, 1, -1, -2, -3, -4, -5];
     const X_SCORES = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
 
@@ -1671,6 +1753,7 @@
     let selectedCell = null;
     let lastModalData = null;
     let expandedGlossaryIds = new Set();
+    let editingRecordId = null;
 
     function getCellStyle(r, c) {
       const distR = r < 5 ? (4 - r) : (r - 5);
@@ -1921,7 +2004,6 @@
       });
     }
 
-    // 《감정의 발견》 용어 & 설명 노트 CRUD + 클립보드 붙여넣기 + JSON 불러오기
     function loadGlossary() {
       try {
         const raw = localStorage.getItem(GLOSSARY_STORAGE_KEY);
@@ -1979,7 +2061,6 @@
         return false;
       }
 
-      // 1) JSON 형식 파싱 시도
       try {
         const parsed = JSON.parse(cleaned);
         const target = Array.isArray(parsed)
@@ -1997,10 +2078,9 @@
           return true;
         }
       } catch {
-        // JSON이 아니면 아래 일반 텍스트 파싱 진행
+        // 일반 텍스트 파싱 진행
       }
 
-      // 2) 일반 텍스트 파싱 (레이블 형식 또는 줄바꿈 형식)
       const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let term = "";
       let sub = "";
@@ -2082,7 +2162,7 @@
             return;
           }
         } catch {
-          // 권한 거부 시 아래 보조 모달 오픈
+          // 권한 거부 시 보조 모달 오픈
         }
       }
       openPasteFallbackModal();
@@ -2303,7 +2383,7 @@
         const isExpanded = expandedGlossaryIds.has(String(item.id));
         const detailText = (item.detail && item.detail.trim())
           ? item.detail.trim()
-          : "등록된 상세 설명이 없습니다. 우측 '수정' 버튼을 눌러 상세 설명을 추가해 보세요.";
+          : "등록된 상세 설명이 없습니다. 우측 수정 아이콘을 눌러 상세 설명을 추가해 보세요.";
 
         const div = document.createElement("div");
         div.className = `glossary-item${isExpanded ? " expanded" : ""}`;
@@ -2318,11 +2398,10 @@
             `<div>` +
               `<span class="glossary-term">${escapeHTML(item.term)}</span>` +
               `${item.sub ? `<span class="glossary-sub"> · ${escapeHTML(item.sub)}</span>` : ""}` +
-              `<span class="glossary-toggle-hint">${isExpanded ? "▲ 접기" : "▼ 상세"}</span>` +
             `</div>` +
             `<div class="glossary-actions">` +
-              `<button type="button" style="padding:2px 6px; font-size:0.68rem;" onclick="editGlossaryItem(${item.id}, event)">수정</button>` +
-              `<button type="button" class="danger" style="padding:2px 6px; font-size:0.68rem;" onclick="deleteGlossaryItem(${item.id}, event)">삭제</button>` +
+              `<button type="button" class="mini-icon-btn" title="수정" aria-label="수정" onclick="editGlossaryItem(${item.id}, event)">${EDIT_ICON_SVG}</button>` +
+              `<button type="button" class="mini-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteGlossaryItem(${item.id}, event)">${TRASH_ICON_SVG}</button>` +
             `</div>` +
           `</div>` +
           `<div class="glossary-desc">${escapeHTML(item.desc)}</div>` +
@@ -2388,6 +2467,8 @@
     function clearAllRecords() {
       if (!confirm("저장된 모든 RULER 기록을 삭제할까요?")) return;
       saveRecords([]);
+      editingRecordId = null;
+      updateRecordEditUI();
       renderHistory();
       closeSettingsModal();
       showToast("모든 기록을 삭제했습니다.");
@@ -2662,11 +2743,9 @@
       };
 
       const badge = document.getElementById("selectedBadge");
-      badge.textContent = `${profile.ko} (${profile.en})`;
+      badge.textContent = `${profile.ko} (${profile.eTxt}, ${profile.pTxt})`;
       badge.style.backgroundColor = profile.bg;
       badge.style.color = profile.color;
-
-      document.getElementById("selectedCoord").textContent = `활력 ${profile.eTxt} / 쾌적함 ${profile.pTxt}`;
 
       const lInput = document.getElementById("lNote");
       lInput.value = `${profile.ko} (${profile.en})`;
@@ -2701,6 +2780,18 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
+    function updateRecordEditUI() {
+      const isEditing = editingRecordId !== null;
+      document.getElementById("cancelEditRecordBtn").style.display = isEditing ? "inline-flex" : "none";
+      document.getElementById("recordEditNotice").style.display = isEditing ? "inline-flex" : "none";
+    }
+
+    function cancelEditRecord() {
+      editingRecordId = null;
+      updateRecordEditUI();
+      showToast("기록 수정을 취소했습니다.");
+    }
+
     function saveEntry() {
       if (!selectedCell) {
         showToast("활력·쾌적함 점수 또는 감정 칸을 먼저 선택하세요.");
@@ -2708,6 +2799,34 @@
       }
 
       const lVal = document.getElementById("lNote").value.trim() || `${selectedCell.ko} (${selectedCell.en})`;
+      const records = loadRecords();
+
+      if (editingRecordId !== null) {
+        const idx = records.findIndex(item => item.id === editingRecordId);
+        if (idx !== -1) {
+          records[idx] = {
+            ...records[idx],
+            date: document.getElementById("entryDate").value || getTodayString(),
+            timeSlot: document.getElementById("entryTimeSlot").value,
+            emotion: selectedCell,
+            bodySignals: getActiveChips("bodySignals"),
+            rNote: document.getElementById("rNote").value.trim(),
+            uNote: document.getElementById("uNote").value.trim(),
+            lNote: lVal,
+            eNote: document.getElementById("eNote").value.trim(),
+            regStrategies: getActiveChips("regStrategies"),
+            regNote: document.getElementById("regNote").value.trim()
+          };
+          saveRecords(records);
+          editingRecordId = null;
+          updateRecordEditUI();
+          renderHistory();
+          showToast("RULER 기록을 수정했습니다.");
+          return;
+        }
+        editingRecordId = null;
+        updateRecordEditUI();
+      }
 
       const record = {
         id: Date.now(),
@@ -2723,7 +2842,6 @@
         regNote: document.getElementById("regNote").value.trim()
       };
 
-      const records = loadRecords();
       records.unshift(record);
       saveRecords(records);
       renderHistory();
@@ -2731,14 +2849,25 @@
     }
 
     function deleteEntry(id, e) {
-      e.stopPropagation();
+      if (e) e.stopPropagation();
       if (!confirm("이 기록을 삭제할까요?")) return;
+      if (editingRecordId === id) {
+        editingRecordId = null;
+        updateRecordEditUI();
+      }
       saveRecords(loadRecords().filter(item => item.id !== id));
       renderHistory();
       showToast("기록을 삭제했습니다.");
     }
 
-    function restoreEntryToForm(rec) {
+    function editEntry(id, e) {
+      if (e) e.stopPropagation();
+      const rec = loadRecords().find(item => item.id === id);
+      if (!rec) return;
+
+      editingRecordId = rec.id;
+      updateRecordEditUI();
+
       document.getElementById("entryDate").value = rec.date;
       document.getElementById("entryTimeSlot").value = rec.timeSlot;
       applyCoordinates(rec.emotion.r, rec.emotion.c, { alignY: true, alignX: true });
@@ -2760,7 +2889,7 @@
       [rEl, uEl, lEl, eEl, regEl].forEach(autoResizeField);
 
       window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast("기록을 불러왔습니다.");
+      showToast("수정할 기록을 불러왔습니다.");
     }
 
     function renderHistory() {
@@ -2779,7 +2908,7 @@
       records.forEach(rec => {
         const div = document.createElement("div");
         div.className = "history-item";
-        div.onclick = () => restoreEntryToForm(rec);
+        div.onclick = (e) => editEntry(rec.id, e);
 
         const bodyTxt = [...(rec.bodySignals || []), rec.rNote].filter(Boolean).join(", ") || "-";
         const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
@@ -2789,13 +2918,16 @@
 
         div.innerHTML = `
           <div class="history-top">
-            <span class="selected-badge" style="background:${rec.emotion.bg}; color:${rec.emotion.color}; font-size:0.76rem; padding:3px 9px;">
+            <div class="history-date-row">
+              <span class="history-meta">${rec.date} · ${rec.timeSlot}</span>
+              <div class="history-actions-row">
+                <button type="button" class="history-icon-btn" title="수정" aria-label="수정" onclick="editEntry(${rec.id}, event)">${EDIT_ICON_SVG}</button>
+                <button type="button" class="history-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteEntry(${rec.id}, event)">${TRASH_ICON_SVG}</button>
+              </div>
+            </div>
+            <span class="history-emotion-badge" style="background:${rec.emotion.bg}; color:${rec.emotion.color};">
               ${rec.emotion.ko} (${eTxt}, ${pTxt})
             </span>
-            <div style="display:flex; align-items:center; gap:5px;">
-              <span class="history-meta">${rec.date} · ${rec.timeSlot}</span>
-              <button type="button" class="danger" style="padding:2px 6px; font-size:0.7rem;" onclick="deleteEntry(${rec.id}, event)">삭제</button>
-            </div>
           </div>
           <div class="history-body">
             <div><strong>[R]</strong> ${escapeHTML(bodyTxt)}</div>
@@ -2881,7 +3013,9 @@
       }
     });
 
-    document.getElementById("entryDate").value = getTodayString();
+    const todayStr = getTodayString();
+    document.getElementById("entryDate").value = todayStr;
+    document.getElementById("filterDate").value = todayStr;
     renderAxisSelectors();
     renderGrid();
     renderHistory();
