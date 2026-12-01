@@ -79,7 +79,101 @@
 
     .header-actions {
       display: flex;
-      gap: 5px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.save-icon {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .icon-btn.save-icon:hover {
+      background: var(--primary-hover);
+    }
+
+    .action-icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .action-icon-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .action-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-icon-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .action-icon-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .mini-icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
     }
 
     button {
@@ -132,12 +226,12 @@
     }
 
     .section-title {
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 3px;
+      margin-bottom: 10px;
     }
 
     .section-sub {
@@ -232,7 +326,6 @@
       user-select: none;
     }
 
-    /* 선택된 감정 셀에만 테두리 표시 */
     .cell.selected {
       border-color: var(--sel-border, #0f172a);
       transform: scale(1.03);
@@ -305,6 +398,13 @@
       font-size: 0.86rem;
     }
 
+    .banner-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .coord-pill {
       font-size: 0.74rem;
       font-weight: 700;
@@ -353,8 +453,16 @@
     .step-header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 7px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .step-title-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
     }
 
     .step-letter {
@@ -376,24 +484,88 @@
       font-size: 0.84rem;
     }
 
+    .step-help-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-help-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
     .step-guide {
       font-size: 0.73rem;
       color: var(--muted);
       margin-bottom: 7px;
     }
 
-    textarea, input[type="text"] {
+    .input-with-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .input-with-btn .auto-expand {
+      flex: 1;
+    }
+
+    .inline-modal-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: #1e3a8a;
+      border: 1px solid #c7d2fe;
+    }
+
+    .inline-modal-btn:hover {
+      background: #e0e7ff;
+    }
+
+    textarea.auto-expand,
+    input[type="text"].auto-expand {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 9px;
+      padding: 8px 10px;
       font-size: 0.82rem;
+      line-height: 1.45;
       color: var(--text);
       background: #fff;
-      resize: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: pre-wrap;
     }
 
-    textarea:focus, input[type="text"]:focus {
+    textarea.auto-expand {
+      resize: none;
+      min-height: 50px;
+    }
+
+    input[type="text"].auto-expand {
+      min-height: 36px;
+    }
+
+    textarea.auto-expand:focus,
+    input[type="text"].auto-expand:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
@@ -461,6 +633,342 @@
       gap: 3px;
     }
 
+    /* 모달창 공통 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 300;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      padding: 15px 16px 13px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .modal-emotion-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .modal-emotion-sub {
+      font-size: 0.75rem;
+      opacity: 0.88;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .modal-close-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: inherit;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 14px 16px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 0.82rem;
+      color: #1e293b;
+    }
+
+    .modal-block {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #f8fafc;
+    }
+
+    .modal-block-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .meta-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .book-quote {
+      border-left: 3px solid #0f172a;
+      background: #ffffff;
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.78rem;
+      color: #334155;
+      margin-bottom: 7px;
+      line-height: 1.5;
+    }
+
+    .book-quote cite {
+      display: block;
+      font-style: normal;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .quick-reg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-reg-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      text-align: left;
+    }
+
+    .quick-reg-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .guide-list {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.79rem;
+      color: #1e293b;
+    }
+
+    .guide-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .guide-tab-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+
+    .guide-tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* 용어 사전 모달 전용 스타일 */
+    .glossary-form {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .glossary-form-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .glossary-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .glossary-item:hover {
+      border-color: #94a3b8;
+    }
+
+    .glossary-item.expanded {
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+    }
+
+    .glossary-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .glossary-term {
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #0f172a;
+    }
+
+    .glossary-sub {
+      font-size: 0.71rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .glossary-toggle-hint {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-left: 4px;
+    }
+
+    .glossary-desc {
+      font-size: 0.78rem;
+      color: #334155;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .glossary-detail-box {
+      margin-top: 4px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border-left: 3px solid var(--primary);
+      font-size: 0.77rem;
+      color: #1e293b;
+      line-height: 1.52;
+    }
+
+    .glossary-detail-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-bottom: 4px;
+    }
+
+    .glossary-detail-text {
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+
+    .glossary-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .settings-action-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .settings-row-info strong {
+      display: block;
+      font-size: 0.8rem;
+      color: #0f172a;
+    }
+
+    .settings-row-info span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .modal-footer {
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      background: #ffffff;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -475,7 +983,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 200;
+      z-index: 400;
       white-space: nowrap;
     }
 
@@ -498,9 +1006,26 @@
       <span>무드 미터 & RULER</span>
     </div>
     <div class="header-actions">
-      <button type="button" onclick="exportJSON()">백업</button>
-      <button type="button" onclick="document.getElementById('importFile').click()">복원</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      <button type="button" class="icon-btn" onclick="openGlossaryModal()" title="감정의 발견 용어 & 설명 노트" aria-label="감정의 발견 용어 노트">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" onclick="openGuideModal('book')" title="도움말·책 요약·사용법" aria-label="도움말">?</button>
+      <button type="button" class="icon-btn save-icon" onclick="saveEntry()" title="기록 저장" aria-label="저장">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" onclick="openSettingsModal()" title="설정(백업·복원)" aria-label="설정">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -508,29 +1033,23 @@
     <!-- 1. 모바일 슬라이딩 무드 미터 -->
     <section class="card">
       <div class="section-title">
-        <span>1. 무드 미터 (활력 · 쾌적함)</span>
-        <span style="font-size:0.7rem; color:var(--muted); font-weight:700;">선택 감정 테두리 표시</span>
+        <span>1. 무드 미터(활력 · 쾌적함)</span>
       </div>
-      <p class="section-sub">왼쪽 <strong>활력</strong> 번호를 누른 뒤 아래 <strong>쾌적함</strong> 번호를 누르면 각각 해당 라인이 중앙에 옵니다.</p>
 
       <div class="meter-main-row">
-        <!-- 위 -> 아래 방향: 높음, 활력, 낮음 -->
         <div class="y-axis-vertical-caption">
           <span>높음</span>
           <span>활력</span>
           <span>낮음</span>
         </div>
 
-        <!-- 한눈에 보이는 세로 점수 (+5 ~ +1, -1 ~ -5) -->
         <div class="y-score-col" id="yScoreCol"></div>
 
-        <!-- 내부 상하좌우 슬라이딩 무드 미터 -->
         <div class="mood-viewport" id="moodViewport">
           <div class="mood-grid" id="moodGrid"></div>
         </div>
       </div>
 
-      <!-- 한눈에 보이는 가로축 점수 및 아래 라벨(낮음, 쾌적함, 높음) -->
       <div class="x-bottom-area">
         <div class="x-score-bar" id="xScoreBar"></div>
         <div class="x-axis-caption">
@@ -545,7 +1064,10 @@
           <span style="font-size:0.7rem; color:var(--muted); display:block; margin-bottom:3px;">선택된 감정 (L: 명명하기)</span>
           <div class="selected-badge" id="selectedBadge">점수 또는 칸을 선택하세요</div>
         </div>
-        <div class="coord-pill" id="selectedCoord">활력: - / 쾌적함: -</div>
+        <div class="banner-right">
+          <div class="coord-pill" id="selectedCoord">활력: - / 쾌적함: -</div>
+          <button type="button" onclick="openCurrentEmotionModal()" style="font-size:0.72rem; padding:4px 9px;">책 해설</button>
+        </div>
       </div>
     </section>
 
@@ -570,65 +1092,79 @@
           <button type="button" class="primary" onclick="saveEntry()">기록 저장</button>
         </div>
 
+        <!-- R: 인식하기 -->
         <div class="ruler-step">
           <div class="step-header">
-            <span class="step-letter">R</span>
-            <span class="step-title">인식하기 (Recognizing)</span>
+            <div class="step-title-left">
+              <span class="step-letter">R</span>
+              <span class="step-title">인식하기 (Recognizing)</span>
+            </div>
+            <button type="button" class="step-help-btn" onclick="openRulerStepModal('R1')" title="인식하기 상세 설명" aria-label="인식하기 상세 설명">?</button>
           </div>
-          <p class="step-guide">지금 몸의 반응이나 에너지 상태를 체크하세요.</p>
-          <div class="chip-group" id="bodySignals">
-            <span class="chip" onclick="toggleChip(this)">심장 두근거림</span>
-            <span class="chip" onclick="toggleChip(this)">어깨·목 긴장</span>
-            <span class="chip" onclick="toggleChip(this)">가슴 답답함</span>
-            <span class="chip" onclick="toggleChip(this)">피로·무기력</span>
-            <span class="chip" onclick="toggleChip(this)">호흡 편안함</span>
-            <span class="chip" onclick="toggleChip(this)">몸이 가볍고 활기참</span>
-          </div>
-          <input type="text" id="rNote" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)" />
+          <p class="step-guide" id="rGuideText">선택된 감정에 맞춘 몸·에너지 신호 버튼 5개입니다.</p>
+          <div class="chip-group" id="bodySignals"></div>
+          <input type="text" id="rNote" class="auto-expand" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)" />
         </div>
 
+        <!-- U: 이해하기 -->
         <div class="ruler-step">
           <div class="step-header">
-            <span class="step-letter">U</span>
-            <span class="step-title">이해하기 (Understanding)</span>
+            <div class="step-title-left">
+              <span class="step-letter">U</span>
+              <span class="step-title">이해하기 (Understanding)</span>
+            </div>
+            <button type="button" class="step-help-btn" onclick="openRulerStepModal('U')" title="이해하기 상세 설명" aria-label="이해하기 상세 설명">?</button>
           </div>
           <p class="step-guide">원인과 생각·행동 결과를 점검해 보세요.</p>
-          <textarea id="uNote" rows="2" placeholder="무엇 때문에 이 감정이 생겼고, 어떤 생각·행동으로 이어지려 하나요?"></textarea>
+          <textarea id="uNote" class="auto-expand" rows="2" placeholder="무엇 때문에 이 감정이 생겼고, 어떤 생각·행동으로 이어지려 하나요?"></textarea>
         </div>
 
+        <!-- L: 이름 붙이기 -->
         <div class="ruler-step">
           <div class="step-header">
-            <span class="step-letter">L</span>
-            <span class="step-title">이름 붙이기 (Labeling)</span>
+            <div class="step-title-left">
+              <span class="step-letter">L</span>
+              <span class="step-title">이름 붙이기 (Labeling)</span>
+            </div>
+            <button type="button" class="step-help-btn" onclick="openRulerStepModal('L')" title="이름 붙이기 상세 설명" aria-label="이름 붙이기 상세 설명">?</button>
           </div>
-          <p class="step-guide">무드 미터 선택 감정이 자동 입력됩니다.</p>
-          <input type="text" id="lNote" placeholder="감정 단어" />
+          <div class="input-with-btn">
+            <input type="text" id="lNote" class="auto-expand" placeholder="감정 단어" />
+            <button type="button" class="inline-modal-btn" onclick="openLabeledEmotionModal()" title="감정 해설 모달 열기" aria-label="감정 해설 모달 열기">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
+        <!-- E: 표현하기 -->
         <div class="ruler-step">
           <div class="step-header">
-            <span class="step-letter">E</span>
-            <span class="step-title">표현하기 (Expressing)</span>
+            <div class="step-title-left">
+              <span class="step-letter">E</span>
+              <span class="step-title">표현하기 (Expressing)</span>
+            </div>
+            <button type="button" class="step-help-btn" onclick="openRulerStepModal('E')" title="표현하기 상세 설명" aria-label="표현하기 상세 설명">?</button>
           </div>
           <p class="step-guide">안전하고 명확하게 전달할 말을 적어 보세요.</p>
-          <textarea id="eNote" rows="2" placeholder="예: '지금 마음이 조금 초조한데, 핵심부터 차분히 이야기해 보자.'"></textarea>
+          <textarea id="eNote" class="auto-expand" rows="2" placeholder="예: '지금 마음이 조금 초조한데, 핵심부터 차분히 이야기해 보자.'"></textarea>
         </div>
 
+        <!-- R: 조절하기 -->
         <div class="ruler-step">
           <div class="step-header">
-            <span class="step-letter">R</span>
-            <span class="step-title">조절하기 (Regulating)</span>
+            <div class="step-title-left">
+              <span class="step-letter">R</span>
+              <span class="step-title">조절하기 (Regulating)</span>
+            </div>
+            <button type="button" class="step-help-btn" onclick="openRulerStepModal('R2')" title="조절하기 상세 설명" aria-label="조절하기 상세 설명">?</button>
           </div>
-          <p class="step-guide">감정을 조율할 행동이나 목표 상태를 선택하세요.</p>
-          <div class="chip-group" id="regStrategies">
-            <span class="chip" onclick="toggleChip(this)">깊은 복식호흡 3회</span>
-            <span class="chip" onclick="toggleChip(this)">메타 모멘트(최고의 자아)</span>
-            <span class="chip" onclick="toggleChip(this)">잠시 산책·환기</span>
-            <span class="chip" onclick="toggleChip(this)">사실과 추측 분리</span>
-            <span class="chip" onclick="toggleChip(this)">감사 1가지 적기</span>
-            <span class="chip" onclick="toggleChip(this)">현재 평온 유지</span>
-          </div>
-          <input type="text" id="regNote" placeholder="목표 감정 또는 조절 행동 메모" />
+          <p class="step-guide" id="regGuideText">선택된 감정에 맞춘 조절 전략 버튼 5개입니다.</p>
+          <div class="chip-group" id="regStrategies"></div>
+          <input type="text" id="regNote" class="auto-expand" placeholder="목표 감정 또는 조절 행동 메모" />
         </div>
       </div>
     </section>
@@ -642,6 +1178,298 @@
       <div class="history-list" id="historyList"></div>
     </section>
   </main>
+
+  <!-- 책 아이콘: 《감정의 발견》 용어 & 설명 노트 모달창 -->
+  <div class="modal-backdrop" id="glossaryModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="glossaryModalTitle">《감정의 발견》 용어 & 설명 노트</div>
+          <div class="modal-emotion-sub">책을 읽으며 발견한 핵심 개념 정리 · 추가 · 수정</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeGlossaryModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title" style="justify-content:space-between;">
+            <span id="glossaryFormTitle">새 용어 추가</span>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <button type="button" class="mini-icon-btn" onclick="pasteGlossaryFromClipboard()" title="클립보드에서 붙여넣기" aria-label="클립보드에서 붙여넣기">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+              </button>
+              <button type="button" class="mini-icon-btn" onclick="document.getElementById('importGlossaryFile').click()" title="JSON 파일 불러오기" aria-label="JSON 파일 불러오기">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </button>
+              <input type="file" id="importGlossaryFile" accept=".json" style="display:none" onchange="importGlossaryJSON(event)" />
+            </div>
+          </div>
+          <div class="glossary-form">
+            <input type="hidden" id="glossaryEditId" value="" />
+            <div class="glossary-form-row">
+              <input type="text" id="glossaryTermInput" class="auto-expand" placeholder="용어 (예: 감정의 입자도)" style="flex:1.2;" />
+              <input type="text" id="glossaryTagInput" class="auto-expand" placeholder="키워드/페이지 (선택)" style="flex:1;" />
+            </div>
+            <textarea id="glossaryDescInput" class="auto-expand" rows="2" placeholder="핵심 요약 (한두 줄로 정리)"></textarea>
+            <textarea id="glossaryDetailInput" class="auto-expand" rows="3" placeholder="상세한 설명 (용어 클릭 시 펼쳐지는 책 내용·사례·나의 적용 메모)"></textarea>
+            <div style="display:flex; gap:6px; justify-content:flex-end;">
+              <button type="button" id="glossaryCancelEditBtn" style="display:none;" onclick="resetGlossaryForm()">취소</button>
+              <button type="button" class="primary" onclick="saveGlossaryItem()">용어 저장</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-block">
+          <div class="modal-block-title" style="justify-content:space-between;">
+            <span>저장된 용어 목록 (<span id="glossaryCount">0</span>개 · 클릭 시 상세 보기)</span>
+            <input type="text" id="glossarySearchInput" oninput="renderGlossaryList()" placeholder="용어 검색" style="width:108px; padding:3px 7px; font-size:0.72rem; border:1px solid var(--border); border-radius:6px;" />
+          </div>
+          <div class="glossary-list" id="glossaryList"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeGlossaryModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 클립보드 직접 붙여넣기 보조 모달창 (브라우저 클립보드 권한 차단 시 대비) -->
+  <div class="modal-backdrop" id="pasteFallbackModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pasteFallbackTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="pasteFallbackTitle">용어 내용 붙여넣기</div>
+          <div class="modal-emotion-sub">복사한 JSON 또는 용어 설명을 아래에 붙여넣으세요</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closePasteFallbackModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title">복사된 텍스트 붙여넣기</div>
+          <textarea id="pasteFallbackTextarea" class="auto-expand" rows="5" placeholder="여기에 길게 눌러 '붙여넣기' 후 적용을 누르세요."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="closePasteFallbackModal()">취소</button>
+        <button type="button" class="primary" onclick="applyPasteFallbackText()">입력창에 채우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULER 각 항목 상세 설명 모달창 -->
+  <div class="modal-backdrop" id="rulerStepModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rulerStepModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="rulerStepModalTitle">R · 인식하기 (Recognizing)</div>
+          <div class="modal-emotion-sub" id="rulerStepModalSub">RULER 5단계 상세 안내</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeRulerStepModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title">핵심 의미</div>
+          <p id="rulerStepModalDesc" style="font-size:0.79rem; color:#1e293b;"></p>
+        </div>
+
+        <div class="modal-block">
+          <div class="modal-block-title">《감정의 발견》 관점 및 점검 포인트</div>
+          <blockquote class="book-quote">
+            <span id="rulerStepModalQuote"></span>
+            <cite>— 마크 브래킷, 《감정의 발견》</cite>
+          </blockquote>
+          <ul class="guide-list" id="rulerStepModalPoints"></ul>
+        </div>
+
+        <div class="modal-block">
+          <div class="modal-block-title">실전 적용 예시</div>
+          <p id="rulerStepModalExample" style="font-size:0.78rem; color:#334155;"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeRulerStepModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 《감정의 발견》 감정 상세 모달창 -->
+  <div class="modal-backdrop" id="emotionModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalEmotionTitle">
+      <div class="modal-header" id="modalHeader">
+        <div>
+          <div class="modal-emotion-title" id="modalEmotionTitle">평온한 (Calm)</div>
+          <div class="modal-emotion-sub" id="modalEmotionCoord">활력 -2 · 쾌적함 +1</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeEmotionModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title">1. 감정의 분류</div>
+          <div class="tag-row" id="modalCategoryTags"></div>
+          <p id="modalCategoryDesc" style="font-size:0.78rem; color:#334155;"></p>
+        </div>
+
+        <div class="modal-block">
+          <div class="modal-block-title">2. 《감정의 발견》 인용 및 설명</div>
+          <blockquote class="book-quote">
+            <span id="modalBookQuoteText"></span>
+            <cite>— 마크 브래킷, 《감정의 발견》</cite>
+          </blockquote>
+          <p id="modalEmotionMeaning" style="font-size:0.79rem; color:#1e293b; margin-bottom:5px;"></p>
+          <p id="modalCognitiveEffect" style="font-size:0.77rem; color:#475569;"></p>
+        </div>
+
+        <div class="modal-block">
+          <div class="modal-block-title">3. 추천 조절하기 (누르면 조절 메모에 입력)</div>
+          <div class="quick-reg-chips" id="modalStrategyChips"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="applyModalStrategyToWorkbook()">첫 추천 적용</button>
+        <button type="button" class="primary" onclick="closeEmotionModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ? 가이드 모달창 -->
+  <div class="modal-backdrop" id="guideModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="guideModalTitle">감정의 발견 & RULER 가이드</div>
+          <div class="modal-emotion-sub">책 핵심 요약 · 무드 미터 사용법 · RULER 활용법</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeGuideModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="guide-tabs">
+          <button type="button" class="guide-tab-btn active" id="tabBtnBook" onclick="switchGuideTab('book')">감정의 발견 요약</button>
+          <button type="button" class="guide-tab-btn" id="tabBtnMeter" onclick="switchGuideTab('meter')">무드 미터 사용법</button>
+          <button type="button" class="guide-tab-btn" id="tabBtnRuler" onclick="switchGuideTab('ruler')">RULER 활용법</button>
+        </div>
+
+        <div id="guidePaneBook" class="modal-block">
+          <div class="modal-block-title">《감정의 발견》 핵심 요약</div>
+          <blockquote class="book-quote">
+            “감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다.”
+            <cite>— 마크 브래킷, 《감정의 발견》</cite>
+          </blockquote>
+          <ul class="guide-list">
+            <li><strong>감정 과학자 vs. 감정 심판자:</strong> 감정을 곧바로 사실이나 명령으로 단정 짓지 않고, 호기심을 갖고 원인과 맥락을 검증하는 태도를 강조합니다.</li>
+            <li><strong>감정의 입자도(Granularity):</strong> ‘화난다·기분 나쁘다’로 뭉뚱그리지 않고 ‘신경이 날카로운·좌절한·지친·소외된’ 등 세밀한 단어로 구분할수록 정확한 조절이 가능해집니다.</li>
+            <li><strong>기만적 측면과 귀인편향·부수적 기분:</strong> 피로·수면 부족 등 부수적 기분이나 타인의 의도를 단정하는 귀인편향이 감정의 진짜 원인을 가릴 수 있으므로 사실과 추측을 분리해야 합니다.</li>
+          </ul>
+        </div>
+
+        <div id="guidePaneMeter" class="modal-block" style="display:none;">
+          <div class="modal-block-title">무드 미터(10×10) 사용법</div>
+          <ul class="guide-list">
+            <li><strong>세로축(활력 +5 ~ -5)과 가로축(쾌적함 -5 ~ +5):</strong> 위쪽은 높은 활력, 아래쪽은 낮은 활력, 왼쪽은 낮은 쾌적함, 오른쪽은 높은 쾌적함을 나타냅니다.</li>
+            <li><strong>점수 선택 및 라인 중앙 정렬:</strong> 세로축 번호를 누르면 해당 가로 라인이, 이어서 가로축 번호를 누르면 해당 세로 라인이 뷰포트 중앙에 맞춰 정렬되며 감정이 선택됩니다.</li>
+            <li><strong>내부 슬라이딩 및 더블 클릭 해설:</strong> 무드 미터 내부를 상하좌우로 밀어 탐색할 수 있으며, 감정 칸을 두 번 클릭(더블 탭)하면 책 기반 분류·설명·추천 조절 모달이 열립니다.</li>
+          </ul>
+        </div>
+
+        <div id="guidePaneRuler" class="modal-block" style="display:none;">
+          <div class="modal-block-title">RULER 5단계 실전 활용법</div>
+          <ul class="guide-list">
+            <li><strong>R (인식하기 Recognizing):</strong> 심장 두근거림, 어깨 긴장, 피로 등 몸의 신호와 에너지 상태를 먼저 알아차립니다.</li>
+            <li><strong>U (이해하기 Understanding):</strong> 감정의 선행 원인과 그 감정이 부르는 생각·행동 결과, 편향 여부를 점검합니다.</li>
+            <li><strong>L (이름 붙이기 Labeling):</strong> 무드 미터에서 가장 정확한 감정 어휘를 선택해 이름을 붙입니다.</li>
+            <li><strong>E (표현하기 Expressing):</strong> 상대의 방어를 줄이면서 내 감정과 욕구를 안전하고 명확하게 전달할 말을 정리합니다.</li>
+            <li><strong>R (조절하기 Regulating):</strong> 호흡, 메타 모멘트, 산책, 사실 분리 등 목표 상태로 이동하거나 균형을 유지할 행동을 선택합니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeGuideModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 설정 모달창 -->
+  <div class="modal-backdrop" id="settingsModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="settingsModalTitle">설정 및 데이터 관리</div>
+          <div class="modal-emotion-sub">JSON 백업 · 복원 · 저장소 관리</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeSettingsModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block settings-action-box">
+          <div class="modal-block-title">데이터 백업 및 복원</div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <strong>JSON 파일 백업</strong>
+              <span>RULER 감정 기록과 용어 노트를 JSON 파일로 내려받습니다.</span>
+            </div>
+            <button type="button" class="action-icon-btn primary" onclick="exportJSON()" title="백업(JSON 다운로드)" aria-label="백업">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <strong>JSON 파일 복원</strong>
+              <span>백업해 둔 JSON 파일을 선택해 기록을 복원합니다.</span>
+            </div>
+            <button type="button" class="action-icon-btn" onclick="document.getElementById('importFile').click()" title="복원(JSON 불러오기)" aria-label="복원">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-block settings-action-box">
+          <div class="modal-block-title">기록 초기화</div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <strong>전체 기록 삭제</strong>
+              <span>브라우저에 저장된 모든 RULER 감정 기록을 비웁니다.</span>
+            </div>
+            <button type="button" class="action-icon-btn danger" onclick="clearAllRecords()" title="전체 삭제" aria-label="전체 삭제">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeSettingsModal()">확인</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -692,7 +1520,147 @@
       ]
     ];
 
+    const EMOTION_PROFILES = {
+      "평온한": {
+        type: "균형 정서(초록 영역 중심 좌표)",
+        meaning: "불필요한 흥분이나 가라앉음 없이 몸과 마음이 고요하게 제자리를 찾은 안정 상태입니다.",
+        cognitive: "인지적 행동결과: 객관적 사고, 감정 과학자적 관찰, 균형 잡힌 의사결정이 가장 잘 작동합니다.",
+        body5: ["호흡이 깊고 고름", "어깨·목 이완됨", "심박수 안정적", "가슴이 탁 트임", "내면 소음 감소"],
+        reg5: ["현재 평온 유지", "호흡 기준점 기억", "중요 판단·대화 정리", "감사 1가지 적기", "불필요 자극 줄이기"]
+      },
+      "격분한": {
+        type: "보편적 정서(분노 계열 · 최고 강도)",
+        meaning: "나의 핵심 가치나 경계가 심각하게 침범당했다고 느낄 때 폭발 직전까지 치솟는 강한 분노입니다.",
+        cognitive: "인지적 행동결과: 시야가 좁아지고 적대적 귀인편향이 강해져 공격적 언행이나 단정적 판단으로 이어지기 쉽습니다.",
+        body5: ["얼굴·귀에 열감 오름", "심장 거세게 뜀", "턱·주먹 힘 들어감", "호흡 얕고 빨라짐", "폭발 직전 긴장감"],
+        reg5: ["메타 모멘트(최고의 자아)", "10초 멈춤 & 심호흡", "자리 피하기·물 마시기", "사실과 추측 분리", "분노 아래 본심 찾기"]
+      },
+      "초조한": {
+        type: "보편적 정서(불안 계열 · 중상 강도)",
+        meaning: "다가올 결과나 시간 압박에 대비해 몸과 마음이 팽팽하게 긴장한 상태입니다.",
+        cognitive: "인지적 행동결과: 아직 일어나지 않은 일에 에너지가 분산되고 말과 행동이 조급해질 수 있습니다.",
+        body5: ["가슴 두근거림", "어깨·목 긴장", "숨이 가빠짐", "가만히 앉기 힘듦", "집중이 흩어짐"],
+        reg5: ["깊은 복식호흡 3회", "첫 행동 1단계만 쪼개기", "어깨·턱 긴장 풀기", "걱정과 실행 항목 분리", "우선순위 1가지만 선택"]
+      },
+      "피곤한": {
+        type: "신체·정서 신호(저활력 경고)",
+        meaning: "신체적·정신적 에너지가 소진되어 회복과 충전이 필요하다고 알리는 신호입니다.",
+        cognitive: "인지적 행동결과: 부수적 기분 편향이 강해져 사소한 일도 부정적으로 해석하고 예민해지기 쉽습니다.",
+        body5: ["눈꺼풀이 무거움", "온몸 기운 빠짐", "뒷목·허리 뻐근함", "집중력 급격히 저하", "예민함·짜증 동반"],
+        reg5: ["피로라는 부수적 기분 분리", "중요 결정·민감 대화 미루기", "눈 감고 5분 휴식", "수분 섭취·스트레칭", "조기 취침 준비"]
+      },
+      "집중하는": {
+        type: "목표 지향 정서(노랑 영역 핵심 좌표)",
+        meaning: "적당한 활력과 기분 좋은 몰입감이 결합해 눈앞의 과제에 또렷하게 주의를 모으는 상태입니다.",
+        cognitive: "인지적 행동결과: 주의 분산이 줄고 문제 해결력과 실행 효율이 높아집니다.",
+        body5: ["시선이 과제에 고정됨", "잡념이 줄고 맑아짐", "적당한 각성 에너지", "자세가 바르게 세워짐", "호흡이 리듬감 있음"],
+        reg5: ["알림·멀티태스킹 차단", "핵심 과제 우선 처리", "50분 집중 후 짧은 휴식", "현재 몰입 흐름 보호", "작은 진전 스스로 인정"]
+      },
+      "감사하는": {
+        type: "친사회적 정서(관계·연결 계열)",
+        meaning: "내가 받은 도움이나 호의, 일상의 선의를 인식하며 타인 및 세상과 깊이 연결되는 마음입니다.",
+        cognitive: "인지적 행동결과: 방어심이 줄고 조망 수용 능력과 신뢰가 높아져 건설적인 협력과 나눔으로 이어집니다.",
+        body5: ["가슴이 따뜻해짐", "표정이 부드러워짐", "긴장이 스르르 풀림", "호흡이 편안해짐", "안정된 충만감"],
+        reg5: ["감사 1가지 적기", "고마운 마음 표현하기", "주변에 작은 배려 실천", "따뜻한 여운 음미하기", "긍정 자원 축적"]
+      }
+    };
+
+    const RULER_STEP_DETAILS = {
+      R1: {
+        title: "R · 인식하기 (Recognizing)",
+        sub: "몸의 반응과 에너지 상태를 알아차리는 첫 단계",
+        desc: "감정은 생각보다 먼저 몸의 감각과 에너지 변화로 찾아옵니다. 지금 내 신체와 에너지가 어떤 신호를 보내는지 포착하는 단계입니다.",
+        quote: "“감정을 알아차리는 첫걸음은 내 몸이 보내는 미묘한 신호와 에너지의 높낮이를 놓치지 않는 것입니다.”",
+        points: [
+          "심박수, 호흡 깊이, 근육 긴장, 열감, 피로감 등 신체 감각을 살핍니다.",
+          "활력(높음/낮음)과 쾌적함(높음/낮음) 중 어디에 가까운지 짚어 봅니다.",
+          "몸 상태가 다른 상황의 여파(부수적 기분)인지도 함께 확인합니다."
+        ],
+        example: "“어깨와 턱이 굳어 있고 호흡이 얕아진 걸 보니, 지금 몸이 긴장 신호를 보내고 있구나.”"
+      },
+      U: {
+        title: "U · 이해하기 (Understanding)",
+        sub: "감정의 원인과 생각·행동 결과를 살피는 단계",
+        desc: "왜 이 감정이 생겼는지 원인을 추적하고, 이 감정이 어떤 생각과 행동으로 이어지려 하는지 이해하는 단계입니다.",
+        quote: "“감정의 원인과 결과를 이해할 때 우리는 감정에 휘둘리지 않고 그 의미를 읽어 낼 수 있습니다.”",
+        points: [
+          "직접적인 사건이나 충족되지 못한 욕구·기대가 무엇인지 찾아봅니다.",
+          "사실과 추측·귀인편향이 섞여 있지 않은지 구분합니다.",
+          "이 감정을 따라가면 어떤 행동 결과가 나타날지 미리 점검합니다."
+        ],
+        example: "“예상치 못한 일정 변경 때문에 당황했지만, 상대가 나를 무시한 것이라는 추측은 사실과 다를 수 있다.”"
+      },
+      L: {
+        title: "L · 이름 붙이기 (Labeling)",
+        sub: "감정의 입자도를 살려 정확한 단어로 명명하는 단계",
+        desc: "막연한 ‘기분 나쁨’이나 ‘화남’ 대신, 지금 내 상태에 가장 가까운 정확한 감정 단어를 고르는 단계입니다.",
+        quote: "“감정에 정확한 이름을 붙이는 것만으로도 뇌의 과열이 가라앉고 선택의 폭이 넓어집니다.”",
+        points: [
+          "무드 미터의 활력·쾌적함 좌표와 강도 차이를 비교합니다.",
+          "비슷해 보이는 단어(초조한·신경이 날카로운·좌절한 등)의 결 차이를 구별합니다.",
+          "우측 모달 버튼이나 더블 클릭으로 해당 감정의 책 해설과 추천 조절을 확인할 수 있습니다."
+        ],
+        example: "“단순히 짜증이 아니라 ‘목표가 막혀서 올라온 좌절한(Frustrated)’ 상태에 더 가깝다.”"
+      },
+      E: {
+        title: "E · 표현하기 (Expressing)",
+        sub: "상황과 관계에 맞게 안전하고 명확하게 전달하는 단계",
+        desc: "감정을 무조건 참거나 폭발시키기보다, 지금 내 상태와 필요한 바를 상대가 받아들이기 쉽게 표현하는 방법을 찾는 단계입니다.",
+        quote: "“감정을 건강하게 표현하는 법을 알면 갈등을 키우지 않고도 진심을 전할 수 있습니다.”",
+        points: [
+          "비난이나 단정 대신 ‘나(I)’를 주어로 감정과 바람을 전합니다.",
+          "지금 당장 표현하는 것이 적절한지, 한 박자 쉬고 말하는 것이 좋은지 살핍니다.",
+          "상대의 입장이나 대화 분위기도 함께 고려합니다."
+        ],
+        example: "“지금 마음이 조금 급해져서 실수할 것 같아, 5분만 숨 고르고 차분히 이야기하자.”"
+      },
+      R2: {
+        title: "R · 조절하기 (Regulating)",
+        sub: "감정을 조율하거나 건강한 상태를 유지하는 단계",
+        desc: "지금 느낀 감정을 억누르거나 방치하지 않고, 목표 상태나 균형 잡힌 행동으로 이끌 전략을 선택해 실행하는 단계입니다.",
+        quote: "“조절하기는 감정을 없애는 것이 아니라, 지금 나에게 맞는 가장 지혜로운 행동을 선택하는 것입니다.”",
+        points: [
+          "현재 감정에 맞춰 추천된 조절 버튼 5개 중 지금 실행 가능한 것을 고릅니다.",
+          "호흡·휴식·시선 전환·사실 분리 등 몸과 생각에 맞는 방법을 조합합니다.",
+          "조절한 뒤 내 활력과 쾌적함이 어떻게 변했는지 돌아봅니다."
+        ],
+        example: "“초조함이 올라올 때는 깊은 복식호흡 3회를 하고 가장 작은 첫 할 일 1가지만 먼저 시작한다.”"
+      }
+    };
+
+    const DEFAULT_GLOSSARY = [
+      {
+        id: 1,
+        term: "감정의 입자도 (Emotional Granularity)",
+        sub: "책 핵심 개념",
+        desc: "기분을 '좋다/나쁘다/화난다'로 뭉뚱그리지 않고 '초조한·좌절한·지친·소외된'처럼 미묘한 결 차이까지 세밀하게 구분해 이름 붙이는 능력.",
+        detail: "마크 브래킷은 《감정의 발견》에서 감정 어휘의 해상도를 '입자도'라고 부릅니다. 입자도가 낮은 사람은 모든 불편함을 '짜증 난다'나 '스트레스 받는다'로 뭉뚱그려 느끼기 때문에 뇌가 적절한 대처 전략을 찾지 못합니다.\n반면 '신경이 날카로운(긴장)', '실망스러운(기대 좌절)', '진이 빠진(에너지 고갈)'처럼 구체적인 이름을 붙이면 편도체의 과도한 경보가 진정되고, 그 감정에 꼭 맞는 조절 전략을 선택할 수 있게 됩니다."
+      },
+      {
+        id: 2,
+        term: "부수적 기분 편향 (Incidental Mood Bias)",
+        sub: "인지·정서 편향",
+        desc: "수면 부족, 피로, 앞선 일정의 스트레스처럼 현재 사건과 무관한 기분이 지금 마주한 사람이나 일에 대한 판단을 왜곡하는 현상.",
+        detail: "우리가 느끼는 감정은 지금 눈앞의 사건 때문에 생긴 '통합적 감정'과, 전혀 다른 맥락(어젯밤 수면 부족, 출근길 정체, 앞선 회의의 긴장 등)에서 흘러들어온 '부수적 감정'으로 나뉩니다.\n부수적 기분을 알아차리지 못하면 평범한 동료의 질문이나 가족의 말투도 위협적이거나 무례한 것으로 과대 해석하게 됩니다. 감정이 올라올 때 '이 기분의 진짜 출처가 지금 이 상황인가?'를 먼저 분리해 묻는 것이 핵심입니다."
+      },
+      {
+        id: 3,
+        term: "귀인편향 (Attribution Bias)",
+        sub: "관계·해석 편향",
+        desc: "상대의 말이나 행동의 원인을 객관적 사실 대신 내 감정에 휩쓸려 의도적·적대적인 것으로 단정해 버리는 경향.",
+        detail: "특히 활력이 높고 쾌적함이 낮은 빨강 영역(분노·불안)에 있을 때, 우리는 상대방의 모호한 표정이나 짧은 답변을 '나를 무시하거나 공격하려는 의도'로 해석하기 쉽습니다.\n책에서는 '감정 심판자'에서 '감정 과학자'로 시선을 옮겨, 내가 직접 목격한 객관적 사실과 내 머릿속이 지어낸 추측(귀인)을 종이에 나누어 적어 볼 것을 권합니다."
+      },
+      {
+        id: 4,
+        term: "메타 모멘트 (Meta-Moment)",
+        sub: "조절 전략",
+        desc: "감정이 치밀어 오를 때 즉각 반응하지 않고 한 박자 멈춰 심호흡하며 '최고의 자아'라면 어떻게 행동할지 떠올리는 틈.",
+        detail: "메타 모멘트는 자극과 반응 사이에 의식적인 멈춤 공간을 만드는 4단계 연습입니다.\n1) 감정이 올라오는 신체 신호 알아차리기 → 2) 한 걸음 물러나 깊은 호흡으로 열기 식히기 → 3) 내가 평소에 존경하고 닮고 싶은 '최고의 자아(Best Self)'의 모습을 떠올리기 → 4) 그 최고의 자아라면 지금 어떤 말과 행동을 선택할지 실행하기 순서로 작동합니다."
+      }
+    ];
+
     const STORAGE_KEY = "ruler_mood_meter_mobile_v1";
+    const GLOSSARY_STORAGE_KEY = "ruler_book_glossary_v1";
     const CELL_W = 88;
     const CELL_H = 72;
     const GAP = 6;
@@ -701,32 +1669,38 @@
     let currentRow = null;
     let currentCol = null;
     let selectedCell = null;
+    let lastModalData = null;
+    let expandedGlossaryIds = new Set();
 
     function getCellStyle(r, c) {
       const distR = r < 5 ? (4 - r) : (r - 5);
       const distC = c < 5 ? (4 - c) : (c - 5);
       const intensity = (distR + distC) / 8;
 
-      let bg, color, quadName, isDarkBg;
+      let bg, color, quadName, quadShort, isDarkBg;
       if (r < 5 && c < 5) {
+        quadShort = "빨강 영역 (높은 활력 · 낮은 쾌적함)";
         quadName = "빨강(높은 활력·낮은 쾌적함)";
         const l = Math.round(74 - intensity * 36);
         bg = `hsl(2, 78%, ${l}%)`;
         isDarkBg = l < 56;
         color = isDarkBg ? "#ffffff" : "#450a0a";
       } else if (r < 5 && c >= 5) {
+        quadShort = "노랑 영역 (높은 활력 · 높은 쾌적함)";
         quadName = "노랑(높은 활력·높은 쾌적함)";
         const l = Math.round(80 - intensity * 30);
         bg = `hsl(44, 94%, ${l}%)`;
         isDarkBg = false;
         color = "#422006";
       } else if (r >= 5 && c < 5) {
+        quadShort = "파랑 영역 (낮은 활력 · 낮은 쾌적함)";
         quadName = "파랑(낮은 활력·낮은 쾌적함)";
         const l = Math.round(74 - intensity * 36);
         bg = `hsl(214, 72%, ${l}%)`;
         isDarkBg = l < 56;
         color = isDarkBg ? "#ffffff" : "#172554";
       } else {
+        quadShort = "초록 영역 (낮은 활력 · 높은 쾌적함)";
         quadName = "초록(낮은 활력·높은 쾌적함)";
         const l = Math.round(74 - intensity * 38);
         bg = `hsl(138, 56%, ${l}%)`;
@@ -737,15 +1711,803 @@
       const selBorder = isDarkBg ? "#ffffff" : "#0f172a";
       const selRing = isDarkBg ? "rgba(15, 23, 42, 0.75)" : "#ffffff";
 
+      const maxDist = Math.max(distR, distC);
+      const intensityLevel = maxDist >= 4 ? "매우 강한 강도 (외곽)"
+        : maxDist >= 2 ? "중간 강도"
+        : "잔잔한 강도 (중앙 인접)";
+
       return {
         bg,
         color,
         quadName,
+        quadShort,
+        intensityLevel,
         selBorder,
         selRing,
         energyScore: Y_SCORES[r],
         pleasantScore: X_SCORES[c]
       };
+    }
+
+    function buildEmotionProfile(r, c) {
+      const item = MOOD_DATA[r][c];
+      const style = getCellStyle(r, c);
+      const eTxt = style.energyScore > 0 ? `+${style.energyScore}` : `${style.energyScore}`;
+      const pTxt = style.pleasantScore > 0 ? `+${style.pleasantScore}` : `${style.pleasantScore}`;
+
+      if (EMOTION_PROFILES[item.ko]) {
+        const p = EMOTION_PROFILES[item.ko];
+        return {
+          ko: item.ko,
+          en: item.en,
+          eTxt,
+          pTxt,
+          bg: style.bg,
+          color: style.color,
+          quadShort: style.quadShort,
+          intensityLevel: style.intensityLevel,
+          categoryType: p.type,
+          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
+          meaning: p.meaning,
+          cognitive: p.cognitive,
+          body5: p.body5,
+          reg5: p.reg5
+        };
+      }
+
+      if (r < 5 && c < 5) {
+        return {
+          ko: item.ko,
+          en: item.en,
+          eTxt,
+          pTxt,
+          bg: style.bg,
+          color: style.color,
+          quadShort: style.quadShort,
+          intensityLevel: style.intensityLevel,
+          categoryType: "경고·방어 정서 (분노·불안 스펙트럼)",
+          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
+          meaning: `‘${item.ko}(${item.en})’은(는) 활력이 높고 쾌적함이 낮은 상태로, 긴장·압박·경계 침범 신호가 강하게 작동하는 상태입니다.`,
+          cognitive: "인지적 행동결과: 감정 심판자가 작동하면 귀인편향과 성급한 반응이 나타나기 쉽습니다.",
+          body5: ["심장 박동 빨라짐", "어깨·목 잔뜩 굳음", "숨이 얕고 빨라짐", "가슴 답답·조임", "얼굴·머리 열감"],
+          reg5: ["메타 모멘트 열기", "깊은 복식호흡 3회", "10초 멈추고 물러서기", "사실과 추측 분리", "잠시 자리 이동·환기"]
+        };
+      }
+
+      if (r < 5 && c >= 5) {
+        return {
+          ko: item.ko,
+          en: item.en,
+          eTxt,
+          pTxt,
+          bg: style.bg,
+          color: style.color,
+          quadShort: style.quadShort,
+          intensityLevel: style.intensityLevel,
+          categoryType: "활력·확장 정서 (기쁨·몰입·친사회적 스펙트럼)",
+          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
+          meaning: `‘${item.ko}(${item.en})’은(는) 활력과 쾌적함이 모두 높아 추진력·열의·연결감이 살아나는 상태입니다.`,
+          cognitive: "인지적 행동결과: 창의성과 낙관성이 높아지지만, 들뜸이 과하면 세부 검토를 놓칠 수 있습니다.",
+          body5: ["몸이 가볍고 활기참", "에너지가 넘쳐 흐름", "표정이 밝고 생동감 있음", "호흡 시원하고 탄력 있음", "몰입 준비 상태"],
+          reg5: ["핵심 과제에 에너지 집중", "긍정적 흐름 기록하기", "주변과 기쁨 나누기", "충동적 약속 한 번 더 점검", "적절한 휴식 리듬 유지"]
+        };
+      }
+
+      if (r >= 5 && c < 5) {
+        return {
+          ko: item.ko,
+          en: item.en,
+          eTxt,
+          pTxt,
+          bg: style.bg,
+          color: style.color,
+          quadShort: style.quadShort,
+          intensityLevel: style.intensityLevel,
+          categoryType: "성찰·회복 신호 정서 (슬픔·피로·소진 스펙트럼)",
+          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
+          meaning: `‘${item.ko}(${item.en})’은(는) 활력과 쾌적함이 모두 낮아진 상태로, 회복·돌봄·속도 조절이 필요한 신호입니다.`,
+          cognitive: "인지적 행동결과: 부수적 기분 편향이나 자기 비난·무기력으로 흐르기 쉽습니다.",
+          body5: ["에너지가 낮고 가라앉음", "몸이 무겁고 나른함", "가슴 한쪽 먹먹함", "피로·소진감 체감", "의욕·추진력 저하"],
+          reg5: ["부수적 기분 여부 분리", "자기 연민으로 다독이기", "부족한 욕구(휴식·연결) 확인", "작은 회복 행동 1가지", "신뢰하는 이에게 마음 나누기"]
+        };
+      }
+
+      return {
+        ko: item.ko,
+        en: item.en,
+        eTxt,
+        pTxt,
+        bg: style.bg,
+        color: style.color,
+        quadShort: style.quadShort,
+        intensityLevel: style.intensityLevel,
+        categoryType: "안정·조화 정서 (평온·감사·수용 스펙트럼)",
+        categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
+        meaning: `‘${item.ko}(${item.en})’은(는) 활력은 차분하고 쾌적함은 높아 마음이 안정되고 균형을 이룬 상태입니다.`,
+        cognitive: "인지적 행동결과: 조망 수용과 차분한 판단, 감정 과학자적 관찰이 잘 작동합니다.",
+        body5: ["호흡이 고르고 편안함", "근육 긴장 완만함", "마음이 차분히 가라앉음", "시선·태도 여유로움", "균형 잡힌 에너지"],
+        reg5: ["현재 평온 유지", "안정된 기준점 기억하기", "중요 대화·판단 정리", "감사 1가지 적기", "차분한 루틴 이어가기"]
+      };
+    }
+
+    function renderDynamicRulerChips(profile) {
+      const bodyGroup = document.getElementById("bodySignals");
+      const regGroup = document.getElementById("regStrategies");
+      const rGuide = document.getElementById("rGuideText");
+      const regGuide = document.getElementById("regGuideText");
+
+      if (rGuide) {
+        rGuide.textContent = `‘${profile.ko}’ 상태에 맞춘 몸·에너지 신호 버튼 5개입니다.`;
+      }
+      if (regGuide) {
+        regGuide.textContent = `‘${profile.ko}’ 상태에 맞춘 조절하기 버튼 5개입니다.`;
+      }
+
+      bodyGroup.innerHTML = "";
+      profile.body5.slice(0, 5).forEach(label => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = label;
+        span.onclick = () => {
+          toggleChip(span);
+          syncSelectedChipsToNote("bodySignals", "rNote");
+        };
+        bodyGroup.appendChild(span);
+      });
+
+      regGroup.innerHTML = "";
+      profile.reg5.slice(0, 5).forEach(label => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = label;
+        span.onclick = () => {
+          toggleChip(span);
+          syncSelectedChipsToNote("regStrategies", "regNote");
+        };
+        regGroup.appendChild(span);
+      });
+    }
+
+    function syncSelectedChipsToNote(chipContainerId, inputId) {
+      const activeList = getActiveChips(chipContainerId);
+      const inputEl = document.getElementById(inputId);
+      if (!inputEl) return;
+
+      const allChipTexts = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`)).map(c => c.textContent);
+      const existingParts = String(inputEl.value || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+      const customParts = existingParts.filter(p => !allChipTexts.includes(p));
+
+      inputEl.value = [...activeList, ...customParts].join(", ");
+      autoResizeField(inputEl);
+    }
+
+    function autoResizeField(el) {
+      if (!el) return;
+      if (el.tagName === "TEXTAREA") {
+        el.style.height = "auto";
+        el.style.height = `${Math.max(50, el.scrollHeight)}px`;
+      } else if (el.tagName === "INPUT" && el.type === "text") {
+        const computed = getComputedStyle(el);
+        const padX = (parseFloat(computed.paddingLeft) || 0) + (parseFloat(computed.paddingRight) || 0);
+        const fontSize = parseFloat(computed.fontSize) || 13;
+        const lineHeight = parseFloat(computed.lineHeight) || Math.round(fontSize * 1.45);
+        const padY = (parseFloat(computed.paddingTop) || 0) + (parseFloat(computed.paddingBottom) || 0) + 4;
+        const usableWidth = Math.max(40, el.clientWidth - padX);
+        const avgCharW = fontSize * 0.62;
+        const charsPerLine = Math.max(8, Math.floor(usableWidth / avgCharW));
+
+        const rawLines = String(el.value || "").split("\n");
+        let totalLines = 0;
+        rawLines.forEach(line => {
+          totalLines += Math.max(1, Math.ceil(line.length / charsPerLine));
+        });
+
+        el.style.height = `${Math.max(36, totalLines * lineHeight + padY)}px`;
+      }
+    }
+
+    function initAutoExpandFields() {
+      const fields = document.querySelectorAll("textarea.auto-expand, input[type='text'].auto-expand");
+      fields.forEach(field => {
+        field.addEventListener("input", () => autoResizeField(field));
+        field.addEventListener("change", () => autoResizeField(field));
+        autoResizeField(field);
+      });
+      window.addEventListener("resize", () => {
+        fields.forEach(field => autoResizeField(field));
+      });
+    }
+
+    // 《감정의 발견》 용어 & 설명 노트 CRUD + 클립보드 붙여넣기 + JSON 불러오기
+    function loadGlossary() {
+      try {
+        const raw = localStorage.getItem(GLOSSARY_STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(GLOSSARY_STORAGE_KEY, JSON.stringify(DEFAULT_GLOSSARY));
+          return [...DEFAULT_GLOSSARY];
+        }
+        const parsed = JSON.parse(raw) || [];
+        let updated = false;
+        const merged = parsed.map(item => {
+          if (!item.detail) {
+            const def = DEFAULT_GLOSSARY.find(d => d.term === item.term || String(d.id) === String(item.id));
+            if (def && def.detail) {
+              updated = true;
+              return { ...item, detail: def.detail };
+            }
+          }
+          return item;
+        });
+        if (updated) {
+          localStorage.setItem(GLOSSARY_STORAGE_KEY, JSON.stringify(merged));
+        }
+        return merged;
+      } catch {
+        return [...DEFAULT_GLOSSARY];
+      }
+    }
+
+    function saveGlossary(items) {
+      localStorage.setItem(GLOSSARY_STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function fillGlossaryFormFields({ term = "", sub = "", desc = "", detail = "" }) {
+      const termEl = document.getElementById("glossaryTermInput");
+      const tagEl = document.getElementById("glossaryTagInput");
+      const descEl = document.getElementById("glossaryDescInput");
+      const detailEl = document.getElementById("glossaryDetailInput");
+
+      termEl.value = term;
+      tagEl.value = sub;
+      descEl.value = desc;
+      detailEl.value = detail;
+
+      [termEl, tagEl, descEl, detailEl].forEach(autoResizeField);
+    }
+
+    function parseAndPopulateGlossaryText(rawText) {
+      const cleaned = String(rawText || "")
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+
+      if (!cleaned) {
+        showToast("붙여넣을 내용이 비어 있습니다.");
+        return false;
+      }
+
+      // 1) JSON 형식 파싱 시도
+      try {
+        const parsed = JSON.parse(cleaned);
+        const target = Array.isArray(parsed)
+          ? parsed[0]
+          : (parsed && Array.isArray(parsed.glossary) ? parsed.glossary[0] : parsed);
+
+        if (target && typeof target === "object") {
+          fillGlossaryFormFields({
+            term: String(target.term || target.word || target.title || "").trim(),
+            sub: String(target.sub || target.keyword || target.category || "").trim(),
+            desc: String(target.desc || target.summary || "").trim(),
+            detail: String(target.detail || target.description || "").trim()
+          });
+          showToast("용어·키워드·요약·상세설명을 자동으로 채웠습니다.");
+          return true;
+        }
+      } catch {
+        // JSON이 아니면 아래 일반 텍스트 파싱 진행
+      }
+
+      // 2) 일반 텍스트 파싱 (레이블 형식 또는 줄바꿈 형식)
+      const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let term = "";
+      let sub = "";
+      let desc = "";
+      let detailLines = [];
+
+      const labelMap = {
+        term: /^(?:용어|단어|term)\s*[:：-]\s*(.+)$/i,
+        sub: /^(?:키워드|페이지|분류|keyword|sub)\s*[:：-]\s*(.+)$/i,
+        desc: /^(?:핵심\s*요약|요약|간략한\s*설명|desc|summary)\s*[:：-]\s*(.+)$/i,
+        detail: /^(?:상세\s*설명|상세한\s*설명|detail|description)\s*[:：-]\s*(.*)$/i
+      };
+
+      let hasExplicitLabels = false;
+      let currentSection = null;
+
+      lines.forEach(line => {
+        let matched = false;
+        for (const [key, regex] of Object.entries(labelMap)) {
+          const m = line.match(regex);
+          if (m) {
+            hasExplicitLabels = true;
+            currentSection = key;
+            const val = (m[1] || "").trim();
+            if (key === "term") term = val;
+            else if (key === "sub") sub = val;
+            else if (key === "desc") desc = val;
+            else if (key === "detail" && val) detailLines.push(val);
+            matched = true;
+            break;
+          }
+        }
+        if (!matched && hasExplicitLabels) {
+          if (currentSection === "desc" && !desc) desc = line;
+          else detailLines.push(line);
+        }
+      });
+
+      if (!hasExplicitLabels) {
+        if (lines.length === 1) {
+          const colonIdx = lines[0].indexOf(":");
+          if (colonIdx > 0 && colonIdx < 30) {
+            term = lines[0].slice(0, colonIdx).trim();
+            desc = lines[0].slice(colonIdx + 1).trim();
+          } else {
+            term = lines[0];
+          }
+        } else if (lines.length === 2) {
+          term = lines[0];
+          desc = lines[1];
+        } else if (lines.length === 3) {
+          term = lines[0];
+          desc = lines[1];
+          detailLines = [lines[2]];
+        } else {
+          term = lines[0];
+          sub = lines[1];
+          desc = lines[2];
+          detailLines = lines.slice(3);
+        }
+      }
+
+      fillGlossaryFormFields({
+        term,
+        sub,
+        desc,
+        detail: detailLines.join("\n")
+      });
+      showToast("붙여넣은 내용을 입력창에 자동으로 채웠습니다.");
+      return true;
+    }
+
+    async function pasteGlossaryFromClipboard() {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text && text.trim()) {
+            parseAndPopulateGlossaryText(text);
+            return;
+          }
+        } catch {
+          // 권한 거부 시 아래 보조 모달 오픈
+        }
+      }
+      openPasteFallbackModal();
+    }
+
+    function openPasteFallbackModal() {
+      const ta = document.getElementById("pasteFallbackTextarea");
+      ta.value = "";
+      document.getElementById("pasteFallbackModal").classList.add("open");
+      requestAnimationFrame(() => {
+        autoResizeField(ta);
+        ta.focus();
+      });
+    }
+
+    function closePasteFallbackModal() {
+      document.getElementById("pasteFallbackModal").classList.remove("open");
+    }
+
+    function applyPasteFallbackText() {
+      const ta = document.getElementById("pasteFallbackTextarea");
+      if (parseAndPopulateGlossaryText(ta.value)) {
+        closePasteFallbackModal();
+      }
+    }
+
+    function importGlossaryJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.glossary) ? parsed.glossary : null);
+
+          if (!incoming || incoming.length === 0) {
+            throw new Error("empty");
+          }
+
+          const current = loadGlossary();
+          let addedCount = 0;
+          let updatedCount = 0;
+
+          incoming.forEach((rawItem, idx) => {
+            if (!rawItem || !rawItem.term) return;
+            const term = String(rawItem.term).trim();
+            const sub = rawItem.sub ? String(rawItem.sub).trim() : "《감정의 발견》 노트";
+            const desc = rawItem.desc ? String(rawItem.desc).trim() : (rawItem.detail ? String(rawItem.detail).trim() : "");
+            const detail = rawItem.detail ? String(rawItem.detail).trim() : "";
+
+            if (!term || (!desc && !detail)) return;
+
+            const existIdx = current.findIndex(x => x.term.trim() === term);
+            if (existIdx !== -1) {
+              current[existIdx] = {
+                ...current[existIdx],
+                sub: sub || current[existIdx].sub,
+                desc: desc || current[existIdx].desc,
+                detail: detail || current[existIdx].detail
+              };
+              expandedGlossaryIds.add(String(current[existIdx].id));
+              updatedCount++;
+            } else {
+              const newId = Date.now() + idx;
+              current.unshift({
+                id: newId,
+                term,
+                sub,
+                desc: desc || detail,
+                detail
+              });
+              expandedGlossaryIds.add(String(newId));
+              addedCount++;
+            }
+          });
+
+          saveGlossary(current);
+          renderGlossaryList();
+          showToast(`용어 불러오기 완료 (추가 ${addedCount}개 · 갱신 ${updatedCount}개)`);
+        } catch {
+          showToast("올바른 용어 JSON 형식이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function openGlossaryModal() {
+      resetGlossaryForm();
+      renderGlossaryList();
+      document.getElementById("glossaryModal").classList.add("open");
+      requestAnimationFrame(() => {
+        autoResizeField(document.getElementById("glossaryTermInput"));
+        autoResizeField(document.getElementById("glossaryTagInput"));
+        autoResizeField(document.getElementById("glossaryDescInput"));
+        autoResizeField(document.getElementById("glossaryDetailInput"));
+      });
+    }
+
+    function closeGlossaryModal() {
+      document.getElementById("glossaryModal").classList.remove("open");
+    }
+
+    function resetGlossaryForm() {
+      document.getElementById("glossaryEditId").value = "";
+      document.getElementById("glossaryFormTitle").textContent = "새 용어 추가";
+      document.getElementById("glossaryCancelEditBtn").style.display = "none";
+      fillGlossaryFormFields({ term: "", sub: "", desc: "", detail: "" });
+    }
+
+    function saveGlossaryItem() {
+      const termEl = document.getElementById("glossaryTermInput");
+      const tagEl = document.getElementById("glossaryTagInput");
+      const descEl = document.getElementById("glossaryDescInput");
+      const detailEl = document.getElementById("glossaryDetailInput");
+      const editId = document.getElementById("glossaryEditId").value;
+
+      const term = termEl.value.trim();
+      const sub = tagEl.value.trim();
+      const desc = descEl.value.trim();
+      const detail = detailEl.value.trim();
+
+      if (!term || (!desc && !detail)) {
+        showToast("용어와 설명을 입력해 주세요.");
+        return;
+      }
+
+      const finalDesc = desc || detail;
+      const items = loadGlossary();
+      if (editId) {
+        const idx = items.findIndex(x => String(x.id) === String(editId));
+        if (idx !== -1) {
+          items[idx] = { ...items[idx], term, sub, desc: finalDesc, detail };
+          expandedGlossaryIds.add(String(items[idx].id));
+        }
+        showToast("용어 설명을 수정했습니다.");
+      } else {
+        const newId = Date.now();
+        items.unshift({
+          id: newId,
+          term,
+          sub: sub || "《감정의 발견》 노트",
+          desc: finalDesc,
+          detail
+        });
+        if (detail) {
+          expandedGlossaryIds.add(String(newId));
+        }
+        showToast("새 용어를 저장했습니다.");
+      }
+
+      saveGlossary(items);
+      resetGlossaryForm();
+      renderGlossaryList();
+    }
+
+    function toggleGlossaryDetail(id) {
+      const key = String(id);
+      if (expandedGlossaryIds.has(key)) {
+        expandedGlossaryIds.delete(key);
+      } else {
+        expandedGlossaryIds.add(key);
+      }
+      renderGlossaryList();
+    }
+
+    function editGlossaryItem(id, e) {
+      if (e) e.stopPropagation();
+      const item = loadGlossary().find(x => String(x.id) === String(id));
+      if (!item) return;
+
+      document.getElementById("glossaryEditId").value = item.id;
+      document.getElementById("glossaryFormTitle").textContent = "용어 수정";
+      document.getElementById("glossaryCancelEditBtn").style.display = "inline-block";
+
+      fillGlossaryFormFields({
+        term: item.term,
+        sub: item.sub || "",
+        desc: item.desc || "",
+        detail: item.detail || ""
+      });
+      document.getElementById("glossaryTermInput").focus();
+    }
+
+    function deleteGlossaryItem(id, e) {
+      if (e) e.stopPropagation();
+      if (!confirm("이 용어를 삭제할까요?")) return;
+      expandedGlossaryIds.delete(String(id));
+      saveGlossary(loadGlossary().filter(x => String(x.id) !== String(id)));
+      renderGlossaryList();
+      showToast("용어를 삭제했습니다.");
+    }
+
+    function renderGlossaryList() {
+      const listEl = document.getElementById("glossaryList");
+      const keyword = (document.getElementById("glossarySearchInput").value || "").trim().toLowerCase();
+      let items = loadGlossary();
+
+      if (keyword) {
+        items = items.filter(it =>
+          it.term.toLowerCase().includes(keyword) ||
+          (it.sub && it.sub.toLowerCase().includes(keyword)) ||
+          (it.desc && it.desc.toLowerCase().includes(keyword)) ||
+          (it.detail && it.detail.toLowerCase().includes(keyword))
+        );
+      }
+
+      document.getElementById("glossaryCount").textContent = items.length;
+      if (items.length === 0) {
+        listEl.innerHTML = `<p style="font-size:0.76rem; color:var(--muted); padding:4px 0;">등록된 용어가 없습니다.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      items.forEach(item => {
+        const isExpanded = expandedGlossaryIds.has(String(item.id));
+        const detailText = (item.detail && item.detail.trim())
+          ? item.detail.trim()
+          : "등록된 상세 설명이 없습니다. 우측 '수정' 버튼을 눌러 상세 설명을 추가해 보세요.";
+
+        const div = document.createElement("div");
+        div.className = `glossary-item${isExpanded ? " expanded" : ""}`;
+        div.onclick = () => toggleGlossaryDetail(item.id);
+
+        const detailHtml = isExpanded
+          ? `<div class="glossary-detail-box"><span class="glossary-detail-label">상세 설명</span><div class="glossary-detail-text">${escapeHTML(detailText)}</div></div>`
+          : "";
+
+        div.innerHTML =
+          `<div class="glossary-item-top">` +
+            `<div>` +
+              `<span class="glossary-term">${escapeHTML(item.term)}</span>` +
+              `${item.sub ? `<span class="glossary-sub"> · ${escapeHTML(item.sub)}</span>` : ""}` +
+              `<span class="glossary-toggle-hint">${isExpanded ? "▲ 접기" : "▼ 상세"}</span>` +
+            `</div>` +
+            `<div class="glossary-actions">` +
+              `<button type="button" style="padding:2px 6px; font-size:0.68rem;" onclick="editGlossaryItem(${item.id}, event)">수정</button>` +
+              `<button type="button" class="danger" style="padding:2px 6px; font-size:0.68rem;" onclick="deleteGlossaryItem(${item.id}, event)">삭제</button>` +
+            `</div>` +
+          `</div>` +
+          `<div class="glossary-desc">${escapeHTML(item.desc)}</div>` +
+          detailHtml;
+        listEl.appendChild(div);
+      });
+    }
+
+    function openRulerStepModal(stepKey) {
+      const detail = RULER_STEP_DETAILS[stepKey];
+      if (!detail) return;
+
+      document.getElementById("rulerStepModalTitle").textContent = detail.title;
+      document.getElementById("rulerStepModalSub").textContent = detail.sub;
+      document.getElementById("rulerStepModalDesc").textContent = detail.desc;
+      document.getElementById("rulerStepModalQuote").textContent = detail.quote;
+      document.getElementById("rulerStepModalExample").textContent = detail.example;
+
+      const pointsEl = document.getElementById("rulerStepModalPoints");
+      pointsEl.innerHTML = "";
+      detail.points.forEach(pt => {
+        const li = document.createElement("li");
+        li.textContent = pt;
+        pointsEl.appendChild(li);
+      });
+
+      document.getElementById("rulerStepModal").classList.add("open");
+    }
+
+    function closeRulerStepModal() {
+      document.getElementById("rulerStepModal").classList.remove("open");
+    }
+
+    function openGuideModal(tab = "book") {
+      switchGuideTab(tab);
+      document.getElementById("guideModal").classList.add("open");
+    }
+
+    function closeGuideModal() {
+      document.getElementById("guideModal").classList.remove("open");
+    }
+
+    function switchGuideTab(tab) {
+      const map = {
+        book: { btn: "tabBtnBook", pane: "guidePaneBook" },
+        meter: { btn: "tabBtnMeter", pane: "guidePaneMeter" },
+        ruler: { btn: "tabBtnRuler", pane: "guidePaneRuler" }
+      };
+      Object.entries(map).forEach(([key, item]) => {
+        document.getElementById(item.btn).classList.toggle("active", key === tab);
+        document.getElementById(item.pane).style.display = key === tab ? "block" : "none";
+      });
+    }
+
+    function openSettingsModal() {
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function clearAllRecords() {
+      if (!confirm("저장된 모든 RULER 기록을 삭제할까요?")) return;
+      saveRecords([]);
+      renderHistory();
+      closeSettingsModal();
+      showToast("모든 기록을 삭제했습니다.");
+    }
+
+    function findCoordsByEmotionText(text) {
+      const cleaned = String(text || "").trim();
+      if (!cleaned) return null;
+      const koOnly = cleaned.split("(")[0].trim();
+
+      for (let r = 0; r < MOOD_DATA.length; r++) {
+        for (let c = 0; c < MOOD_DATA[r].length; c++) {
+          const item = MOOD_DATA[r][c];
+          if (
+            item.ko === cleaned ||
+            item.ko === koOnly ||
+            item.en.toLowerCase() === cleaned.toLowerCase() ||
+            `${item.ko} (${item.en})`.toLowerCase() === cleaned.toLowerCase()
+          ) {
+            return { r, c };
+          }
+        }
+      }
+      return null;
+    }
+
+    function openLabeledEmotionModal() {
+      const lInput = document.getElementById("lNote");
+      const matched = findCoordsByEmotionText(lInput ? lInput.value : "");
+      if (matched) {
+        applyCoordinates(matched.r, matched.c, { alignY: true, alignX: true });
+        openEmotionModal(matched.r, matched.c);
+        return;
+      }
+      if (currentRow !== null && currentCol !== null) {
+        openEmotionModal(currentRow, currentCol);
+        return;
+      }
+      showToast("이름 붙이기 입력창에 무드 미터 감정을 입력하거나 감정을 선택해 주세요.");
+    }
+
+    function selectQuickRegulation(emotionKo, strategyText) {
+      const regInput = document.getElementById("regNote");
+      regInput.value = `[${emotionKo}] ${strategyText}`;
+      autoResizeField(regInput);
+      closeEmotionModal();
+      regInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      showToast(`'${strategyText}'를 조절하기에 입력했습니다.`);
+    }
+
+    function openEmotionModal(r, c) {
+      const info = buildEmotionProfile(r, c);
+      lastModalData = info;
+
+      const header = document.getElementById("modalHeader");
+      header.style.backgroundColor = info.bg;
+      header.style.color = info.color;
+
+      document.getElementById("modalEmotionTitle").textContent = `${info.ko} (${info.en})`;
+      document.getElementById("modalEmotionCoord").textContent = `활력 ${info.eTxt} · 쾌적함 ${info.pTxt} · ${info.intensityLevel}`;
+
+      const tagsEl = document.getElementById("modalCategoryTags");
+      tagsEl.innerHTML = `
+        <span class="meta-tag">${info.quadShort}</span>
+        <span class="meta-tag">${info.categoryType}</span>
+      `;
+      document.getElementById("modalCategoryDesc").textContent = info.categoryDesc;
+
+      let quoteText = "“감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다.”";
+      if (r < 5 && c >= 5) {
+        quoteText = "“감정에 정확한 이름을 붙이는 순간, 우리는 막연한 들뜸에 휩쓸리지 않고 그 에너지를 원하는 방향으로 설계할 힘을 얻게 됩니다.”";
+      } else if (r >= 5 && c < 5) {
+        quoteText = "“불편한 감정을 느낄 권리를 허락할 때 비로소 회복이 시작됩니다.”";
+      } else if (r >= 5 && c >= 5) {
+        quoteText = "“고요하고 쾌적한 상태는 우리의 마음을 재충전하고 타인의 이야기에 진심으로 귀 기울이게 하는 힘입니다.”";
+      }
+
+      document.getElementById("modalBookQuoteText").textContent = quoteText;
+      document.getElementById("modalEmotionMeaning").textContent = info.meaning;
+      document.getElementById("modalCognitiveEffect").textContent = info.cognitive;
+
+      const chipsEl = document.getElementById("modalStrategyChips");
+      chipsEl.innerHTML = "";
+      info.reg5.slice(0, 5).forEach(st => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quick-reg-btn";
+        btn.textContent = `+ ${st}`;
+        btn.onclick = () => selectQuickRegulation(info.ko, st);
+        chipsEl.appendChild(btn);
+      });
+
+      document.getElementById("emotionModal").classList.add("open");
+    }
+
+    function openCurrentEmotionModal() {
+      if (currentRow === null || currentCol === null) {
+        showToast("먼저 감정을 선택해 주세요.");
+        return;
+      }
+      openEmotionModal(currentRow, currentCol);
+    }
+
+    function closeEmotionModal() {
+      document.getElementById("emotionModal").classList.remove("open");
+    }
+
+    function handleModalBackdropClick(e) {
+      if (e.target.id === "emotionModal") closeEmotionModal();
+      if (e.target.id === "guideModal") closeGuideModal();
+      if (e.target.id === "settingsModal") closeSettingsModal();
+      if (e.target.id === "rulerStepModal") closeRulerStepModal();
+      if (e.target.id === "glossaryModal") closeGlossaryModal();
+      if (e.target.id === "pasteFallbackModal") closePasteFallbackModal();
+    }
+
+    function applyModalStrategyToWorkbook() {
+      if (!lastModalData) return;
+      const firstStrategy = (lastModalData.reg5 && lastModalData.reg5[0]) || "";
+      selectQuickRegulation(lastModalData.ko, firstStrategy);
     }
 
     function renderAxisSelectors() {
@@ -779,6 +2541,9 @@
       const grid = document.getElementById("moodGrid");
       grid.innerHTML = "";
 
+      let lastTapKey = "";
+      let lastTapTime = 0;
+
       MOOD_DATA.forEach((row, r) => {
         row.forEach((item, c) => {
           const style = getCellStyle(r, c);
@@ -791,7 +2556,27 @@
           div.style.setProperty("--sel-border", style.selBorder);
           div.style.setProperty("--sel-ring", style.selRing);
           div.innerHTML = `<span class="ko">${item.ko}</span><span class="en">${item.en}</span>`;
-          div.onclick = () => applyCoordinates(r, c, { alignY: true, alignX: true });
+
+          div.addEventListener("click", () => {
+            const now = Date.now();
+            const key = `${r}-${c}`;
+            applyCoordinates(r, c, { alignY: true, alignX: true });
+
+            if (lastTapKey === key && (now - lastTapTime) < 360) {
+              lastTapKey = "";
+              lastTapTime = 0;
+              openEmotionModal(r, c);
+            } else {
+              lastTapKey = key;
+              lastTapTime = now;
+            }
+          });
+
+          div.addEventListener("dblclick", (e) => {
+            e.preventDefault();
+            openEmotionModal(r, c);
+          });
+
           grid.appendChild(div);
         });
       });
@@ -863,29 +2648,31 @@
         centerColLine(c);
       }
 
-      const item = MOOD_DATA[r][c];
-      const style = getCellStyle(r, c);
+      const profile = buildEmotionProfile(r, c);
 
       selectedCell = {
         r, c,
-        ko: item.ko,
-        en: item.en,
-        bg: style.bg,
-        color: style.color,
-        quadName: style.quadName,
-        energy: style.energyScore,
-        pleasant: style.pleasantScore
+        ko: profile.ko,
+        en: profile.en,
+        bg: profile.bg,
+        color: profile.color,
+        quadName: profile.quadShort,
+        energy: Y_SCORES[r],
+        pleasant: X_SCORES[c]
       };
 
       const badge = document.getElementById("selectedBadge");
-      badge.textContent = `${item.ko} (${item.en})`;
-      badge.style.backgroundColor = style.bg;
-      badge.style.color = style.color;
+      badge.textContent = `${profile.ko} (${profile.en})`;
+      badge.style.backgroundColor = profile.bg;
+      badge.style.color = profile.color;
 
-      const eTxt = style.energyScore > 0 ? `+${style.energyScore}` : `${style.energyScore}`;
-      const pTxt = style.pleasantScore > 0 ? `+${style.pleasantScore}` : `${style.pleasantScore}`;
-      document.getElementById("selectedCoord").textContent = `활력 ${eTxt} / 쾌적함 ${pTxt}`;
-      document.getElementById("lNote").value = `${item.ko} (${item.en})`;
+      document.getElementById("selectedCoord").textContent = `활력 ${profile.eTxt} / 쾌적함 ${profile.pTxt}`;
+
+      const lInput = document.getElementById("lNote");
+      lInput.value = `${profile.ko} (${profile.en})`;
+      autoResizeField(lInput);
+
+      renderDynamicRulerChips(profile);
     }
 
     function toggleChip(chip) {
@@ -920,6 +2707,8 @@
         return;
       }
 
+      const lVal = document.getElementById("lNote").value.trim() || `${selectedCell.ko} (${selectedCell.en})`;
+
       const record = {
         id: Date.now(),
         date: document.getElementById("entryDate").value || getTodayString(),
@@ -928,7 +2717,7 @@
         bodySignals: getActiveChips("bodySignals"),
         rNote: document.getElementById("rNote").value.trim(),
         uNote: document.getElementById("uNote").value.trim(),
-        lNote: document.getElementById("lNote").value.trim(),
+        lNote: lVal,
         eNote: document.getElementById("eNote").value.trim(),
         regStrategies: getActiveChips("regStrategies"),
         regNote: document.getElementById("regNote").value.trim()
@@ -954,12 +2743,22 @@
       document.getElementById("entryTimeSlot").value = rec.timeSlot;
       applyCoordinates(rec.emotion.r, rec.emotion.c, { alignY: true, alignX: true });
       setActiveChips("bodySignals", rec.bodySignals || []);
-      document.getElementById("rNote").value = rec.rNote || "";
-      document.getElementById("uNote").value = rec.uNote || "";
-      document.getElementById("lNote").value = rec.lNote || "";
-      document.getElementById("eNote").value = rec.eNote || "";
+
+      const rEl = document.getElementById("rNote");
+      const uEl = document.getElementById("uNote");
+      const lEl = document.getElementById("lNote");
+      const eEl = document.getElementById("eNote");
+      const regEl = document.getElementById("regNote");
+
+      rEl.value = rec.rNote || "";
+      uEl.value = rec.uNote || "";
+      lEl.value = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
+      eEl.value = rec.eNote || "";
       setActiveChips("regStrategies", rec.regStrategies || []);
-      document.getElementById("regNote").value = rec.regNote || "";
+      regEl.value = rec.regNote || "";
+
+      [rEl, uEl, lEl, eEl, regEl].forEach(autoResizeField);
+
       window.scrollTo({ top: 0, behavior: "smooth" });
       showToast("기록을 불러왔습니다.");
     }
@@ -983,6 +2782,7 @@
         div.onclick = () => restoreEntryToForm(rec);
 
         const bodyTxt = [...(rec.bodySignals || []), rec.rNote].filter(Boolean).join(", ") || "-";
+        const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
         const regTxt = [...(rec.regStrategies || []), rec.regNote].filter(Boolean).join(", ") || "-";
         const eTxt = rec.emotion.energy > 0 ? `+${rec.emotion.energy}` : `${rec.emotion.energy}`;
         const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
@@ -1000,6 +2800,7 @@
           <div class="history-body">
             <div><strong>[R]</strong> ${escapeHTML(bodyTxt)}</div>
             <div><strong>[U]</strong> ${escapeHTML(rec.uNote || "-")}</div>
+            <div><strong>[L]</strong> ${escapeHTML(labelTxt)}</div>
             <div><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
             <div><strong>[R]</strong> ${escapeHTML(regTxt)}</div>
           </div>
@@ -1009,7 +2810,11 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(loadRecords(), null, 2)], { type: "application/json" });
+      const payload = {
+        records: loadRecords(),
+        glossary: loadGlossary()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1026,10 +2831,21 @@
       reader.onload = (e) => {
         try {
           const data = JSON.parse(e.target.result);
-          if (!Array.isArray(data)) throw new Error();
-          saveRecords(data);
-          renderHistory();
-          showToast(`${data.length}건 복원 완료`);
+          if (Array.isArray(data)) {
+            saveRecords(data);
+            renderHistory();
+            closeSettingsModal();
+            showToast(`${data.length}건 복원 완료`);
+          } else if (data && typeof data === "object") {
+            if (Array.isArray(data.records)) saveRecords(data.records);
+            if (Array.isArray(data.glossary)) saveGlossary(data.glossary);
+            renderHistory();
+            renderGlossaryList();
+            closeSettingsModal();
+            showToast("기록 및 용어 노트 복원 완료");
+          } else {
+            throw new Error();
+          }
         } catch {
           showToast("올바른 JSON 파일이 아닙니다.");
         }
@@ -1054,10 +2870,23 @@
       setTimeout(() => t.classList.remove("show"), 2200);
     }
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeEmotionModal();
+        closeGuideModal();
+        closeSettingsModal();
+        closeRulerStepModal();
+        closeGlossaryModal();
+        closePasteFallbackModal();
+      }
+    });
+
     document.getElementById("entryDate").value = getTodayString();
     renderAxisSelectors();
     renderGrid();
     renderHistory();
+    renderGlossaryList();
+    initAutoExpandFields();
 
     requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
   </script>
