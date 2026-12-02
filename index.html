@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>무드 미터 & RULER (모바일)</title>
+  <title>무드 미터 & RULER (모바일 · 태블릿)</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -262,12 +262,18 @@
       gap: 12px;
     }
 
+    .left-scroll-pane,
+    .right-scroll-pane {
+      display: contents;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 12px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
 
     .section-title {
@@ -276,6 +282,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 10px;
     }
 
@@ -283,6 +290,279 @@
       font-size: 0.76rem;
       color: var(--muted);
       margin-bottom: 10px;
+    }
+
+    /* 모바일 순서: 무드미터 -> RULER 감정 이해 및 조절 -> 저장된 RULER 기록 */
+    @media (max-width: 767px) {
+      .meter-card {
+        order: 1;
+      }
+
+      .ruler-card {
+        order: 2;
+      }
+
+      .history-card {
+        order: 3;
+      }
+    }
+
+    /* 태블릿 레이아웃: 좌측 40% : 우측 60% + 좌/우 독립 화면 스크롤 */
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 14px;
+        overflow: hidden;
+      }
+
+      .mobile-wrap {
+        max-width: 1280px;
+        height: calc(100vh - var(--header-h) - 14px);
+        padding: 14px 16px 0;
+        display: grid;
+        grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+        gap: 14px;
+        overflow: hidden;
+      }
+
+      .left-scroll-pane,
+      .right-scroll-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        height: 100%;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-right: 4px;
+        padding-bottom: 16px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+    }
+
+    /* 날짜 이동 컨트롤 및 커스텀 달력 트리거 버튼 */
+    .date-nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .date-nav-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      border: 2px solid #0f172a;
+      background: #ffffff;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      transition: all 0.12s ease;
+    }
+
+    .date-nav-btn:hover {
+      background: #f1f5f9;
+      transform: translateY(-1px);
+    }
+
+    .date-nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .today-icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .today-icon-btn:hover {
+      background: #dbeafe;
+    }
+
+    .today-fixed-badge {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .cal-trigger-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .cal-trigger-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    /* 미니멀 iOS 캘린더 모달 스타일 */
+    .picker-dialog {
+      width: 100%;
+      max-width: 360px;
+      background: #f8f7fa;
+      color: #1e1b24;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+      border: 1px solid #e5e2eb;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .picker-top-header {
+      padding: 20px 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .picker-selected-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #18181b;
+    }
+
+    .picker-month-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .picker-month-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #2563eb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .picker-month-btn:hover {
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .picker-sub-bar {
+      padding: 0 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #52525b;
+    }
+
+    .picker-select {
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+      color: #18181b;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .picker-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 6px 14px 4px;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #71717a;
+      letter-spacing: 0.04em;
+    }
+
+    .picker-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 4px;
+      padding: 4px 14px 18px;
+    }
+
+    .picker-day-btn {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #18181b;
+      font-size: 0.92rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .picker-day-btn:hover:not(:disabled) {
+      background: #e4e4e7;
+    }
+
+    .picker-day-btn.muted {
+      color: #a1a1aa;
+    }
+
+    .picker-day-btn.today:not(.selected) {
+      color: #2563eb;
+      font-weight: 800;
+    }
+
+    .picker-day-btn.selected {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .picker-footer {
+      padding: 10px 18px 14px;
+      border-top: 1px solid #e4e4e7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8f7fa;
     }
 
     /* 세로축 왼쪽 라벨(위 -> 아래: 높음, 활력, 낮음) + 세로점수 10개 + 슬라이딩 무드미터 */
@@ -339,6 +619,7 @@
 
     .mood-viewport {
       flex: 1;
+      min-width: 0;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
       border-radius: 14px;
@@ -464,17 +745,17 @@
       gap: 6px;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
     }
 
-    .date-bar input[type="date"],
     .date-bar select {
       height: 34px;
       padding: 0 8px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text);
       background: #fff;
@@ -515,14 +796,21 @@
       min-width: 0;
     }
 
+    .step-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
     .step-letter {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 6px;
       background: #0f172a;
       color: #fff;
       font-weight: 800;
-      font-size: 0.76rem;
+      font-size: 0.82rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -531,7 +819,26 @@
 
     .step-title {
       font-weight: 800;
-      font-size: 0.84rem;
+      font-size: 0.94rem;
+    }
+
+    .step-plus-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 7px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-plus-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
     }
 
     .step-help-btn {
@@ -561,32 +868,34 @@
       margin-bottom: 7px;
     }
 
-    .input-with-btn {
+    /* L 이름 붙이기 뱃지 컨트롤 */
+    .labeling-badge-row {
       display: flex;
-      align-items: flex-start;
-      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .input-with-btn .auto-expand {
-      flex: 1;
-    }
-
-    .inline-modal-btn {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      flex-shrink: 0;
+    .labeling-emotion-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
-      background: #eef2ff;
-      color: #1e3a8a;
-      border: 1px solid #c7d2fe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      line-height: 1.2;
+      background: #e2e8f0;
+      color: #0f172a;
+      cursor: pointer;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
-    .inline-modal-btn:hover {
-      background: #e0e7ff;
+    .labeling-emotion-badge:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
     }
 
     textarea.auto-expand,
@@ -644,6 +953,43 @@
       border-color: #0f172a;
     }
 
+    .chip-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .chip-manage-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .history-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
     .history-list {
       display: flex;
       flex-direction: column;
@@ -659,6 +1005,11 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      cursor: pointer;
+    }
+
+    .history-item:hover {
+      border-color: #cbd5e1;
     }
 
     .history-top {
@@ -724,6 +1075,10 @@
       z-index: 300;
     }
 
+    #calendarPickerModal {
+      z-index: 450;
+    }
+
     .modal-backdrop.open {
       display: flex;
       animation: fadeIn 0.18s ease;
@@ -736,7 +1091,7 @@
 
     .modal-dialog {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       max-height: 86vh;
       background: #ffffff;
       border-radius: 18px;
@@ -1083,6 +1438,16 @@
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
         </svg>
       </button>
+      <button type="button" class="icon-btn" onclick="openRecordListModal()" title="저장된 RULER 목록 보기" aria-label="저장된 목록 보기">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none"></circle>
+          <circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
+          <circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </button>
       <button type="button" class="icon-btn" onclick="openGuideModal('book')" title="도움말·책 요약·사용법" aria-label="도움말">?</button>
       <button type="button" class="icon-btn save-icon" onclick="saveEntry()" title="기록 저장" aria-label="저장">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1101,161 +1466,323 @@
   </header>
 
   <main class="mobile-wrap">
-    <!-- 1. 모바일 슬라이딩 무드 미터 -->
-    <section class="card">
-      <div class="section-title">
-        <span>1. 무드 미터(활력 · 쾌적함)</span>
-      </div>
-
-      <div class="meter-main-row">
-        <div class="y-axis-vertical-caption">
-          <span>높음</span>
-          <span>활력</span>
-          <span>낮음</span>
+    <!-- 좌측(태블릿) / 1번째(모바일): 무드 미터 + 저장된 RULER 기록 -->
+    <div class="left-scroll-pane" id="leftScrollPane">
+      <section class="card meter-card">
+        <div class="section-title">
+          <span>무드 미터(활력 · 쾌적함)</span>
         </div>
 
-        <div class="y-score-col" id="yScoreCol"></div>
-
-        <div class="mood-viewport" id="moodViewport">
-          <div class="mood-grid" id="moodGrid"></div>
-        </div>
-      </div>
-
-      <div class="x-bottom-area">
-        <div class="x-score-bar" id="xScoreBar"></div>
-        <div class="x-axis-caption">
-          <span>낮음</span>
-          <span>쾌적함</span>
-          <span>높음</span>
-        </div>
-      </div>
-
-      <div class="selected-banner">
-        <span class="selected-banner-label">선택된 감정 (L: 명명하기)</span>
-        <div class="selected-badge" id="selectedBadge">점수 또는 칸을 선택하세요</div>
-      </div>
-    </section>
-
-    <!-- 2. RULER 5단계 워크북 -->
-    <section class="card">
-      <div class="section-title">
-        <span>2. RULER 감정 이해 및 조절</span>
-      </div>
-      <p class="section-sub">감정을 <strong>인식 → 이해 → 명명 → 표현 → 조절</strong> 순서로 정리해 보세요.</p>
-
-      <div class="ruler-form">
-        <div class="date-bar">
-          <div style="display:flex; gap:5px; align-items:center;">
-            <input type="date" id="entryDate" />
-            <select id="entryTimeSlot">
-              <option value="아침 체크인">아침 체크인</option>
-              <option value="오후 체크인">오후 체크인</option>
-              <option value="저녁 돌아보기">저녁 돌아보기</option>
-              <option value="감정 흔들릴 때">감정 흔들릴 때</option>
-            </select>
+        <div class="meter-main-row">
+          <div class="y-axis-vertical-caption">
+            <span>높음</span>
+            <span>활력</span>
+            <span>낮음</span>
           </div>
-          <div style="display:flex; gap:5px; align-items:center;">
-            <button type="button" id="cancelEditRecordBtn" class="mini-icon-btn" style="display:none;" onclick="cancelEditRecord()" title="수정 취소" aria-label="수정 취소">✕</button>
-            <button type="button" class="icon-btn save-icon" onclick="saveEntry()" title="기록 저장" aria-label="기록 저장">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                <polyline points="7 3 7 8 15 8"></polyline>
+
+          <div class="y-score-col" id="yScoreCol"></div>
+
+          <div class="mood-viewport" id="moodViewport">
+            <div class="mood-grid" id="moodGrid"></div>
+          </div>
+        </div>
+
+        <div class="x-bottom-area">
+          <div class="x-score-bar" id="xScoreBar"></div>
+          <div class="x-axis-caption">
+            <span>낮음</span>
+            <span>쾌적함</span>
+            <span>높음</span>
+          </div>
+        </div>
+
+        <div class="selected-banner">
+          <span class="selected-banner-label">선택된 감정 (L: 명명하기)</span>
+          <div class="selected-badge" id="selectedBadge">점수 또는 칸을 선택하세요</div>
+        </div>
+      </section>
+
+      <section class="card history-card">
+        <div class="section-title">
+          <span>저장된 RULER 기록 (<span id="recordCount">0</span>건)</span>
+        </div>
+        <div class="history-filter-row">
+          <div class="date-nav-bar">
+            <button type="button" class="date-nav-btn" onclick="stepDate('filterDate', -1)" title="전날" aria-label="전날">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="14.5 6.5 9 12 14.5 17.5"></polyline>
+              </svg>
+            </button>
+            <input type="hidden" id="filterDate" />
+            <button type="button" class="cal-trigger-btn" id="filterDateBtn" onclick="openCalendarPicker('filterDate')"></button>
+            <button type="button" class="date-nav-btn" onclick="stepDate('filterDate', 1)" title="다음날" aria-label="다음날">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9.5 6.5 15 12 9.5 17.5"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="today-icon-btn" onclick="setTodayDate('filterDate')" title="오늘" aria-label="오늘">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
             </button>
           </div>
         </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </div>
 
-        <div id="recordEditNotice" class="edit-mode-badge" style="display:none;">
-          <span>선택한 기록을 수정 중입니다. 저장 아이콘을 누르면 반영됩니다.</span>
+    <!-- 우측(태블릿) / 2번째(모바일): RULER 5단계 워크북 -->
+    <div class="right-scroll-pane" id="rightScrollPane">
+      <section class="card ruler-card">
+        <div class="section-title">
+          <span>RULER 감정 이해 및 조절</span>
         </div>
+        <p class="section-sub">감정을 <strong>인식 → 이해 → 명명 → 표현 → 조절</strong> 순서로 정리해 보세요.</p>
 
-        <!-- R: 인식하기 -->
-        <div class="ruler-step">
-          <div class="step-header">
-            <div class="step-title-left">
-              <span class="step-letter">R</span>
-              <span class="step-title">인식하기 (Recognizing)</span>
+        <div class="ruler-form">
+          <div class="date-bar">
+            <div class="date-nav-bar">
+              <input type="hidden" id="entryDate" />
+              <div class="today-fixed-badge" id="entryDateFixedBadge" aria-label="오늘 날짜 고정 표시"></div>
             </div>
-            <button type="button" class="step-help-btn" onclick="openRulerStepModal('R1')" title="인식하기 상세 설명" aria-label="인식하기 상세 설명">?</button>
-          </div>
-          <p class="step-guide" id="rGuideText">선택된 감정에 맞춘 몸·에너지 신호 버튼 5개입니다.</p>
-          <div class="chip-group" id="bodySignals"></div>
-          <textarea id="rNote" class="auto-expand" rows="1" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)"></textarea>
-        </div>
-
-        <!-- U: 이해하기 -->
-        <div class="ruler-step">
-          <div class="step-header">
-            <div class="step-title-left">
-              <span class="step-letter">U</span>
-              <span class="step-title">이해하기 (Understanding)</span>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <select id="entryTimeSlot">
+                <option value="아침 체크인">아침 체크인</option>
+                <option value="오후 체크인">오후 체크인</option>
+                <option value="저녁 돌아보기">저녁 돌아보기</option>
+                <option value="감정 흔들릴 때">감정 흔들릴 때</option>
+              </select>
+              <button type="button" id="cancelEditRecordBtn" class="mini-icon-btn" style="display:none;" onclick="cancelEditRecord()" title="수정 취소" aria-label="수정 취소">✕</button>
             </div>
-            <button type="button" class="step-help-btn" onclick="openRulerStepModal('U')" title="이해하기 상세 설명" aria-label="이해하기 상세 설명">?</button>
           </div>
-          <p class="step-guide">원인과 생각·행동 결과를 점검해 보세요.</p>
-          <textarea id="uNote" class="auto-expand" rows="2" placeholder="무엇 때문에 이 감정이 생겼고, 어떤 생각·행동으로 이어지려 하나요?"></textarea>
-        </div>
 
-        <!-- L: 이름 붙이기 -->
-        <div class="ruler-step">
-          <div class="step-header">
-            <div class="step-title-left">
-              <span class="step-letter">L</span>
-              <span class="step-title">이름 붙이기 (Labeling)</span>
+          <div id="recordEditNotice" class="edit-mode-badge" style="display:none;">
+            <span>선택한 기록을 수정 중입니다. 상단 저장 아이콘을 누르면 반영됩니다.</span>
+          </div>
+
+          <!-- R: 인식하기 -->
+          <div class="ruler-step">
+            <div class="step-header">
+              <div class="step-title-left">
+                <span class="step-letter">R</span>
+                <span class="step-title">인식하기 (Recognizing)</span>
+              </div>
+              <div class="step-header-actions">
+                <button type="button" class="step-plus-btn" onclick="openChipManagerModal('body')" title="몸의 상태 버튼 추가·수정·삭제" aria-label="몸의 상태 버튼 관리">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                  </svg>
+                </button>
+                <button type="button" class="step-help-btn" onclick="openRulerStepModal('R1')" title="인식하기 상세 설명" aria-label="인식하기 상세 설명">?</button>
+              </div>
             </div>
-            <button type="button" class="step-help-btn" onclick="openRulerStepModal('L')" title="이름 붙이기 상세 설명" aria-label="이름 붙이기 상세 설명">?</button>
+            <p class="step-guide" id="rGuideText">선택된 감정에 맞춘 몸·에너지 신호 버튼입니다.</p>
+            <div class="chip-group" id="bodySignals"></div>
+            <textarea id="rNote" class="auto-expand" rows="1" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)"></textarea>
           </div>
-          <div class="input-with-btn">
-            <input type="text" id="lNote" class="auto-expand" placeholder="감정 단어" />
-            <button type="button" class="inline-modal-btn" onclick="openLabeledEmotionModal()" title="감정 해설 모달 열기" aria-label="감정 해설 모달 열기">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                <line x1="8" y1="21" x2="16" y2="21"></line>
-                <line x1="12" y1="17" x2="12" y2="21"></line>
-              </svg>
-            </button>
-          </div>
-        </div>
 
-        <!-- E: 표현하기 -->
-        <div class="ruler-step">
-          <div class="step-header">
-            <div class="step-title-left">
-              <span class="step-letter">E</span>
-              <span class="step-title">표현하기 (Expressing)</span>
+          <!-- U: 이해하기 -->
+          <div class="ruler-step">
+            <div class="step-header">
+              <div class="step-title-left">
+                <span class="step-letter">U</span>
+                <span class="step-title">이해하기 (Understanding)</span>
+              </div>
+              <button type="button" class="step-help-btn" onclick="openRulerStepModal('U')" title="이해하기 상세 설명" aria-label="이해하기 상세 설명">?</button>
             </div>
-            <button type="button" class="step-help-btn" onclick="openRulerStepModal('E')" title="표현하기 상세 설명" aria-label="표현하기 상세 설명">?</button>
+            <p class="step-guide">원인과 생각·행동 결과를 점검해 보세요.</p>
+            <textarea id="uNote" class="auto-expand" rows="2" placeholder="무엇 때문에 이 감정이 생겼고, 어떤 생각·행동으로 이어지려 하나요?"></textarea>
           </div>
-          <p class="step-guide">안전하고 명확하게 전달할 말을 적어 보세요.</p>
-          <textarea id="eNote" class="auto-expand" rows="2" placeholder="예: '지금 마음이 조금 초조한데, 핵심부터 차분히 이야기해 보자.'"></textarea>
-        </div>
 
-        <!-- R: 조절하기 -->
-        <div class="ruler-step">
-          <div class="step-header">
-            <div class="step-title-left">
-              <span class="step-letter">R</span>
-              <span class="step-title">조절하기 (Regulating)</span>
+          <!-- L: 이름 붙이기 -->
+          <div class="ruler-step">
+            <div class="step-header">
+              <div class="step-title-left">
+                <span class="step-letter">L</span>
+                <span class="step-title">이름 붙이기 (Labeling)</span>
+              </div>
+              <button type="button" class="step-help-btn" onclick="openRulerStepModal('L')" title="이름 붙이기 상세 설명" aria-label="이름 붙이기 상세 설명">?</button>
             </div>
-            <button type="button" class="step-help-btn" onclick="openRulerStepModal('R2')" title="조절하기 상세 설명" aria-label="조절하기 상세 설명">?</button>
+            <div class="labeling-badge-row">
+              <span id="lEmotionBadge" class="labeling-emotion-badge" onclick="openLabeledEmotionModal()" title="감정 상세 보기">감정을 선택하세요</span>
+            </div>
           </div>
-          <p class="step-guide" id="regGuideText">선택된 감정에 맞춘 조절 전략 버튼 5개입니다.</p>
-          <div class="chip-group" id="regStrategies"></div>
-          <input type="text" id="regNote" class="auto-expand" placeholder="목표 감정 또는 조절 행동 메모" />
-        </div>
-      </div>
-    </section>
 
-    <!-- 3. 저장된 기록 -->
-    <section class="card">
-      <div class="section-title">
-        <span>3. 저장된 RULER 기록 (<span id="recordCount">0</span>건)</span>
-        <input type="date" id="filterDate" onchange="renderHistory()" style="padding:4px 7px; border:1px solid var(--border); border-radius:6px; font-size:0.75rem;" />
-      </div>
-      <div class="history-list" id="historyList"></div>
-    </section>
+          <!-- E: 표현하기 -->
+          <div class="ruler-step">
+            <div class="step-header">
+              <div class="step-title-left">
+                <span class="step-letter">E</span>
+                <span class="step-title">표현하기 (Expressing)</span>
+              </div>
+              <button type="button" class="step-help-btn" onclick="openRulerStepModal('E')" title="표현하기 상세 설명" aria-label="표현하기 상세 설명">?</button>
+            </div>
+            <p class="step-guide">안전하고 명확하게 전달할 말을 적어 보세요.</p>
+            <textarea id="eNote" class="auto-expand" rows="2" placeholder="예: '지금 마음이 조금 초조한데, 핵심부터 차분히 이야기해 보자.'"></textarea>
+          </div>
+
+          <!-- R: 조절하기 -->
+          <div class="ruler-step">
+            <div class="step-header">
+              <div class="step-title-left">
+                <span class="step-letter">R</span>
+                <span class="step-title">조절하기 (Regulating)</span>
+              </div>
+              <div class="step-header-actions">
+                <button type="button" class="step-plus-btn" onclick="openChipManagerModal('reg')" title="조절하기 버튼 추가·수정·삭제" aria-label="조절하기 버튼 관리">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                  </svg>
+                </button>
+                <button type="button" class="step-help-btn" onclick="openRulerStepModal('R2')" title="조절하기 상세 설명" aria-label="조절하기 상세 설명">?</button>
+              </div>
+            </div>
+            <p class="step-guide" id="regGuideText">선택된 감정에 맞춘 조절 전략 버튼입니다.</p>
+            <div class="chip-group" id="regStrategies"></div>
+            <textarea id="regNote" class="auto-expand" rows="2" placeholder="목표 감정 또는 조절 행동 메모"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <!-- 몸의 상태 / 조절하기 버튼 추가·수정·삭제 모달창 -->
+  <div class="modal-backdrop" id="chipManagerModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="chipManagerModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="chipManagerModalTitle">몸의 상태 버튼 관리</div>
+          <div class="modal-emotion-sub" id="chipManagerModalSub">선택한 감정의 버튼을 추가 · 수정 · 삭제합니다</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeChipManagerModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title" id="chipFormHeading">새 버튼 추가</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="hidden" id="chipEditIndex" value="-1" />
+            <input type="text" id="chipLabelInput" class="auto-expand" placeholder="버튼 문구 입력 (예: 호흡을 깊게 쉰다)" style="flex:1;" />
+            <button type="button" class="primary" onclick="saveChipItem()" style="height:36px; flex-shrink:0;">저장</button>
+            <button type="button" id="chipCancelEditBtn" style="display:none; height:36px; flex-shrink:0;" onclick="resetChipForm()">취소</button>
+          </div>
+        </div>
+
+        <div class="modal-block">
+          <div class="modal-block-title" style="justify-content:space-between;">
+            <span>현재 버튼 목록 (<span id="chipManageCount">0</span>개)</span>
+            <button type="button" onclick="resetCurrentEmotionChipsToDefault()" style="padding:3px 8px; font-size:0.71rem;">기본값 복원</button>
+          </div>
+          <div class="chip-manage-list" id="chipManageList"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeChipManagerModal()">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 커스텀 달력 피커 모달 -->
+  <div class="modal-backdrop" id="calendarPickerModal" onclick="handleModalBackdropClick(event)">
+    <div class="picker-dialog" role="dialog" aria-modal="true" aria-label="날짜 선택 달력">
+      <div class="picker-top-header">
+        <div class="picker-selected-title" id="pickerHeaderTitle">Dec 2, 2026</div>
+        <div class="picker-month-nav">
+          <button type="button" class="picker-month-btn" onclick="shiftPickerMonth(-1)" title="이전 달" aria-label="이전 달">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="picker-month-btn" onclick="shiftPickerMonth(1)" title="다음 달" aria-label="다음 달">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="picker-sub-bar">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="pickerYearSelect" class="picker-select" onchange="onPickerYearMonthChange()"></select>
+          <select id="pickerMonthSelect" class="picker-select" onchange="onPickerYearMonthChange()"></select>
+        </div>
+        <button type="button" onclick="jumpPickerToToday()" style="padding:3px 8px; font-size:0.72rem; border-radius:999px; color:#2563eb; border-color:#bfdbfe; background:#eff6ff;">오늘</button>
+      </div>
+
+      <div class="picker-weekdays">
+        <span>SUN</span>
+        <span>MON</span>
+        <span>TUE</span>
+        <span>WED</span>
+        <span>THU</span>
+        <span>FRI</span>
+        <span>SAT</span>
+      </div>
+
+      <div class="picker-days-grid" id="pickerDaysGrid"></div>
+
+      <div class="picker-footer">
+        <button type="button" onclick="resetPickerToToday()" style="border:none; background:transparent; color:#2563eb; padding:4px 6px;">Reset</button>
+        <button type="button" onclick="closeCalendarPicker()" style="border:none; background:transparent; color:#2563eb; font-weight:800; padding:4px 6px;">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 목록 아이콘: 저장된 RULER 목록 모달창 (전날 / 날짜 / 다음날 / 오늘) -->
+  <div class="modal-backdrop" id="recordListModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="recordListModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="recordListModalTitle">저장된 RULER 기록 목록</div>
+          <div class="modal-emotion-sub">날짜별 기록 조회 (<span id="modalRecordCount">0</span>건)</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeRecordListModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span>날짜 선택</span>
+            <div class="date-nav-bar">
+              <button type="button" class="date-nav-btn" onclick="stepDate('modalFilterDate', -1)" title="전날" aria-label="전날">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="14.5 6.5 9 12 14.5 17.5"></polyline>
+                </svg>
+              </button>
+              <input type="hidden" id="modalFilterDate" />
+              <button type="button" class="cal-trigger-btn" id="modalFilterDateBtn" onclick="openCalendarPicker('modalFilterDate')"></button>
+              <button type="button" class="date-nav-btn" onclick="stepDate('modalFilterDate', 1)" title="다음날" aria-label="다음날">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9.5 6.5 15 12 9.5 17.5"></polyline>
+                </svg>
+              </button>
+              <button type="button" class="today-icon-btn" onclick="setTodayDate('modalFilterDate')" title="오늘" aria-label="오늘">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="history-list" id="modalHistoryList"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeRecordListModal()">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 책 아이콘: 《감정의 발견》 용어 & 설명 노트 모달창 -->
   <div class="modal-backdrop" id="glossaryModal" onclick="handleModalBackdropClick(event)">
@@ -1555,6 +2082,9 @@
   <script>
     const EDIT_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
     const TRASH_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
+    const CAL_MINI_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+
+    const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
     const Y_SCORES = [5, 4, 3, 2, 1, -1, -2, -3, -4, -5];
     const X_SCORES = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
@@ -1680,7 +2210,7 @@
         points: [
           "무드 미터의 활력·쾌적함 좌표와 강도 차이를 비교합니다.",
           "비슷해 보이는 단어(초조한·신경이 날카로운·좌절한 등)의 결 차이를 구별합니다.",
-          "우측 모달 버튼이나 더블 클릭으로 해당 감정의 책 해설과 추천 조절을 확인할 수 있습니다."
+          "감정 배지나 더블 클릭으로 해당 감정의 책 해설과 추천 조절을 확인할 수 있습니다."
         ],
         example: "“단순히 짜증이 아니라 ‘목표가 막혀서 올라온 좌절한(Frustrated)’ 상태에 더 가깝다.”"
       },
@@ -1702,7 +2232,7 @@
         desc: "지금 느낀 감정을 억누르거나 방치하지 않고, 목표 상태나 균형 잡힌 행동으로 이끌 전략을 선택해 실행하는 단계입니다.",
         quote: "“조절하기는 감정을 없애는 것이 아니라, 지금 나에게 맞는 가장 지혜로운 행동을 선택하는 것입니다.”",
         points: [
-          "현재 감정에 맞춰 추천된 조절 버튼 5개 중 지금 실행 가능한 것을 고릅니다.",
+          "현재 감정에 맞춰 구성된 조절 버튼 중 지금 실행 가능한 것을 고릅니다.",
           "호흡·휴식·시선 전환·사실 분리 등 몸과 생각에 맞는 방법을 조합합니다.",
           "조절한 뒤 내 활력과 쾌적함이 어떻게 변했는지 돌아봅니다."
         ],
@@ -1743,6 +2273,7 @@
 
     const STORAGE_KEY = "ruler_mood_meter_mobile_v1";
     const GLOSSARY_STORAGE_KEY = "ruler_book_glossary_v1";
+    const CUSTOM_CHIPS_KEY = "ruler_custom_chips_v1";
     const CELL_W = 88;
     const CELL_H = 72;
     const GAP = 6;
@@ -1754,6 +2285,437 @@
     let lastModalData = null;
     let expandedGlossaryIds = new Set();
     let editingRecordId = null;
+    let activeChipCategory = "body";
+
+    let activePickerTargetId = null;
+    let pickerViewYear = 2026;
+    let pickerViewMonth = 11;
+
+    function loadCustomChipsMap() {
+      try {
+        return JSON.parse(localStorage.getItem(CUSTOM_CHIPS_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCustomChipsMap(map) {
+      localStorage.setItem(CUSTOM_CHIPS_KEY, JSON.stringify(map));
+    }
+
+    function getEmotionChips(emotionKo, category, fallbackList = []) {
+      const map = loadCustomChipsMap();
+      const key = `${emotionKo || "기본"}::${category}`;
+      if (Array.isArray(map[key])) {
+        return [...map[key]];
+      }
+      return [...fallbackList];
+    }
+
+    function setEmotionChips(emotionKo, category, list) {
+      const map = loadCustomChipsMap();
+      const key = `${emotionKo || "기본"}::${category}`;
+      map[key] = [...list];
+      saveCustomChipsMap(map);
+    }
+
+    function clearEmotionChipsOverride(emotionKo, category) {
+      const map = loadCustomChipsMap();
+      const key = `${emotionKo || "기본"}::${category}`;
+      delete map[key];
+      saveCustomChipsMap(map);
+    }
+
+    function openChipManagerModal(category) {
+      activeChipCategory = category === "reg" ? "reg" : "body";
+      const profile = (currentRow !== null && currentCol !== null)
+        ? buildEmotionProfile(currentRow, currentCol)
+        : buildEmotionProfile(6, 5);
+
+      const isReg = activeChipCategory === "reg";
+      document.getElementById("chipManagerModalTitle").textContent = isReg
+        ? "조절하기 버튼 관리"
+        : "몸의 상태 버튼 관리";
+      document.getElementById("chipManagerModalSub").textContent =
+        `‘${profile.ko}’ 감정의 버튼을 추가 · 수정 · 삭제합니다`;
+
+      resetChipForm();
+      renderChipManageList();
+      document.getElementById("chipManagerModal").classList.add("open");
+      requestAnimationFrame(() => {
+        autoResizeField(document.getElementById("chipLabelInput"));
+        document.getElementById("chipLabelInput").focus();
+      });
+    }
+
+    function closeChipManagerModal() {
+      document.getElementById("chipManagerModal").classList.remove("open");
+    }
+
+    function resetChipForm() {
+      document.getElementById("chipEditIndex").value = "-1";
+      document.getElementById("chipFormHeading").textContent = "새 버튼 추가";
+      document.getElementById("chipCancelEditBtn").style.display = "none";
+      const inp = document.getElementById("chipLabelInput");
+      inp.value = "";
+      autoResizeField(inp);
+    }
+
+    function getActiveEmotionProfile() {
+      return (currentRow !== null && currentCol !== null)
+        ? buildEmotionProfile(currentRow, currentCol)
+        : buildEmotionProfile(6, 5);
+    }
+
+    function getCurrentChipItems() {
+      const profile = getActiveEmotionProfile();
+      const defaults = activeChipCategory === "reg" ? profile.reg5 : profile.body5;
+      return getEmotionChips(profile.ko, activeChipCategory, defaults);
+    }
+
+    function saveChipItem() {
+      const inp = document.getElementById("chipLabelInput");
+      const val = String(inp.value || "").trim();
+      if (!val) {
+        showToast("버튼 문구를 입력해 주세요.");
+        return;
+      }
+
+      const profile = getActiveEmotionProfile();
+      const items = getCurrentChipItems();
+      const editIdx = Number(document.getElementById("chipEditIndex").value);
+
+      if (editIdx >= 0 && editIdx < items.length) {
+        items[editIdx] = val;
+        setEmotionChips(profile.ko, activeChipCategory, items);
+        showToast("버튼 문구를 수정했습니다.");
+      } else {
+        items.push(val);
+        setEmotionChips(profile.ko, activeChipCategory, items);
+        showToast("새 버튼을 추가했습니다.");
+      }
+
+      resetChipForm();
+      renderChipManageList();
+      refreshChipsForProfile(profile);
+    }
+
+    function editChipItem(idx) {
+      const items = getCurrentChipItems();
+      if (idx < 0 || idx >= items.length) return;
+      document.getElementById("chipEditIndex").value = String(idx);
+      document.getElementById("chipFormHeading").textContent = "버튼 문구 수정";
+      document.getElementById("chipCancelEditBtn").style.display = "inline-block";
+      const inp = document.getElementById("chipLabelInput");
+      inp.value = items[idx];
+      autoResizeField(inp);
+      inp.focus();
+    }
+
+    function deleteChipItem(idx) {
+      const profile = getActiveEmotionProfile();
+      const items = getCurrentChipItems();
+      if (idx < 0 || idx >= items.length) return;
+      items.splice(idx, 1);
+      setEmotionChips(profile.ko, activeChipCategory, items);
+      if (Number(document.getElementById("chipEditIndex").value) === idx) {
+        resetChipForm();
+      }
+      renderChipManageList();
+      refreshChipsForProfile(profile);
+      showToast("버튼을 삭제했습니다.");
+    }
+
+    function resetCurrentEmotionChipsToDefault() {
+      const profile = getActiveEmotionProfile();
+      clearEmotionChipsOverride(profile.ko, activeChipCategory);
+      resetChipForm();
+      renderChipManageList();
+      refreshChipsForProfile(profile);
+      showToast("기본 버튼 목록으로 복원했습니다.");
+    }
+
+    function renderChipManageList() {
+      const listEl = document.getElementById("chipManageList");
+      const items = getCurrentChipItems();
+      document.getElementById("chipManageCount").textContent = items.length;
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<p style="font-size:0.76rem; color:var(--muted); padding:4px 0;">등록된 버튼이 없습니다. 위 입력창에서 추가해 보세요.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      items.forEach((label, idx) => {
+        const row = document.createElement("div");
+        row.className = "chip-manage-row";
+        row.innerHTML =
+          `<span>${escapeHTML(label)}</span>` +
+          `<div class="chip-manage-actions">` +
+            `<button type="button" class="mini-icon-btn" title="수정" aria-label="수정" onclick="editChipItem(${idx})">${EDIT_ICON_SVG}</button>` +
+            `<button type="button" class="mini-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteChipItem(${idx})">${TRASH_ICON_SVG}</button>` +
+          `</div>`;
+        listEl.appendChild(row);
+      });
+    }
+
+    function refreshChipsForProfile(profile) {
+      const prevBodyActive = getActiveChips("bodySignals");
+      const prevRegActive = getActiveChips("regStrategies");
+      renderDynamicRulerChips(profile);
+      setActiveChips("bodySignals", prevBodyActive);
+      setActiveChips("regStrategies", prevRegActive);
+    }
+
+    function getTodayString() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+    }
+
+    function shiftDateString(dateStr, deltaDays) {
+      const base = dateStr || getTodayString();
+      const [y, m, d] = base.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + deltaDays));
+      return dt.toISOString().split("T")[0];
+    }
+
+    function formatShortPickerDate(dateStr) {
+      const [y, m, d] = (dateStr || getTodayString()).split("-").map(Number);
+      const monName = MONTH_SHORT[(m || 1) - 1] || "Jan";
+      return `${monName} ${d || 1}, ${y || 2026}`;
+    }
+
+    function formatFixedTodayBadgeText(dateStr) {
+      return formatShortPickerDate(dateStr);
+    }
+
+    function syncFixedTodayBadge() {
+      const todayVal = getTodayString();
+      const entryInp = document.getElementById("entryDate");
+      if (entryInp) entryInp.value = todayVal;
+      const badge = document.getElementById("entryDateFixedBadge");
+      if (badge) {
+        badge.innerHTML = `${CAL_MINI_SVG}<span>${formatFixedTodayBadgeText(todayVal)}</span>`;
+      }
+    }
+
+    function syncDateButtonsDisplay() {
+      syncFixedTodayBadge();
+      const pairs = [
+        ["filterDate", "filterDateBtn"],
+        ["modalFilterDate", "modalFilterDateBtn"]
+      ];
+      pairs.forEach(([inputId, btnId]) => {
+        const inp = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        if (inp && btn) {
+          const val = inp.value || getTodayString();
+          btn.innerHTML = `${CAL_MINI_SVG}<span>${formatShortPickerDate(val)}</span>`;
+        }
+      });
+    }
+
+    function stepDate(inputId, deltaDays) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = shiftDateString(el.value, deltaDays);
+      syncDateButtonsDisplay();
+      handleDateInputChanged(inputId);
+    }
+
+    function setTodayDate(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = getTodayString();
+      syncDateButtonsDisplay();
+      handleDateInputChanged(inputId);
+    }
+
+    function handleDateInputChanged(inputId) {
+      if (inputId === "filterDate") {
+        const modalDate = document.getElementById("modalFilterDate");
+        if (modalDate) modalDate.value = document.getElementById("filterDate").value;
+        syncDateButtonsDisplay();
+        renderHistory();
+      } else if (inputId === "modalFilterDate") {
+        const filterDate = document.getElementById("filterDate");
+        if (filterDate) filterDate.value = document.getElementById("modalFilterDate").value;
+        syncDateButtonsDisplay();
+        renderHistory();
+      }
+    }
+
+    function initPickerYearMonthOptions() {
+      const yearSel = document.getElementById("pickerYearSelect");
+      const monthSel = document.getElementById("pickerMonthSelect");
+      if (!yearSel || !monthSel) return;
+
+      yearSel.innerHTML = "";
+      for (let y = 2020; y <= 2035; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = `${y}년`;
+        yearSel.appendChild(opt);
+      }
+
+      monthSel.innerHTML = "";
+      for (let m = 0; m < 12; m++) {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = `${MONTH_SHORT[m]} (${m + 1}월)`;
+        monthSel.appendChild(opt);
+      }
+    }
+
+    function openCalendarPicker(targetInputId) {
+      if (targetInputId === "entryDate") return;
+      activePickerTargetId = targetInputId;
+      const el = document.getElementById(targetInputId);
+      const val = (el && el.value) ? el.value : getTodayString();
+      const [y, m] = val.split("-").map(Number);
+      pickerViewYear = y || 2026;
+      pickerViewMonth = ((m || 1) - 1);
+      renderCalendarPicker();
+      document.getElementById("calendarPickerModal").classList.add("open");
+    }
+
+    function closeCalendarPicker() {
+      document.getElementById("calendarPickerModal").classList.remove("open");
+      activePickerTargetId = null;
+    }
+
+    function shiftPickerMonth(deltaMonths) {
+      const dt = new Date(Date.UTC(pickerViewYear, pickerViewMonth + deltaMonths, 1));
+      pickerViewYear = dt.getUTCFullYear();
+      pickerViewMonth = dt.getUTCMonth();
+      renderCalendarPicker();
+    }
+
+    function onPickerYearMonthChange() {
+      const yearSel = document.getElementById("pickerYearSelect");
+      const monthSel = document.getElementById("pickerMonthSelect");
+      pickerViewYear = Number(yearSel.value);
+      pickerViewMonth = Number(monthSel.value);
+      renderCalendarPicker();
+    }
+
+    function jumpPickerToToday() {
+      const today = getTodayString();
+      const [y, m] = today.split("-").map(Number);
+      pickerViewYear = y;
+      pickerViewMonth = m - 1;
+      selectDateFromPicker(today, false);
+    }
+
+    function resetPickerToToday() {
+      jumpPickerToToday();
+    }
+
+    function selectDateFromPicker(dateStr, shouldClose = true) {
+      if (activePickerTargetId) {
+        const targetEl = document.getElementById(activePickerTargetId);
+        if (targetEl) {
+          targetEl.value = dateStr;
+          syncDateButtonsDisplay();
+          handleDateInputChanged(activePickerTargetId);
+        }
+      }
+      renderCalendarPicker();
+      if (shouldClose) {
+        closeCalendarPicker();
+      }
+    }
+
+    function renderCalendarPicker() {
+      const targetEl = activePickerTargetId ? document.getElementById(activePickerTargetId) : null;
+      const selectedVal = (targetEl && targetEl.value) ? targetEl.value : getTodayString();
+      const todayVal = getTodayString();
+
+      const titleEl = document.getElementById("pickerHeaderTitle");
+      if (titleEl) {
+        titleEl.textContent = formatShortPickerDate(selectedVal);
+      }
+
+      const yearSel = document.getElementById("pickerYearSelect");
+      const monthSel = document.getElementById("pickerMonthSelect");
+      if (yearSel) yearSel.value = String(pickerViewYear);
+      if (monthSel) monthSel.value = String(pickerViewMonth);
+
+      const gridEl = document.getElementById("pickerDaysGrid");
+      if (!gridEl) return;
+      gridEl.innerHTML = "";
+
+      const firstDayOfMonth = new Date(Date.UTC(pickerViewYear, pickerViewMonth, 1));
+      const startWeekday = firstDayOfMonth.getUTCDay();
+      const daysInMonth = new Date(Date.UTC(pickerViewYear, pickerViewMonth + 1, 0)).getUTCDate();
+      const daysInPrevMonth = new Date(Date.UTC(pickerViewYear, pickerViewMonth, 0)).getUTCDate();
+
+      for (let i = startWeekday - 1; i >= 0; i--) {
+        const dayNum = daysInPrevMonth - i;
+        const prevDate = new Date(Date.UTC(pickerViewYear, pickerViewMonth - 1, dayNum));
+        const iso = prevDate.toISOString().split("T")[0];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "picker-day-btn muted";
+        btn.textContent = String(dayNum);
+        btn.onclick = () => {
+          pickerViewYear = prevDate.getUTCFullYear();
+          pickerViewMonth = prevDate.getUTCMonth();
+          selectDateFromPicker(iso, true);
+        };
+        gridEl.appendChild(btn);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${pickerViewYear}-${String(pickerViewMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let cls = "picker-day-btn";
+        if (iso === todayVal) cls += " today";
+        if (iso === selectedVal) cls += " selected";
+        btn.className = cls;
+        btn.textContent = String(d);
+        btn.onclick = () => selectDateFromPicker(iso, true);
+        gridEl.appendChild(btn);
+      }
+
+      const totalCells = gridEl.children.length;
+      const targetCells = totalCells <= 35 ? 35 : 42;
+      for (let nextD = 1; gridEl.children.length < targetCells; nextD++) {
+        const nextDate = new Date(Date.UTC(pickerViewYear, pickerViewMonth + 1, nextD));
+        const iso = nextDate.toISOString().split("T")[0];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "picker-day-btn muted";
+        btn.textContent = String(nextD);
+        btn.onclick = () => {
+          pickerViewYear = nextDate.getUTCFullYear();
+          pickerViewMonth = nextDate.getUTCMonth();
+          selectDateFromPicker(iso, true);
+        };
+        gridEl.appendChild(btn);
+      }
+    }
+
+    function openRecordListModal() {
+      const filterVal = document.getElementById("filterDate").value || getTodayString();
+      document.getElementById("modalFilterDate").value = filterVal;
+      syncDateButtonsDisplay();
+      renderHistory();
+      document.getElementById("recordListModal").classList.add("open");
+    }
+
+    function closeRecordListModal() {
+      document.getElementById("recordListModal").classList.remove("open");
+    }
+
+    function updateLabelingBadge(text, bg, color) {
+      const badge = document.getElementById("lEmotionBadge");
+      if (!badge) return;
+      badge.textContent = text || "감정을 선택하세요";
+      if (bg) badge.style.backgroundColor = bg;
+      if (color) badge.style.color = color;
+    }
 
     function getCellStyle(r, c) {
       const distR = r < 5 ? (4 - r) : (r - 5);
@@ -1919,15 +2881,18 @@
       const rGuide = document.getElementById("rGuideText");
       const regGuide = document.getElementById("regGuideText");
 
+      const bodyList = getEmotionChips(profile.ko, "body", profile.body5);
+      const regList = getEmotionChips(profile.ko, "reg", profile.reg5);
+
       if (rGuide) {
-        rGuide.textContent = `‘${profile.ko}’ 상태에 맞춘 몸·에너지 신호 버튼 5개입니다.`;
+        rGuide.textContent = `‘${profile.ko}’ 상태에 맞춘 몸·에너지 신호 버튼 ${bodyList.length}개입니다.`;
       }
       if (regGuide) {
-        regGuide.textContent = `‘${profile.ko}’ 상태에 맞춘 조절하기 버튼 5개입니다.`;
+        regGuide.textContent = `‘${profile.ko}’ 상태에 맞춘 조절하기 버튼 ${regList.length}개입니다.`;
       }
 
       bodyGroup.innerHTML = "";
-      profile.body5.slice(0, 5).forEach(label => {
+      bodyList.forEach(label => {
         const span = document.createElement("span");
         span.className = "chip";
         span.textContent = label;
@@ -1939,7 +2904,7 @@
       });
 
       regGroup.innerHTML = "";
-      profile.reg5.slice(0, 5).forEach(label => {
+      regList.forEach(label => {
         const span = document.createElement("span");
         span.className = "chip";
         span.textContent = label;
@@ -2497,8 +3462,8 @@
     }
 
     function openLabeledEmotionModal() {
-      const lInput = document.getElementById("lNote");
-      const matched = findCoordsByEmotionText(lInput ? lInput.value : "");
+      const badgeEl = document.getElementById("lEmotionBadge");
+      const matched = findCoordsByEmotionText(badgeEl ? badgeEl.textContent : "");
       if (matched) {
         applyCoordinates(matched.r, matched.c, { alignY: true, alignX: true });
         openEmotionModal(matched.r, matched.c);
@@ -2508,7 +3473,7 @@
         openEmotionModal(currentRow, currentCol);
         return;
       }
-      showToast("이름 붙이기 입력창에 무드 미터 감정을 입력하거나 감정을 선택해 주세요.");
+      showToast("이름 붙이기에서 무드 미터 감정을 선택해 주세요.");
     }
 
     function selectQuickRegulation(emotionKo, strategyText) {
@@ -2551,9 +3516,10 @@
       document.getElementById("modalEmotionMeaning").textContent = info.meaning;
       document.getElementById("modalCognitiveEffect").textContent = info.cognitive;
 
+      const regList = getEmotionChips(info.ko, "reg", info.reg5);
       const chipsEl = document.getElementById("modalStrategyChips");
       chipsEl.innerHTML = "";
-      info.reg5.slice(0, 5).forEach(st => {
+      regList.forEach(st => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "quick-reg-btn";
@@ -2578,17 +3544,27 @@
     }
 
     function handleModalBackdropClick(e) {
+      if (e.target.id === "chipManagerModal") {
+        closeChipManagerModal();
+        return;
+      }
+      if (e.target.id === "calendarPickerModal") {
+        closeCalendarPicker();
+        return;
+      }
       if (e.target.id === "emotionModal") closeEmotionModal();
       if (e.target.id === "guideModal") closeGuideModal();
       if (e.target.id === "settingsModal") closeSettingsModal();
       if (e.target.id === "rulerStepModal") closeRulerStepModal();
       if (e.target.id === "glossaryModal") closeGlossaryModal();
       if (e.target.id === "pasteFallbackModal") closePasteFallbackModal();
+      if (e.target.id === "recordListModal") closeRecordListModal();
     }
 
     function applyModalStrategyToWorkbook() {
       if (!lastModalData) return;
-      const firstStrategy = (lastModalData.reg5 && lastModalData.reg5[0]) || "";
+      const regList = getEmotionChips(lastModalData.ko, "reg", lastModalData.reg5);
+      const firstStrategy = regList[0] || "";
       selectQuickRegulation(lastModalData.ko, firstStrategy);
     }
 
@@ -2748,9 +3724,8 @@
       badge.style.backgroundColor = profile.bg;
       badge.style.color = profile.color;
 
-      const lInput = document.getElementById("lNote");
-      lInput.value = `${profile.ko} (${profile.en})`;
-      autoResizeField(lInput);
+      const labelStr = `${profile.ko} (${profile.en})`;
+      updateLabelingBadge(labelStr, profile.bg, profile.color);
 
       renderDynamicRulerChips(profile);
     }
@@ -2799,7 +3774,11 @@
         return;
       }
 
-      const lVal = document.getElementById("lNote").value.trim() || `${selectedCell.ko} (${selectedCell.en})`;
+      const fixedToday = getTodayString();
+      document.getElementById("entryDate").value = fixedToday;
+      syncFixedTodayBadge();
+
+      const lVal = `${selectedCell.ko} (${selectedCell.en})`;
       const records = loadRecords();
 
       if (editingRecordId !== null) {
@@ -2807,7 +3786,7 @@
         if (idx !== -1) {
           records[idx] = {
             ...records[idx],
-            date: document.getElementById("entryDate").value || getTodayString(),
+            date: fixedToday,
             timeSlot: document.getElementById("entryTimeSlot").value,
             emotion: selectedCell,
             bodySignals: getActiveChips("bodySignals"),
@@ -2831,7 +3810,7 @@
 
       const record = {
         id: Date.now(),
-        date: document.getElementById("entryDate").value || getTodayString(),
+        date: fixedToday,
         timeSlot: document.getElementById("entryTimeSlot").value,
         emotion: selectedCell,
         bodySignals: getActiveChips("bodySignals"),
@@ -2866,86 +3845,106 @@
       const rec = loadRecords().find(item => item.id === id);
       if (!rec) return;
 
+      closeRecordListModal();
       editingRecordId = rec.id;
       updateRecordEditUI();
 
-      document.getElementById("entryDate").value = rec.date;
+      syncFixedTodayBadge();
       document.getElementById("entryTimeSlot").value = rec.timeSlot;
       applyCoordinates(rec.emotion.r, rec.emotion.c, { alignY: true, alignX: true });
       setActiveChips("bodySignals", rec.bodySignals || []);
 
       const rEl = document.getElementById("rNote");
       const uEl = document.getElementById("uNote");
-      const lEl = document.getElementById("lNote");
       const eEl = document.getElementById("eNote");
       const regEl = document.getElementById("regNote");
 
+      const finalLabel = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
       rEl.value = rec.rNote || "";
       uEl.value = rec.uNote || "";
-      lEl.value = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
       eEl.value = rec.eNote || "";
       setActiveChips("regStrategies", rec.regStrategies || []);
       regEl.value = rec.regNote || "";
 
-      [rEl, uEl, lEl, eEl, regEl].forEach(autoResizeField);
+      updateLabelingBadge(finalLabel, rec.emotion.bg, rec.emotion.color);
+      [rEl, uEl, eEl, regEl].forEach(autoResizeField);
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const rightPane = document.getElementById("rightScrollPane");
+      if (rightPane && window.innerWidth >= 768) {
+        rightPane.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
       showToast("수정할 기록을 불러왔습니다.");
+    }
+
+    function buildRecordItemElement(rec) {
+      const div = document.createElement("div");
+      div.className = "history-item";
+      div.onclick = (e) => editEntry(rec.id, e);
+
+      const bodyTxt = [...(rec.bodySignals || []), rec.rNote].filter(Boolean).join(", ") || "-";
+      const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
+      const regTxt = [...(rec.regStrategies || []), rec.regNote].filter(Boolean).join(", ") || "-";
+      const eTxt = rec.emotion.energy > 0 ? `+${rec.emotion.energy}` : `${rec.emotion.energy}`;
+      const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
+
+      div.innerHTML = `
+        <div class="history-top">
+          <div class="history-date-row">
+            <span class="history-meta">${rec.date} · ${rec.timeSlot}</span>
+            <div class="history-actions-row">
+              <button type="button" class="history-icon-btn" title="수정" aria-label="수정" onclick="editEntry(${rec.id}, event)">${EDIT_ICON_SVG}</button>
+              <button type="button" class="history-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteEntry(${rec.id}, event)">${TRASH_ICON_SVG}</button>
+            </div>
+          </div>
+          <span class="history-emotion-badge" style="background:${rec.emotion.bg}; color:${rec.emotion.color};">
+            ${rec.emotion.ko} (${eTxt}, ${pTxt})
+          </span>
+        </div>
+        <div class="history-body">
+          <div><strong>[R]</strong> ${escapeHTML(bodyTxt)}</div>
+          <div><strong>[U]</strong> ${escapeHTML(rec.uNote || "-")}</div>
+          <div><strong>[L]</strong> ${escapeHTML(labelTxt)}</div>
+          <div><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
+          <div><strong>[R]</strong> ${escapeHTML(regTxt)}</div>
+        </div>
+      `;
+      return div;
     }
 
     function renderHistory() {
       const list = document.getElementById("historyList");
+      const modalList = document.getElementById("modalHistoryList");
       const filterDate = document.getElementById("filterDate").value;
       let records = loadRecords();
       if (filterDate) records = records.filter(r => r.date === filterDate);
 
       document.getElementById("recordCount").textContent = records.length;
+      const modalCountEl = document.getElementById("modalRecordCount");
+      if (modalCountEl) modalCountEl.textContent = records.length;
+
       if (records.length === 0) {
-        list.innerHTML = `<p style="font-size:0.78rem; color:var(--muted); padding:6px 0;">저장된 기록이 없습니다.</p>`;
+        const emptyHtml = `<p style="font-size:0.78rem; color:var(--muted); padding:6px 0;">해당 날짜에 저장된 기록이 없습니다.</p>`;
+        list.innerHTML = emptyHtml;
+        if (modalList) modalList.innerHTML = emptyHtml;
         return;
       }
 
       list.innerHTML = "";
+      if (modalList) modalList.innerHTML = "";
+
       records.forEach(rec => {
-        const div = document.createElement("div");
-        div.className = "history-item";
-        div.onclick = (e) => editEntry(rec.id, e);
-
-        const bodyTxt = [...(rec.bodySignals || []), rec.rNote].filter(Boolean).join(", ") || "-";
-        const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
-        const regTxt = [...(rec.regStrategies || []), rec.regNote].filter(Boolean).join(", ") || "-";
-        const eTxt = rec.emotion.energy > 0 ? `+${rec.emotion.energy}` : `${rec.emotion.energy}`;
-        const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
-
-        div.innerHTML = `
-          <div class="history-top">
-            <div class="history-date-row">
-              <span class="history-meta">${rec.date} · ${rec.timeSlot}</span>
-              <div class="history-actions-row">
-                <button type="button" class="history-icon-btn" title="수정" aria-label="수정" onclick="editEntry(${rec.id}, event)">${EDIT_ICON_SVG}</button>
-                <button type="button" class="history-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteEntry(${rec.id}, event)">${TRASH_ICON_SVG}</button>
-              </div>
-            </div>
-            <span class="history-emotion-badge" style="background:${rec.emotion.bg}; color:${rec.emotion.color};">
-              ${rec.emotion.ko} (${eTxt}, ${pTxt})
-            </span>
-          </div>
-          <div class="history-body">
-            <div><strong>[R]</strong> ${escapeHTML(bodyTxt)}</div>
-            <div><strong>[U]</strong> ${escapeHTML(rec.uNote || "-")}</div>
-            <div><strong>[L]</strong> ${escapeHTML(labelTxt)}</div>
-            <div><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
-            <div><strong>[R]</strong> ${escapeHTML(regTxt)}</div>
-          </div>
-        `;
-        list.appendChild(div);
+        list.appendChild(buildRecordItemElement(rec));
+        if (modalList) modalList.appendChild(buildRecordItemElement(rec));
       });
     }
 
     function exportJSON() {
       const payload = {
         records: loadRecords(),
-        glossary: loadGlossary()
+        glossary: loadGlossary(),
+        customChips: loadCustomChipsMap()
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -2972,8 +3971,12 @@
           } else if (data && typeof data === "object") {
             if (Array.isArray(data.records)) saveRecords(data.records);
             if (Array.isArray(data.glossary)) saveGlossary(data.glossary);
+            if (data.customChips && typeof data.customChips === "object") saveCustomChipsMap(data.customChips);
             renderHistory();
             renderGlossaryList();
+            if (currentRow !== null && currentCol !== null) {
+              refreshChipsForProfile(buildEmotionProfile(currentRow, currentCol));
+            }
             closeSettingsModal();
             showToast("기록 및 용어 노트 복원 완료");
           } else {
@@ -2985,11 +3988,6 @@
       };
       reader.readAsText(file);
       event.target.value = "";
-    }
-
-    function getTodayString() {
-      const d = new Date();
-      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
     }
 
     function escapeHTML(s) {
@@ -3005,18 +4003,30 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (document.getElementById("chipManagerModal").classList.contains("open")) {
+          closeChipManagerModal();
+          return;
+        }
+        if (document.getElementById("calendarPickerModal").classList.contains("open")) {
+          closeCalendarPicker();
+          return;
+        }
         closeEmotionModal();
         closeGuideModal();
         closeSettingsModal();
         closeRulerStepModal();
         closeGlossaryModal();
         closePasteFallbackModal();
+        closeRecordListModal();
       }
     });
 
     const todayStr = getTodayString();
     document.getElementById("entryDate").value = todayStr;
     document.getElementById("filterDate").value = todayStr;
+    document.getElementById("modalFilterDate").value = todayStr;
+    initPickerYearMonthOptions();
+    syncDateButtonsDisplay();
     renderAxisSelectors();
     renderGrid();
     renderHistory();
