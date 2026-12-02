@@ -2089,7 +2089,7 @@
         { ko: "들뜬", en: "Hyper" }, { ko: "쾌활한", en: "Cheerful" }, { ko: "동기 부여된", en: "Motivated" }, { ko: "영감을 받은", en: "Inspired" }, { ko: "의기양양한", en: "Elated" }
       ],
       [
-        { ko: "화가 치밀어 오른", en: "Fuming" }, { ko: "겁먹은", en: "Frightened" }, { ko: "화난", en: "Angry" }, { ko: "긴장한", en: "Nervous" }, { ko: "안절부절못하는", en: "Restless" },
+        { ko: "화가 치밀어 오른", en: "Fuming" }, { ko: "겁먹은", en: "Frightened" }, { ko: "화난", en: "Angry" }, { ko: "초조한", en: "Nervous" }, { ko: "안절부절못하는", en: "Restless" },
         { ko: "기운이 넘치는", en: "Energized" }, { ko: "활발한", en: "Lively" }, { ko: "흥분한", en: "Excited" }, { ko: "낙관적인", en: "Optimistic" }, { ko: "열광하는", en: "Enthusiastic" }
       ],
       [
@@ -2306,15 +2306,15 @@
       const map = loadCustomChipsMap();
       const key = `${emotionKo || "기본"}::${category}`;
       if (Array.isArray(map[key])) {
-        return [...map[key]];
+        return Array.from(new Set(map[key].map(s => String(s).trim()).filter(Boolean)));
       }
-      return [...fallbackList];
+      return Array.from(new Set(fallbackList.map(s => String(s).trim()).filter(Boolean)));
     }
 
     function setEmotionChips(emotionKo, category, list) {
       const map = loadCustomChipsMap();
       const key = `${emotionKo || "기본"}::${category}`;
-      map[key] = [...list];
+      map[key] = Array.from(new Set(list.map(s => String(s).trim()).filter(Boolean)));
       saveCustomChipsMap(map);
     }
 
@@ -2389,7 +2389,7 @@
         setEmotionChips(profile.ko, activeChipCategory, items);
         showToast("버튼 문구를 수정했습니다.");
       } else {
-        items.push(val);
+        if (!items.includes(val)) items.push(val);
         setEmotionChips(profile.ko, activeChipCategory, items);
         showToast("새 버튼을 추가했습니다.");
       }
@@ -2925,14 +2925,15 @@
       const inputEl = document.getElementById(inputId);
       if (!inputEl) return;
 
-      const allChipTexts = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`)).map(c => c.textContent);
+      const allChipTexts = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`)).map(c => c.textContent.trim());
       const existingParts = String(inputEl.value || "")
         .split(",")
         .map(s => s.trim())
         .filter(Boolean);
       const customParts = existingParts.filter(p => !allChipTexts.includes(p));
 
-      inputEl.value = [...activeList, ...customParts].join(", ");
+      const merged = Array.from(new Set([...activeList, ...customParts]));
+      inputEl.value = merged.join(", ");
       autoResizeField(inputEl);
     }
 
@@ -3482,7 +3483,7 @@
 
     function selectQuickRegulation(emotionKo, strategyText) {
       const regInput = document.getElementById("regNote");
-      regInput.value = `[${emotionKo}] ${strategyText}`;
+      regInput.value = strategyText;
       autoResizeField(regInput);
       closeEmotionModal();
       regInput.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -3740,12 +3741,15 @@
     }
 
     function getActiveChips(id) {
-      return Array.from(document.querySelectorAll(`#${id} .chip.active`)).map(el => el.textContent);
+      return Array.from(new Set(
+        Array.from(document.querySelectorAll(`#${id} .chip.active`)).map(el => el.textContent.trim()).filter(Boolean)
+      ));
     }
 
     function setActiveChips(id, vals = []) {
+      const cleanVals = new Set((vals || []).map(v => String(v).trim()));
       document.querySelectorAll(`#${id} .chip`).forEach(el => {
-        el.classList.toggle("active", vals.includes(el.textContent));
+        el.classList.toggle("active", cleanVals.has(el.textContent.trim()));
       });
     }
 
@@ -3773,6 +3777,20 @@
       showToast("기록 수정을 취소했습니다.");
     }
 
+    function normalizeUniqueParts(chips = [], noteText = "") {
+      const chipSet = new Set((chips || []).map(s => String(s).trim()).filter(Boolean));
+      const noteParts = String(noteText || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const extraNoteParts = noteParts.filter(part => !chipSet.has(part));
+      return {
+        uniqueChips: Array.from(chipSet),
+        cleanNote: Array.from(new Set(extraNoteParts)).join(", ")
+      };
+    }
+
     function saveEntry() {
       if (!selectedCell) {
         showToast("활력·쾌적함 점수 또는 감정 칸을 먼저 선택하세요.");
@@ -3786,6 +3804,9 @@
       const lVal = `${selectedCell.ko} (${selectedCell.en})`;
       const records = loadRecords();
 
+      const bodyNorm = normalizeUniqueParts(getActiveChips("bodySignals"), document.getElementById("rNote").value);
+      const regNorm = normalizeUniqueParts(getActiveChips("regStrategies"), document.getElementById("regNote").value);
+
       if (editingRecordId !== null) {
         const idx = records.findIndex(item => item.id === editingRecordId);
         if (idx !== -1) {
@@ -3794,13 +3815,13 @@
             date: fixedToday,
             timeSlot: document.getElementById("entryTimeSlot").value,
             emotion: selectedCell,
-            bodySignals: getActiveChips("bodySignals"),
-            rNote: document.getElementById("rNote").value.trim(),
+            bodySignals: bodyNorm.uniqueChips,
+            rNote: bodyNorm.cleanNote,
             uNote: document.getElementById("uNote").value.trim(),
             lNote: lVal,
             eNote: document.getElementById("eNote").value.trim(),
-            regStrategies: getActiveChips("regStrategies"),
-            regNote: document.getElementById("regNote").value.trim()
+            regStrategies: regNorm.uniqueChips,
+            regNote: regNorm.cleanNote
           };
           saveRecords(records);
           editingRecordId = null;
@@ -3818,13 +3839,13 @@
         date: fixedToday,
         timeSlot: document.getElementById("entryTimeSlot").value,
         emotion: selectedCell,
-        bodySignals: getActiveChips("bodySignals"),
-        rNote: document.getElementById("rNote").value.trim(),
+        bodySignals: bodyNorm.uniqueChips,
+        rNote: bodyNorm.cleanNote,
         uNote: document.getElementById("uNote").value.trim(),
         lNote: lVal,
         eNote: document.getElementById("eNote").value.trim(),
-        regStrategies: getActiveChips("regStrategies"),
-        regNote: document.getElementById("regNote").value.trim()
+        regStrategies: regNorm.uniqueChips,
+        regNote: regNorm.cleanNote
       };
 
       records.unshift(record);
@@ -3864,12 +3885,15 @@
       const eEl = document.getElementById("eNote");
       const regEl = document.getElementById("regNote");
 
+      const bodyNorm = normalizeUniqueParts(rec.bodySignals || [], rec.rNote || "");
+      const regNorm = normalizeUniqueParts(rec.regStrategies || [], rec.regNote || "");
+
       const finalLabel = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
-      rEl.value = rec.rNote || "";
+      rEl.value = bodyNorm.cleanNote;
       uEl.value = rec.uNote || "";
       eEl.value = rec.eNote || "";
       setActiveChips("regStrategies", rec.regStrategies || []);
-      regEl.value = rec.regNote || "";
+      regEl.value = regNorm.cleanNote;
 
       updateLabelingBadge(finalLabel, rec.emotion.bg, rec.emotion.color);
       [rEl, uEl, eEl, regEl].forEach(autoResizeField);
@@ -3883,14 +3907,23 @@
       showToast("수정할 기록을 불러왔습니다.");
     }
 
+    function formatDedupedLine(chips = [], noteText = "") {
+      const allParts = [
+        ...(chips || []).map(s => String(s).trim()),
+        ...String(noteText || "").split(",").map(s => s.trim())
+      ].filter(Boolean);
+      const unique = Array.from(new Set(allParts));
+      return unique.length > 0 ? unique.join(", ") : "-";
+    }
+
     function buildRecordItemElement(rec) {
       const div = document.createElement("div");
       div.className = "history-item";
       div.onclick = (e) => editEntry(rec.id, e);
 
-      const bodyTxt = [...(rec.bodySignals || []), rec.rNote].filter(Boolean).join(", ") || "-";
+      const bodyTxt = formatDedupedLine(rec.bodySignals || [], rec.rNote || "");
       const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
-      const regTxt = [...(rec.regStrategies || []), rec.regNote].filter(Boolean).join(", ") || "-";
+      const regTxt = formatDedupedLine(rec.regStrategies || [], rec.regNote || "");
       const eTxt = rec.emotion.energy > 0 ? `+${rec.emotion.energy}` : `${rec.emotion.energy}`;
       const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
 
