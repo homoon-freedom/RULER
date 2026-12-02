@@ -1824,9 +1824,9 @@
         </div>
 
         <div class="modal-block">
-          <div class="modal-block-title" style="justify-content:space-between;">
-            <span>저장된 용어 목록 (<span id="glossaryCount">0</span>개 · 클릭 시 상세 보기)</span>
-            <input type="text" id="glossarySearchInput" oninput="renderGlossaryList()" placeholder="용어 검색" style="width:108px; padding:3px 7px; font-size:0.72rem; border:1px solid var(--border); border-radius:6px;" />
+          <div class="modal-block-title" style="justify-content:flex-end;">
+            <span id="glossaryCount" style="display:none;">0</span>
+            <input type="text" id="glossarySearchInput" oninput="renderGlossaryList()" placeholder="용어 검색" aria-label="용어 검색" style="width:100%; padding:6px 9px; font-size:0.78rem; border:1px solid var(--border); border-radius:8px; background:#ffffff;" />
           </div>
           <div class="glossary-list" id="glossaryList"></div>
         </div>
@@ -1862,7 +1862,6 @@
     </div>
   </div>
 
-  <!-- RULER 각 항목 상세 설명 모달창 (확장판) -->
   <div class="modal-backdrop" id="rulerStepModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rulerStepModalTitle">
       <div class="modal-header">
@@ -1900,7 +1899,6 @@
     </div>
   </div>
 
-  <!-- 《감정의 발견》 감정 상세 모달창 (확장판) -->
   <div class="modal-backdrop" id="emotionModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalEmotionTitle">
       <div class="modal-header" id="modalHeader">
@@ -1942,7 +1940,6 @@
     </div>
   </div>
 
-  <!-- ? 가이드 모달창 (3배 이상 확장판) -->
   <div class="modal-backdrop" id="guideModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
       <div class="modal-header">
