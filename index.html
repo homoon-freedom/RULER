@@ -292,7 +292,6 @@
       margin-bottom: 10px;
     }
 
-    /* 모바일 순서: 무드미터 -> RULER 감정 이해 및 조절 -> 저장된 RULER 기록 */
     @media (max-width: 767px) {
       .meter-card {
         order: 1;
@@ -307,7 +306,6 @@
       }
     }
 
-    /* 태블릿 레이아웃: 좌측 40% : 우측 60% + 좌/우 독립 화면 스크롤 */
     @media (min-width: 768px) {
       body {
         padding-bottom: 14px;
@@ -342,7 +340,6 @@
       }
     }
 
-    /* 날짜 이동 컨트롤 및 커스텀 달력 트리거 버튼 */
     .date-nav-bar {
       display: flex;
       align-items: center;
@@ -429,7 +426,6 @@
       border-color: #94a3b8;
     }
 
-    /* 미니멀 iOS 캘린더 모달 스타일 */
     .picker-dialog {
       width: 100%;
       max-width: 360px;
@@ -565,7 +561,6 @@
       background: #f8f7fa;
     }
 
-    /* 세로축 왼쪽 라벨(위 -> 아래: 높음, 활력, 낮음) + 세로점수 10개 + 슬라이딩 무드미터 */
     .meter-main-row {
       display: flex;
       align-items: stretch;
@@ -673,7 +668,6 @@
       line-height: 1.1;
     }
 
-    /* 가로축(하단 전체 10개 점수) + 아래 라벨(낮음, 쾌적함, 높음) */
     .x-bottom-area {
       margin-top: 8px;
       padding-left: 57px;
@@ -702,7 +696,6 @@
       padding: 0 2px;
     }
 
-    /* 무드 미터 하단 선택된 감정 배너 */
     .selected-banner {
       margin-top: 10px;
       padding: 10px 12px;
@@ -733,7 +726,6 @@
       white-space: nowrap;
     }
 
-    /* RULER 폼 */
     .ruler-form {
       display: flex;
       flex-direction: column;
@@ -868,7 +860,6 @@
       margin-bottom: 7px;
     }
 
-    /* L 이름 붙이기 뱃지 컨트롤 */
     .labeling-badge-row {
       display: flex;
       align-items: center;
@@ -1062,7 +1053,6 @@
       gap: 3px;
     }
 
-    /* 모달창 공통 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1148,6 +1138,7 @@
       gap: 11px;
       font-size: 0.82rem;
       color: #1e293b;
+      line-height: 1.56;
     }
 
     .modal-block {
@@ -1158,20 +1149,32 @@
     }
 
     .modal-block-title {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: #0f172a;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       display: flex;
       align-items: center;
       gap: 5px;
+    }
+
+    .modal-paragraph {
+      font-size: 0.79rem;
+      color: #1e293b;
+      line-height: 1.58;
+      margin-bottom: 8px;
+      white-space: pre-line;
+    }
+
+    .modal-paragraph:last-child {
+      margin-bottom: 0;
     }
 
     .tag-row {
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .meta-tag {
@@ -1187,12 +1190,12 @@
     .book-quote {
       border-left: 3px solid #0f172a;
       background: #ffffff;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-radius: 0 8px 8px 0;
       font-size: 0.78rem;
       color: #334155;
-      margin-bottom: 7px;
-      line-height: 1.5;
+      margin-bottom: 9px;
+      line-height: 1.56;
     }
 
     .book-quote cite {
@@ -1200,7 +1203,7 @@
       font-style: normal;
       font-size: 0.7rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 4px;
       font-weight: 700;
     }
 
@@ -1231,9 +1234,10 @@
       padding-left: 16px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 7px;
       font-size: 0.79rem;
       color: #1e293b;
+      line-height: 1.56;
     }
 
     .guide-tabs {
@@ -1259,7 +1263,6 @@
       border-color: #0f172a;
     }
 
-    /* 용어 사전 모달 전용 스타일 */
     .glossary-form {
       display: flex;
       flex-direction: column;
@@ -1466,7 +1469,6 @@
   </header>
 
   <main class="mobile-wrap">
-    <!-- 좌측(태블릿) / 1번째(모바일): 무드 미터 + 저장된 RULER 기록 -->
     <div class="left-scroll-pane" id="leftScrollPane">
       <section class="card meter-card">
         <div class="section-title">
@@ -1534,7 +1536,6 @@
       </section>
     </div>
 
-    <!-- 우측(태블릿) / 2번째(모바일): RULER 5단계 워크북 -->
     <div class="right-scroll-pane" id="rightScrollPane">
       <section class="card ruler-card">
         <div class="section-title">
@@ -1563,7 +1564,6 @@
             <span>선택한 기록을 수정 중입니다. 상단 저장 아이콘을 누르면 반영됩니다.</span>
           </div>
 
-          <!-- R: 인식하기 -->
           <div class="ruler-step">
             <div class="step-header">
               <div class="step-title-left">
@@ -1586,7 +1586,6 @@
             <textarea id="rNote" class="auto-expand" rows="1" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)"></textarea>
           </div>
 
-          <!-- U: 이해하기 -->
           <div class="ruler-step">
             <div class="step-header">
               <div class="step-title-left">
@@ -1599,7 +1598,6 @@
             <textarea id="uNote" class="auto-expand" rows="2" placeholder="무엇 때문에 이 감정이 생겼고, 어떤 생각·행동으로 이어지려 하나요?"></textarea>
           </div>
 
-          <!-- L: 이름 붙이기 -->
           <div class="ruler-step">
             <div class="step-header">
               <div class="step-title-left">
@@ -1613,7 +1611,6 @@
             </div>
           </div>
 
-          <!-- E: 표현하기 -->
           <div class="ruler-step">
             <div class="step-header">
               <div class="step-title-left">
@@ -1626,7 +1623,6 @@
             <textarea id="eNote" class="auto-expand" rows="2" placeholder="예: '지금 마음이 조금 초조한데, 핵심부터 차분히 이야기해 보자.'"></textarea>
           </div>
 
-          <!-- R: 조절하기 -->
           <div class="ruler-step">
             <div class="step-header">
               <div class="step-title-left">
@@ -1653,7 +1649,6 @@
     </div>
   </main>
 
-  <!-- 몸의 상태 / 조절하기 버튼 추가·수정·삭제 모달창 -->
   <div class="modal-backdrop" id="chipManagerModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="chipManagerModalTitle">
       <div class="modal-header">
@@ -1690,7 +1685,6 @@
     </div>
   </div>
 
-  <!-- 커스텀 달력 피커 모달 -->
   <div class="modal-backdrop" id="calendarPickerModal" onclick="handleModalBackdropClick(event)">
     <div class="picker-dialog" role="dialog" aria-modal="true" aria-label="날짜 선택 달력">
       <div class="picker-top-header">
@@ -1736,7 +1730,6 @@
     </div>
   </div>
 
-  <!-- 상단 목록 아이콘: 저장된 RULER 목록 모달창 (전날 / 날짜 / 다음날 / 오늘) -->
   <div class="modal-backdrop" id="recordListModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="recordListModalTitle">
       <div class="modal-header">
@@ -1784,7 +1777,6 @@
     </div>
   </div>
 
-  <!-- 책 아이콘: 《감정의 발견》 용어 & 설명 노트 모달창 -->
   <div class="modal-backdrop" id="glossaryModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
       <div class="modal-header">
@@ -1846,7 +1838,6 @@
     </div>
   </div>
 
-  <!-- 클립보드 직접 붙여넣기 보조 모달창 -->
   <div class="modal-backdrop" id="pasteFallbackModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pasteFallbackTitle">
       <div class="modal-header">
@@ -1871,7 +1862,7 @@
     </div>
   </div>
 
-  <!-- RULER 각 항목 상세 설명 모달창 -->
+  <!-- RULER 각 항목 상세 설명 모달창 (확장판) -->
   <div class="modal-backdrop" id="rulerStepModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rulerStepModalTitle">
       <div class="modal-header">
@@ -1884,12 +1875,12 @@
 
       <div class="modal-body">
         <div class="modal-block">
-          <div class="modal-block-title">핵심 의미</div>
-          <p id="rulerStepModalDesc" style="font-size:0.79rem; color:#1e293b;"></p>
+          <div class="modal-block-title">핵심 의미 및 작동 원리</div>
+          <div id="rulerStepModalDesc"></div>
         </div>
 
         <div class="modal-block">
-          <div class="modal-block-title">《감정의 발견》 관점 및 점검 포인트</div>
+          <div class="modal-block-title">《감정의 발견》 관점 및 심화 점검 포인트</div>
           <blockquote class="book-quote">
             <span id="rulerStepModalQuote"></span>
             <cite>— 마크 브래킷, 《감정의 발견》</cite>
@@ -1898,8 +1889,8 @@
         </div>
 
         <div class="modal-block">
-          <div class="modal-block-title">실전 적용 예시</div>
-          <p id="rulerStepModalExample" style="font-size:0.78rem; color:#334155;"></p>
+          <div class="modal-block-title">실전 적용 예시 및 주의점</div>
+          <div id="rulerStepModalExample"></div>
         </div>
       </div>
 
@@ -1909,7 +1900,7 @@
     </div>
   </div>
 
-  <!-- 《감정의 발견》 감정 상세 모달창 -->
+  <!-- 《감정의 발견》 감정 상세 모달창 (확장판) -->
   <div class="modal-backdrop" id="emotionModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalEmotionTitle">
       <div class="modal-header" id="modalHeader">
@@ -1922,19 +1913,20 @@
 
       <div class="modal-body">
         <div class="modal-block">
-          <div class="modal-block-title">1. 감정의 분류</div>
+          <div class="modal-block-title">1. 감정의 분류 및 좌표 특성</div>
           <div class="tag-row" id="modalCategoryTags"></div>
-          <p id="modalCategoryDesc" style="font-size:0.78rem; color:#334155;"></p>
+          <div id="modalCategoryDesc"></div>
         </div>
 
         <div class="modal-block">
-          <div class="modal-block-title">2. 《감정의 발견》 인용 및 설명</div>
+          <div class="modal-block-title">2. 《감정의 발견》 인용 및 심층 설명</div>
           <blockquote class="book-quote">
             <span id="modalBookQuoteText"></span>
             <cite>— 마크 브래킷, 《감정의 발견》</cite>
           </blockquote>
-          <p id="modalEmotionMeaning" style="font-size:0.79rem; color:#1e293b; margin-bottom:5px;"></p>
-          <p id="modalCognitiveEffect" style="font-size:0.77rem; color:#475569;"></p>
+          <div id="modalEmotionMeaning"></div>
+          <div id="modalCognitiveEffect"></div>
+          <div id="modalTrapAndTip" style="margin-top:6px;"></div>
         </div>
 
         <div class="modal-block">
@@ -1950,7 +1942,7 @@
     </div>
   </div>
 
-  <!-- ? 가이드 모달창 -->
+  <!-- ? 가이드 모달창 (3배 이상 확장판) -->
   <div class="modal-backdrop" id="guideModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
       <div class="modal-header">
@@ -1971,33 +1963,35 @@
         <div id="guidePaneBook" class="modal-block">
           <div class="modal-block-title">《감정의 발견》 핵심 요약</div>
           <blockquote class="book-quote">
-            “감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다.”
+            “감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다. 감정을 이해하고 다룰 수 있을 때 우리는 삶의 주인이 됩니다.”
             <cite>— 마크 브래킷, 《감정의 발견》</cite>
           </blockquote>
           <ul class="guide-list">
-            <li><strong>감정 과학자 vs. 감정 심판자:</strong> 감정을 곧바로 사실이나 명령으로 단정 짓지 않고, 호기심을 갖고 원인과 맥락을 검증하는 태도를 강조합니다.</li>
-            <li><strong>감정의 입자도(Granularity):</strong> ‘화난다·기분 나쁘다’로 뭉뚱그리지 않고 ‘신경이 날카로운·좌절한·지친·소외된’ 등 세밀한 단어로 구분할수록 정확한 조절이 가능해집니다.</li>
-            <li><strong>기만적 측면과 귀인편향·부수적 기분:</strong> 피로·수면 부족 등 부수적 기분이나 타인의 의도를 단정하는 귀인편향이 감정의 진짜 원인을 가릴 수 있으므로 사실과 추측을 분리해야 합니다.</li>
+            <li><strong>감정 과학자 vs. 감정 심판자:</strong> 감정이 올라올 때 ‘이 감정이 옳은가, 그른가’를 판결하거나 곧바로 행동 명령으로 따르는 ‘감정 심판자’ 대신, 호기심을 갖고 원인과 맥락·신체 신호·인지 편향을 검증하는 ‘감정 과학자’의 태도를 취합니다. 감정을 객관적 데이터처럼 살필 때 성급한 후회와 불필요한 갈등을 크게 줄일 수 있습니다.</li>
+            <li><strong>감정의 입자도(Emotional Granularity):</strong> ‘기분 나쁘다’, ‘짜증 난다’, ‘스트레스 받는다’처럼 뭉뚱그린 표현에서 벗어나 ‘신경이 날카로운’, ‘좌절한’, ‘소외된’, ‘진이 빠진’, ‘고무된’처럼 세밀한 감정 어휘로 구별할수록 뇌가 상황에 딱 맞는 조절 전략을 선택하기 쉬워집니다. 감정 어휘의 해상도가 높아질수록 정서적 회복 탄력성과 의사결정의 정교함도 함께 높아집니다.</li>
+            <li><strong>감정의 기만적 측면과 귀인편향·부수적 기분:</strong> 수면 부족, 누적된 피로, 앞선 일정의 여파 같은 ‘부수적 기분(Incidental Mood)’이나, 타인의 모호한 행동·말투를 적대적·무시적 의도로 단정하는 ‘귀인편향(Attribution Bias)’은 감정의 진짜 원인을 가릴 수 있습니다. 또한 감정이 만들어내는 서사(스토리텔링)가 사실과 뒤섞이기 쉬우므로, 눈앞의 객관적 사실과 머릿속 추측을 분리해 점검하는 습관이 필요합니다.</li>
+            <li><strong>형태재인과 조망 수용(Perspective Taking):</strong> 한 감정을 고정된 굴레로만 보지 않고 현재 맥락 속에서 다시 형태를 잡아 해석하는 ‘형태재인’과, 상대방의 처지·부담·목표를 헤아리는 ‘조망 수용’은 관계 갈등을 줄이고 더 넓은 선택지를 열어 주는 핵심 역량입니다.</li>
           </ul>
         </div>
 
         <div id="guidePaneMeter" class="modal-block" style="display:none;">
           <div class="modal-block-title">무드 미터(10×10) 사용법</div>
           <ul class="guide-list">
-            <li><strong>세로축(활력 +5 ~ -5)과 가로축(쾌적함 -5 ~ +5):</strong> 위쪽은 높은 활력, 아래쪽은 낮은 활력, 왼쪽은 낮은 쾌적함, 오른쪽은 높은 쾌적함을 나타냅니다.</li>
-            <li><strong>점수 선택 및 라인 중앙 정렬:</strong> 세로축 번호를 누르면 해당 가로 라인이, 이어서 가로축 번호를 누르면 해당 세로 라인이 뷰포트 중앙에 맞춰 정렬되며 감정이 선택됩니다.</li>
-            <li><strong>내부 슬라이딩 및 더블 클릭 해설:</strong> 무드 미터 내부를 상하좌우로 밀어 탐색할 수 있으며, 감정 칸을 두 번 클릭(더블 탭)하면 책 기반 분류·설명·추천 조절 모달이 열립니다.</li>
+            <li><strong>2차원 좌표 체계(활력 × 쾌적함):</strong> 세로축(활력 +5 ~ -5)은 신체 각성 및 에너지 수준(위쪽일수록 높은 활력, 아래쪽일수록 낮은 활력), 가로축(쾌적함 -5 ~ +5)은 주관적 유쾌함·편안함 수준(왼쪽일수록 낮은 쾌적함, 오른쪽일수록 높은 쾌적함)을 나타냅니다.</li>
+            <li><strong>4개 영역의 정서적 결:</strong> 좌상단(빨강: 높은 활력·낮은 쾌적함)은 긴장·분노·불안·경계 신호가 강하고, 우상단(노랑: 높은 활력·높은 쾌적함)은 추진력·기쁨·몰입·열의가 높으며, 좌하단(파랑: 낮은 활력·낮은 쾌적함)은 슬픔·피로·소진·회복 신호가 나타나고, 우하단(초록: 낮은 활력·높은 쾌적함)은 평온·안정·감사·여유의 균형을 띱니다.</li>
+            <li><strong>축 점수 선택 및 라인 중앙 정렬:</strong> 세로축 점수 버튼을 누르면 해당 활력 라인이 뷰포트 세로 중앙에 맞춰 정렬되고, 가로축 점수 버튼을 누르면 해당 쾌적함 라인이 가로 중앙에 맞춰 정렬되며 좌표 감정이 즉시 선택됩니다.</li>
+            <li><strong>내부 슬라이딩 및 상세 해설 모달:</strong> 무드 미터 격자 영역을 상하좌우로 밀어 전체 100개 감정 칸을 자유롭게 탐색할 수 있으며, 원하는 감정 칸을 선택하거나 두 번 클릭(더블 탭)하면 해당 감정의 분류·책 해설·추천 조절 전략 모달이 열립니다.</li>
           </ul>
         </div>
 
         <div id="guidePaneRuler" class="modal-block" style="display:none;">
           <div class="modal-block-title">RULER 5단계 실전 활용법</div>
           <ul class="guide-list">
-            <li><strong>R (인식하기 Recognizing):</strong> 심장 두근거림, 어깨 긴장, 피로 등 몸의 신호와 에너지 상태를 먼저 알아차립니다.</li>
-            <li><strong>U (이해하기 Understanding):</strong> 감정의 선행 원인과 그 감정이 부르는 생각·행동 결과, 편향 여부를 점검합니다.</li>
-            <li><strong>L (이름 붙이기 Labeling):</strong> 무드 미터에서 가장 정확한 감정 어휘를 선택해 이름을 붙입니다.</li>
-            <li><strong>E (표현하기 Expressing):</strong> 상대의 방어를 줄이면서 내 감정과 욕구를 안전하고 명확하게 전달할 말을 정리합니다.</li>
-            <li><strong>R (조절하기 Regulating):</strong> 호흡, 메타 모멘트, 산책, 사실 분리 등 목표 상태로 이동하거나 균형을 유지할 행동을 선택합니다.</li>
+            <li><strong>R (인식하기 Recognizing):</strong> 감정은 생각보다 먼저 호흡, 심박수, 근육 긴장, 열감, 피로감 등 몸의 감각과 에너지 변화로 드러납니다. 상단 `+` 버튼으로 현재 감정에 맞는 몸의 상태 버튼을 추가·수정·삭제할 수 있습니다.</li>
+            <li><strong>U (이해하기 Understanding):</strong> 이 감정이 왜 생겼는지 사건·기대·욕구의 맥락을 짚어 보고, 이 감정이 어떤 생각과 행동으로 이어질지 점검합니다. 부수적 기분이나 귀인편향이 개입했는지도 함께 살펴봅니다.</li>
+            <li><strong>L (이름 붙이기 Labeling):</strong> 무드 미터에서 가장 정확한 감정 단어를 선택해 명명합니다. 정확한 명명은 감정의 모호함을 줄이고 다음 단계인 표현과 조절의 방향을 선명하게 만듭니다.</li>
+            <li><strong>E (표현하기 Expressing):</strong> 감정을 무조건 참거나 공격적으로 쏟아내기보다, 상황·관계·목표에 맞게 안전하고 명확하게 전달할 말을 정리합니다. ‘나(I)’ 중심의 표현과 요청을 연습해 보세요.</li>
+            <li><strong>R (조절하기 Regulating):</strong> 지금 느낀 감정을 건강한 상태나 목표 방향으로 이끌 전략을 선택해 실행합니다. 상단 `+` 버튼으로 조절하기 버튼을 맞춤 관리할 수 있으며, 기록은 오늘 날짜 기준으로 저장·수정·조회할 수 있습니다.</li>
           </ul>
         </div>
       </div>
@@ -2008,7 +2002,6 @@
     </div>
   </div>
 
-  <!-- 설정 모달창 -->
   <div class="modal-backdrop" id="settingsModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
       <div class="modal-header">
@@ -2135,43 +2128,49 @@
     const EMOTION_PROFILES = {
       "평온한": {
         type: "균형 정서(초록 영역 중심 좌표)",
-        meaning: "불필요한 흥분이나 가라앉음 없이 몸과 마음이 고요하게 제자리를 찾은 안정 상태입니다.",
-        cognitive: "인지적 행동결과: 객관적 사고, 감정 과학자적 관찰, 균형 잡힌 의사결정이 가장 잘 작동합니다.",
+        meaning: "불필요한 흥분이나 가라앉음 없이 몸과 마음이 고요하게 제자리를 찾은 안정 상태입니다. 외부 자극이나 과거의 잔여 감정에 휘둘리지 않고 현재의 호흡과 리듬을 고르게 유지할 수 있으며, 긴장과 무기력 사이의 균형점에 자리합니다.",
+        cognitive: "인지적 행동결과: 객관적 사고, 감정 과학자적 관찰, 균형 잡힌 의사결정과 타인의 관점을 수용하는 조망 능력이 가장 잘 작동합니다. 복잡한 문제의 핵심을 차분히 정리하거나 중요한 대화를 나누기에 좋은 토대가 됩니다.",
+        trapAndTip: "유의점 & 팁: 평온함이 자칫 ‘무덤덤함’이나 ‘현상 안주’로 굳어져 필요한 변화 신호를 놓치지 않도록 주의하세요. 고요한 상태일수록 내면의 욕구와 하루의 방향성을 점검하고, 감사나 차분한 루틴을 기록해 두면 이후 흔들릴 때 돌아올 기준점이 됩니다.",
         body5: ["호흡이 깊고 고름", "어깨·목 이완됨", "심박수 안정적", "가슴이 탁 트임", "내면 소음 감소"],
         reg5: ["현재 평온 유지", "호흡 기준점 기억", "중요 판단·대화 정리", "감사 1가지 적기", "불필요 자극 줄이기"]
       },
       "격분한": {
         type: "보편적 정서(분노 계열 · 최고 강도)",
-        meaning: "나의 핵심 가치나 경계가 심각하게 침범당했다고 느낄 때 폭발 직전까지 치솟는 강한 분노입니다.",
-        cognitive: "인지적 행동결과: 시야가 좁아지고 적대적 귀인편향이 강해져 공격적 언행이나 단정적 판단으로 이어지기 쉽습니다.",
+        meaning: "나의 핵심 가치, 존엄, 안전이나 경계가 심각하게 침범당했다고 느낄 때 폭발 직전까지 치솟는 매우 강한 분노 상태입니다. 몸과 마음이 즉각적인 방어·대응 모드로 급격히 전환되며, 내면의 열기와 압력이 최고조에 이릅니다.",
+        cognitive: "인지적 행동결과: 시야가 좁아지고 적대적 귀인편향과 흑백논리가 강해져 공격적인 말, 거친 행동, 혹은 섣부른 단정으로 이어지기 쉽습니다. 감정이 판단력을 앞지르기 때문에 당장 내리는 결정이나 발화(發話)는 관계나 상황에 큰 마찰을 만들 수 있습니다.",
+        trapAndTip: "유의점 & 팁: 격분한 상태에서는 ‘지금 당장 응징하거나 따져야 한다’는 충동이 사실처럼 느껴지지만, 이는 감정 심판자가 만든 급박한 압력일 수 있습니다. 먼저 메타 모멘트를 열어 한 걸음 물러나고, 몸의 열기를 식힌 뒤 ‘내가 정말 지키고 싶은 가치와 욕구는 무엇인가?’를 분리해 보세요.",
         body5: ["얼굴·귀에 열감 오름", "심장 거세게 뜀", "턱·주먹 힘 들어감", "호흡 얕고 빨라짐", "폭발 직전 긴장감"],
         reg5: ["메타 모멘트(최고의 자아)", "10초 멈춤 & 심호흡", "자리 피하기·물 마시기", "사실과 추측 분리", "분노 아래 본심 찾기"]
       },
       "초조한": {
         type: "보편적 정서(불안 계열 · 중상 강도)",
-        meaning: "다가올 결과나 시간 압박에 대비해 몸과 마음이 팽팽하게 긴장한 상태입니다.",
-        cognitive: "인지적 행동결과: 아직 일어나지 않은 일에 에너지가 분산되고 말과 행동이 조급해질 수 있습니다.",
+        meaning: "다가올 결과, 마감, 평가나 불확실성에 대비해 몸과 마음이 팽팽하게 긴장하고 서두르게 되는 상태입니다. 아직 일어나지 않은 일이나 시간 부족에 주의가 쏠리면서 차분히 머물기 어려워집니다.",
+        cognitive: "인지적 행동결과: 아직 확정되지 않은 위험이나 실수에 에너지가 분산되어 주의가 흩어지고, 말과 행동이 조급해지거나 불필요한 확인 행동을 반복하기 쉽습니다. 작은 방해 요소에도 민감하게 반응할 수 있습니다.",
+        trapAndTip: "유의점 & 팁: 초조함은 ‘지금 당장 다 해결해야 한다’는 착각을 주기 쉽지만, 조급함 자체가 실수를 부르기도 합니다. 호흡을 가다듬고 당장 통제 가능한 첫 1단계 행동만 좁혀 잡으면 흩어진 에너지가 실제 실행력으로 모아집니다.",
         body5: ["가슴 두근거림", "어깨·목 긴장", "숨이 가빠짐", "가만히 앉기 힘듦", "집중이 흩어짐"],
         reg5: ["깊은 복식호흡 3회", "첫 행동 1단계만 쪼개기", "어깨·턱 긴장 풀기", "걱정과 실행 항목 분리", "우선순위 1가지만 선택"]
       },
       "피곤한": {
         type: "신체·정서 신호(저활력 경고)",
-        meaning: "신체적·정신적 에너지가 소진되어 회복과 충전이 필요하다고 알리는 신호입니다.",
-        cognitive: "인지적 행동결과: 부수적 기분 편향이 강해져 사소한 일도 부정적으로 해석하고 예민해지기 쉽습니다.",
+        meaning: "신체적·정신적 에너지가 소진되어 회복과 충전이 필요하다고 알리는 신호입니다. 누적된 활동, 수면 부족, 집중 소모 등으로 인해 전반적인 활력이 떨어지고 몸이 무겁게 느껴집니다.",
+        cognitive: "인지적 행동결과: 에너지가 부족할수록 부수적 기분 편향이 강해져 사소한 일도 버겁거나 부정적으로 해석되기 쉽습니다. 인내심이 짧아지고 평소보다 짜증이나 회의감이 쉽게 올라올 수 있습니다.",
+        trapAndTip: "유의점 & 팁: 피곤할 때 내린 부정적 해석이나 대인 관계의 서운함을 곧바로 사실로 확정하지 마세요. 먼저 ‘지금은 피로라는 부수적 기분이 끼어들어 있는가?’를 점검하고, 중요한 판단이나 민감한 대화는 휴식 뒤로 미루는 것이 현명합니다.",
         body5: ["눈꺼풀이 무거움", "온몸 기운 빠짐", "뒷목·허리 뻐근함", "집중력 급격히 저하", "예민함·짜증 동반"],
         reg5: ["피로라는 부수적 기분 분리", "중요 결정·민감 대화 미루기", "눈 감고 5분 휴식", "수분 섭취·스트레칭", "조기 취침 준비"]
       },
       "집중하는": {
         type: "목표 지향 정서(노랑 영역 핵심 좌표)",
-        meaning: "적당한 활력과 기분 좋은 몰입감이 결합해 눈앞의 과제에 또렷하게 주의를 모으는 상태입니다.",
-        cognitive: "인지적 행동결과: 주의 분산이 줄고 문제 해결력과 실행 효율이 높아집니다.",
+        meaning: "적당한 활력과 기분 좋은 몰입감이 결합해 눈앞의 과제나 활동에 또렷하게 주의를 모으는 상태입니다. 산만함이 줄어들고 현재 하는 일에 자연스럽게 마음이 정렬됩니다.",
+        cognitive: "인지적 행동결과: 주의 분산이 줄고 문제 해결력, 패턴 파악, 실행 효율이 높아집니다. 시간 감각이 자연스럽게 흐르며 의미 있는 진전을 만들어 내기 좋습니다.",
+        trapAndTip: "유의점 & 팁: 몰입이 깊어질수록 식사·수분 섭취·자세 이완·휴식을 잊어 과로로 이어질 수 있습니다. 의도적으로 짧은 휴식 타이머를 두거나 호흡을 점검하면 높은 집중력을 지속 가능하게 유지할 수 있습니다.",
         body5: ["시선이 과제에 고정됨", "잡념이 줄고 맑아짐", "적당한 각성 에너지", "자세가 바르게 세워짐", "호흡이 리듬감 있음"],
         reg5: ["알림·멀티태스킹 차단", "핵심 과제 우선 처리", "50분 집중 후 짧은 휴식", "현재 몰입 흐름 보호", "작은 진전 스스로 인정"]
       },
       "감사하는": {
         type: "친사회적 정서(관계·연결 계열)",
-        meaning: "내가 받은 도움이나 호의, 일상의 선의를 인식하며 타인 및 세상과 깊이 연결되는 마음입니다.",
-        cognitive: "인지적 행동결과: 방어심이 줄고 조망 수용 능력과 신뢰가 높아져 건설적인 협력과 나눔으로 이어집니다.",
+        meaning: "내가 받은 도움이나 호의, 일상의 선의, 함께해 준 사람들의 존재를 인식하며 세상 및 타인과 깊이 연결되는 마음입니다. 내면의 긴장이 풀리고 충만함이 스며듭니다.",
+        cognitive: "인지적 행동결과: 방어심과 경계가 낮아지고 조망 수용 능력과 신뢰가 높아져 건설적인 협력, 관용, 따뜻한 소통으로 이어집니다. 결핍보다 자원과 연결에 시선이 머무르게 됩니다.",
+        trapAndTip: "유의점 & 팁: 감사는 억지로 만들어 내는 긍정 강요가 아니라, 실제로 고마운 지점이나 지탱해 준 요소를 구체적으로 포착할 때 깊어집니다. 말이나 메모로 짧게 표현하면 나 자신과 상대 모두에게 긍정적 정서 자원이 쌓입니다.",
         body5: ["가슴이 따뜻해짐", "표정이 부드러워짐", "긴장이 스르르 풀림", "호흡이 편안해짐", "안정된 충만감"],
         reg5: ["감사 1가지 적기", "고마운 마음 표현하기", "주변에 작은 배려 실천", "따뜻한 여운 음미하기", "긍정 자원 축적"]
       }
@@ -2181,62 +2180,65 @@
       R1: {
         title: "R · 인식하기 (Recognizing)",
         sub: "몸의 반응과 에너지 상태를 알아차리는 첫 단계",
-        desc: "감정은 생각보다 먼저 몸의 감각과 에너지 변화로 찾아옵니다. 지금 내 신체와 에너지가 어떤 신호를 보내는지 포착하는 단계입니다.",
-        quote: "“감정을 알아차리는 첫걸음은 내 몸이 보내는 미묘한 신호와 에너지의 높낮이를 놓치지 않는 것입니다.”",
+        desc: "감정은 머리로 분석하기 전에 먼저 호흡, 심박수, 근육 긴장, 열감, 속쓰림, 피로감 등 신체 감각과 에너지 높낮이로 찾아옵니다. 인식하기는 감정이 커지기 전에 내 몸과 마음의 신호를 포착해 ‘지금 내 안에 감정이 작동하고 있구나’라고 알아차리는 출발점입니다. 무의식적인 자동 반응에 끌려가기 전에 한 박자 멈춰 신호를 읽는 힘이 여기서 시작됩니다.",
+        quote: "“감정을 알아차리는 첫걸음은 내 몸이 보내는 미묘한 신호와 에너지의 높낮이를 놓치지 않는 것입니다. 몸은 말보다 먼저 진실을 속삭입니다.”",
         points: [
-          "심박수, 호흡 깊이, 근육 긴장, 열감, 피로감 등 신체 감각을 살핍니다.",
-          "활력(높음/낮음)과 쾌적함(높음/낮음) 중 어디에 가까운지 짚어 봅니다.",
-          "몸 상태가 다른 상황의 여파(부수적 기분)인지도 함께 확인합니다."
+          "<strong>신체 감각 스캔:</strong> 호흡의 깊이와 속도, 어깨·목·턱·주먹의 긴장, 가슴의 답답함이나 따뜻함, 얼굴의 열감, 눈의 피로 등을 살핍니다.",
+          "<strong>활력(에너지) 수준 확인:</strong> 에너지가 치솟아 들뜨거나 팽팽한지, 아니면 가라앉아 무겁고 소진되었는지 세로축 기준으로 파악합니다.",
+          "<strong>부수적 기분 구분:</strong> 지금 느끼는 신체 반응이 눈앞의 사건 때문인지, 아니면 수면 부족·공복·앞선 일정의 여파인지 함께 짚어 봅니다.",
+          "<strong>맞춤 버튼 활용:</strong> 상단 `+` 버튼을 눌러 현재 감정에 맞는 몸의 상태 버튼을 추가·수정·삭제할 수 있습니다."
         ],
-        example: "“어깨와 턱이 굳어 있고 호흡이 얕아진 걸 보니, 지금 몸이 긴장 신호를 보내고 있구나.”"
+        example: "<strong>적용 예시:</strong> “회의 중에 갑자기 턱과 어깨가 굳고 숨이 얕아진 걸 보니, 지금 몸이 긴장·방어 신호를 보내고 있구나.”\n<strong>주의할 점:</strong> 몸의 신호를 무시한 채 ‘괜찮다’고 넘기거나, 신체 불편을 곧바로 상대 탓으로 돌리지 않도록 차분히 관찰하세요."
       },
       U: {
         title: "U · 이해하기 (Understanding)",
         sub: "감정의 원인과 생각·행동 결과를 살피는 단계",
-        desc: "왜 이 감정이 생겼는지 원인을 추적하고, 이 감정이 어떤 생각과 행동으로 이어지려 하는지 이해하는 단계입니다.",
-        quote: "“감정의 원인과 결과를 이해할 때 우리는 감정에 휘둘리지 않고 그 의미를 읽어 낼 수 있습니다.”",
+        desc: "이해하기는 ‘왜 이 감정이 생겼는가?’라는 원인과 맥락을 탐색하고, ‘이 감정이 나를 어떤 생각과 행동으로 이끌려 하는가?’라는 결과를 미리 점검하는 단계입니다. 감정의 뿌리를 이해하면 막연한 피해의식이나 충동적 반응을 줄이고, 감정 뒤에 숨은 진짜 욕구나 기대를 발견할 수 있습니다.",
+        quote: "“감정의 원인과 결과를 이해할 때 우리는 감정에 휘둘리지 않고 그 의미를 읽어 낼 수 있습니다. 원인을 알면 대처도 달라집니다.”",
         points: [
-          "직접적인 사건이나 충족되지 못한 욕구·기대가 무엇인지 찾아봅니다.",
-          "사실과 추측·귀인편향이 섞여 있지 않은지 구분합니다.",
-          "이 감정을 따라가면 어떤 행동 결과가 나타날지 미리 점검합니다."
+          "<strong>촉발 사건과 욕구 탐색:</strong> 어떤 상황이나 말이 계기가 되었는지, 그리고 그 상황에서 존중·안전·자율성·연결·인정 중 어떤 욕구나 기대가 걸려 있는지 확인합니다.",
+          "<strong>사실과 추측(귀인편향) 분리:</strong> 내가 실제로 보고 들은 객관적 사실과, 상대의 의도나 미래 결과를 지레짐작한 추측을 나누어 적습니다.",
+          "<strong>인지적 행동결과 예측:</strong> 이 감정을 그대로 따라가면 어떤 생각이 꼬리를 물고 어떤 행동으로 이어질지 미리 살펴봅니다.",
+          "<strong>부수적 기분 점검:</strong> 원래 품고 있던 피로나 스트레스가 현재 대화를 왜곡하고 있지는 않은지 되묻습니다."
         ],
-        example: "“예상치 못한 일정 변경 때문에 당황했지만, 상대가 나를 무시한 것이라는 추측은 사실과 다를 수 있다.”"
+        example: "<strong>적용 예시:</strong> “일정 변경 통보에 마음이 확 가라앉았지만, 상대가 나를 배려하지 않으려 했다는 생각은 아직 확인되지 않은 추측일 수 있다.”\n<strong>주의할 점:</strong> 원인을 찾는다고 해서 스스로를 과도하게 자책하거나 타인을 단죄하는 방향으로 흐르지 않도록 ‘이해’와 ‘비난’을 구분하세요."
       },
       L: {
         title: "L · 이름 붙이기 (Labeling)",
         sub: "감정의 입자도를 살려 정확한 단어로 명명하는 단계",
-        desc: "막연한 ‘기분 나쁨’이나 ‘화남’ 대신, 지금 내 상태에 가장 가까운 정확한 감정 단어를 고르는 단계입니다.",
-        quote: "“감정에 정확한 이름을 붙이는 것만으로도 뇌의 과열이 가라앉고 선택의 폭이 넓어집니다.”",
+        desc: "이름 붙이기는 흐릿하거나 뭉뚱그려진 느낌에 가장 알맞은 감정 어휘를 찾아 이름을 부여하는 단계입니다. ‘기분 나쁘다’나 ‘화난다’ 대신 ‘좌절한’, ‘신경이 날카로운’, ‘소외된’, ‘안절부절못하는’, ‘충만한’처럼 결이 살아 있는 단어를 고를수록 내면의 혼란이 정리되고 선택지가 선명해집니다.",
+        quote: "“감정에 정확한 이름을 붙이는 것만으로도 뇌의 과열이 가라앉고 선택의 폭이 넓어집니다. 단어를 찾는 일은 곧 방향을 찾는 일입니다.”",
         points: [
-          "무드 미터의 활력·쾌적함 좌표와 강도 차이를 비교합니다.",
-          "비슷해 보이는 단어(초조한·신경이 날카로운·좌절한 등)의 결 차이를 구별합니다.",
-          "감정 배지나 더블 클릭으로 해당 감정의 책 해설과 추천 조절을 확인할 수 있습니다."
+          "<strong>활력·쾌적함 좌표 대조:</strong> 무드 미터의 활력(-5~+5)과 쾌적함(-5~+5) 축을 기준으로 현재 상태가 어느 영역과 강도에 가까운지 비교합니다.",
+          "<strong>입자도(세밀한 차이) 구별:</strong> 비슷한 느낌이라도 ‘초조한’과 ‘신경이 날카로운’, ‘실망스러운’과 ‘서운한’, ‘지친’과 ‘진이 빠진’의 차이를 섬세하게 가려 봅니다.",
+          "<strong>감정 해설 모달 확인:</strong> 이름 붙이기 배지를 누르거나 무드 미터 칸을 더블 클릭하면 해당 감정의 분류, 책 인용·설명, 추천 조절 전략을 바로 볼 수 있습니다."
         ],
-        example: "“단순히 짜증이 아니라 ‘목표가 막혀서 올라온 좌절한(Frustrated)’ 상태에 더 가깝다.”"
+        example: "<strong>적용 예시:</strong> “단순히 짜증 난다고 하기보다, 준비한 안이 반려되어 앞이 막힌 ‘좌절한(Frustrated)’ 상태에 가장 가깝다.”\n<strong>주의할 점:</strong> 완벽한 한 단어를 찾느라 너무 오래 머뭇거리기보다, 지금 가장 가까운 단어를 고른 뒤 메모로 뉘앙스를 보완해도 충분합니다."
       },
       E: {
         title: "E · 표현하기 (Expressing)",
         sub: "상황과 관계에 맞게 안전하고 명확하게 전달하는 단계",
-        desc: "감정을 무조건 참거나 폭발시키기보다, 지금 내 상태와 필요한 바를 상대가 받아들이기 쉽게 표현하는 방법을 찾는 단계입니다.",
-        quote: "“감정을 건강하게 표현하는 법을 알면 갈등을 키우지 않고도 진심을 전할 수 있습니다.”",
+        desc: "표현하기는 알아차리고 이름 붙인 감정을 현재 상황과 관계 맥락에 맞게 건강하게 드러내는 방법을 선택하는 단계입니다. 감정을 억누르기만 하면 속으로 곪기 쉽고, 여과 없이 쏟아내면 관계가 다칠 수 있으므로, 내가 전하고자 하는 핵심과 바람을 상대가 들을 수 있는 형태로 다듬는 과정이 필요합니다.",
+        quote: "“감정을 건강하게 표현하는 법을 알면 갈등을 키우지 않고도 진심을 전할 수 있습니다. 표현은 공격이나 포기가 아니라 다리를 놓는 일입니다.”",
         points: [
-          "비난이나 단정 대신 ‘나(I)’를 주어로 감정과 바람을 전합니다.",
-          "지금 당장 표현하는 것이 적절한지, 한 박자 쉬고 말하는 것이 좋은지 살핍니다.",
-          "상대의 입장이나 대화 분위기도 함께 고려합니다."
+          "<strong>‘나(I)’ 중심 메시지 구성:</strong> ‘너 때문이야’라는 비난 대신, 내가 느낀 감정과 이유, 그리고 원하는 바를 차분한 언어로 정리합니다.",
+          "<strong>표현의 시점과 수위 조절:</strong> 지금 바로 말하는 것이 나은지, 감정이 가라앉은 뒤 말하는 것이 나은지, 혹은 글·메모 등 다른 통로가 적합한지 판단합니다.",
+          "<strong>상대와 상황 맥락 고려:</strong> 상대의 여유, 자리의 성격, 관계의 온도를 함께 살피며 불필요한 방어 반응을 줄이는 방식을 고릅니다."
         ],
-        example: "“지금 마음이 조금 급해져서 실수할 것 같아, 5분만 숨 고르고 차분히 이야기하자.”"
+        example: "<strong>적용 예시:</strong> “지금 마음이 조금 급해지고 예민해져서 대화가 거칠어질 것 같아. 10분만 숨 고르고 차분히 이야기하자.”\n<strong>주의할 점:</strong> 상대가 내 감정을 대신 해결해 주기를 강요하는 투가 되지 않도록, 내 마음의 상태와 바람을 명확히 구분해 전하세요."
       },
       R2: {
         title: "R · 조절하기 (Regulating)",
         sub: "감정을 조율하거나 건강한 상태를 유지하는 단계",
-        desc: "지금 느낀 감정을 억누르거나 방치하지 않고, 목표 상태나 균형 잡힌 행동으로 이끌 전략을 선택해 실행하는 단계입니다.",
-        quote: "“조절하기는 감정을 없애는 것이 아니라, 지금 나에게 맞는 가장 지혜로운 행동을 선택하는 것입니다.”",
+        desc: "조절하기는 감정을 무조건 없애거나 억지로 누르는 것이 아니라, 지금 내 목표와 상황에 맞게 감정의 강도·방향·행동을 의도적으로 조율하는 단계입니다. 불편한 감정을 낮추거나 균형을 되찾는 것뿐 아니라, 좋은 감정이나 몰입 상태를 건강하게 유지·확장하는 것까지 모두 조절하기에 포함됩니다.",
+        quote: "“조절하기는 감정을 없애는 것이 아니라, 지금 나에게 맞는 가장 지혜로운 행동을 선택하는 것입니다. 감정은 다스릴수록 든든한 나침반이 됩니다.”",
         points: [
-          "현재 감정에 맞춰 구성된 조절 버튼 중 지금 실행 가능한 것을 고릅니다.",
-          "호흡·휴식·시선 전환·사실 분리 등 몸과 생각에 맞는 방법을 조합합니다.",
-          "조절한 뒤 내 활력과 쾌적함이 어떻게 변했는지 돌아봅니다."
+          "<strong>목표 상태와 전략 매칭:</strong> 지금의 감정을 그대로 유지할지, 활력이나 쾌적함을 조절할지 정하고 추천 조절 버튼 중 실행 가능한 행동을 고릅니다.",
+          "<strong>신체·인지·환경 전략 병행:</strong> 복식호흡이나 스트레칭 같은 신체 조절, 사실 분리·형태재인 같은 사고 조절, 자리 이동·알림 끄기 같은 환경 조절을 조합합니다.",
+          "<strong>조절 후 변화 확인:</strong> 행동을 실행한 뒤 몸의 긴장과 감정의 결이 어떻게 달라졌는지 짧게 기록하며 나에게 잘 맞는 전략을 축적합니다.",
+          "<strong>맞춤 버튼 관리:</strong> 상단 `+` 버튼으로 현재 감정에 맞는 조절하기 버튼을 추가·수정·삭제할 수 있습니다."
         ],
-        example: "“초조함이 올라올 때는 깊은 복식호흡 3회를 하고 가장 작은 첫 할 일 1가지만 먼저 시작한다.”"
+        example: "<strong>적용 예시:</strong> “불안과 초조가 올라올 때는 깊은 호흡 3회를 쉬고, 가장 작은 첫 할 일 1가지만 먼저 시작해 흐름을 만든다.”\n<strong>주의할 점:</strong> 감정을 억누르며 참기만 하는 ‘억압’과, 감정을 이해하고 행동을 선택하는 ‘조절’을 혼동하지 마세요."
       }
     };
 
@@ -2792,9 +2794,10 @@
           quadShort: style.quadShort,
           intensityLevel: style.intensityLevel,
           categoryType: p.type,
-          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
+          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}\n이 좌표는 활력 축(${style.energyScore})과 쾌적함 축(${style.pleasantScore})이 만나 형성된 자리로, 감정의 에너지 수준과 정서적 톤을 동시에 보여 줍니다.`,
           meaning: p.meaning,
           cognitive: p.cognitive,
+          trapAndTip: p.trapAndTip,
           body5: p.body5,
           reg5: p.reg5
         };
@@ -2811,9 +2814,10 @@
           quadShort: style.quadShort,
           intensityLevel: style.intensityLevel,
           categoryType: "경고·방어 정서 (분노·불안 스펙트럼)",
-          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
-          meaning: `‘${item.ko}(${item.en})’은(는) 활력이 높고 쾌적함이 낮은 상태로, 긴장·압박·경계 침범 신호가 강하게 작동하는 상태입니다.`,
-          cognitive: "인지적 행동결과: 감정 심판자가 작동하면 귀인편향과 성급한 반응이 나타나기 쉽습니다.",
+          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}\n에너지가 높고 불쾌감이 큰 빨강 영역으로, 압박감·위협·경계 침범·긴장 신호가 강하게 작동하는 자리입니다.`,
+          meaning: `‘${item.ko}(${item.en})’은(는) 활력이 높고 쾌적함이 낮은 상태로, 긴장·압박·경계 침범·불균형 신호가 강하게 작동하는 상태입니다. 내면의 경보 시스템이 예민하게 깨어나 주의를 끌어당기며, 현재 상황이나 관계에서 무언가 조율하거나 보호해야 할 지점이 있음을 알려 줍니다.`,
+          cognitive: "인지적 행동결과: 감정 심판자가 작동하면 귀인편향과 성급한 반응, 단정적 사고가 나타나기 쉽습니다. 상대의 의도나 상황의 위험도를 실제보다 크게 해석하거나 방어적·공격적 언행으로 치우칠 위험이 있습니다.",
+          trapAndTip: "유의점 & 팁: 높은 활력과 낮은 쾌적함이 겹칠 때는 ‘지금 당장 반응해야 한다’는 급박함이 강해집니다. 먼저 호흡을 가다듬고 객관적 사실과 머릿속 추측을 나눈 뒤, 안전한 조절 행동을 먼저 선택해 보세요.",
           body5: ["심장 박동 빨라짐", "어깨·목 잔뜩 굳음", "숨이 얕고 빨라짐", "가슴 답답·조임", "얼굴·머리 열감"],
           reg5: ["메타 모멘트 열기", "깊은 복식호흡 3회", "10초 멈추고 물러서기", "사실과 추측 분리", "잠시 자리 이동·환기"]
         };
@@ -2830,9 +2834,10 @@
           quadShort: style.quadShort,
           intensityLevel: style.intensityLevel,
           categoryType: "활력·확장 정서 (기쁨·몰입·친사회적 스펙트럼)",
-          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
-          meaning: `‘${item.ko}(${item.en})’은(는) 활력과 쾌적함이 모두 높아 추진력·열의·연결감이 살아나는 상태입니다.`,
-          cognitive: "인지적 행동결과: 창의성과 낙관성이 높아지지만, 들뜸이 과하면 세부 검토를 놓칠 수 있습니다.",
+          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}\n활력과 쾌적함이 모두 높은 노랑 영역으로, 추진력·기대감·열의·연결감이 살아나며 행동 에너지가 풍부한 자리입니다.`,
+          meaning: `‘${item.ko}(${item.en})’은(는) 활력과 쾌적함이 모두 높아 추진력·열의·기쁨·연결감이 살아나는 상태입니다. 마음의 문이 열리고 새로운 시도나 타인과의 교류에 긍정적인 에너지가 흐르는 역동적인 정서입니다.`,
+          cognitive: "인지적 행동결과: 창의성과 낙관성, 실행력이 높아지지만, 들뜸이나 과신이 커지면 세부 검토를 놓치거나 무리한 약속·결정을 내릴 수 있습니다. 에너지를 어디에 집중하느냐에 따라 성과와 만족도가 크게 달라집니다.",
+          trapAndTip: "유의점 & 팁: 기분 좋고 활기찬 흐름을 잘 살리되, 페이스를 과하게 끌어올려 피로가 누적되지 않도록 균형을 잡으세요. 중요한 결정이나 약속은 한 번 더 현실성을 점검해 보는 것이 좋습니다.",
           body5: ["몸이 가볍고 활기참", "에너지가 넘쳐 흐름", "표정이 밝고 생동감 있음", "호흡 시원하고 탄력 있음", "몰입 준비 상태"],
           reg5: ["핵심 과제에 에너지 집중", "긍정적 흐름 기록하기", "주변과 기쁨 나누기", "충동적 약속 한 번 더 점검", "적절한 휴식 리듬 유지"]
         };
@@ -2849,9 +2854,10 @@
           quadShort: style.quadShort,
           intensityLevel: style.intensityLevel,
           categoryType: "성찰·회복 신호 정서 (슬픔·피로·소진 스펙트럼)",
-          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
-          meaning: `‘${item.ko}(${item.en})’은(는) 활력과 쾌적함이 모두 낮아진 상태로, 회복·돌봄·속도 조절이 필요한 신호입니다.`,
-          cognitive: "인지적 행동결과: 부수적 기분 편향이나 자기 비난·무기력으로 흐르기 쉽습니다.",
+          categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}\n활력과 쾌적함이 모두 낮은 파랑 영역으로, 에너지 저하·상실감·소진·돌봄과 회복의 필요성을 알리는 자리입니다.`,
+          meaning: `‘${item.ko}(${item.en})’은(는) 활력과 쾌적함이 모두 낮아진 상태로, 회복·돌봄·속도 조절·마음의 정리가 필요한 신호입니다. 마음의 에너지가 줄어들거나 기대가 어긋나면서 내면이 가라앉는 자연스러운 반응입니다.`,
+          cognitive: "인지적 행동결과: 부수적 기분 편향이나 자기 비난, 무기력, 위축으로 흐르기 쉽습니다. 현재의 어려움을 고정된 미래처럼 느끼거나 스스로를 과도하게 책망하는 사고 패턴이 나타날 수 있습니다.",
+          trapAndTip: "유의점 & 팁: 가라앉은 마음을 억지로 끌어올리려 애쓰기보다, 먼저 ‘지금 나에게 휴식이나 돌봄이 필요하구나’라고 인정해 주세요. 작은 회복 행동 하나를 실천하고 부수적 기분과 사실을 구분하는 것이 도움이 됩니다.",
           body5: ["에너지가 낮고 가라앉음", "몸이 무겁고 나른함", "가슴 한쪽 먹먹함", "피로·소진감 체감", "의욕·추진력 저하"],
           reg5: ["부수적 기분 여부 분리", "자기 연민으로 다독이기", "부족한 욕구(휴식·연결) 확인", "작은 회복 행동 1가지", "신뢰하는 이에게 마음 나누기"]
         };
@@ -2867,9 +2873,10 @@
         quadShort: style.quadShort,
         intensityLevel: style.intensityLevel,
         categoryType: "안정·조화 정서 (평온·감사·수용 스펙트럼)",
-        categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}`,
-        meaning: `‘${item.ko}(${item.en})’은(는) 활력은 차분하고 쾌적함은 높아 마음이 안정되고 균형을 이룬 상태입니다.`,
-        cognitive: "인지적 행동결과: 조망 수용과 차분한 판단, 감정 과학자적 관찰이 잘 작동합니다.",
+        categoryDesc: `활력 ${eTxt}, 쾌적함 ${pTxt} · ${style.quadShort} · ${style.intensityLevel}\n활력은 차분하고 쾌적함은 높은 초록 영역으로, 심신의 긴장이 완만해지고 안정감·여유·조화가 자리 잡는 자리입니다.`,
+        meaning: `‘${item.ko}(${item.en})’은(는) 활력은 차분하고 쾌적함은 높아 마음이 안정되고 균형을 이룬 상태입니다. 과도한 조급함 없이 현재 순간을 수용하고 편안하게 머물 수 있는 회복과 조화의 정서입니다.`,
+        cognitive: "인지적 행동결과: 조망 수용과 차분한 판단, 감정 과학자적 관찰이 잘 작동합니다. 감정적 과열이 적어 대화와 성찰의 깊이를 더하기 좋습니다.",
+        trapAndTip: "유의점 & 팁: 편안하고 안정된 상태일 때 오늘의 고마운 점이나 배운 점을 짧게 남겨 두세요. 차분한 정서 자원을 기록해 두면 바쁘고 흔들리는 날에도 다시 균형을 찾는 길잡이가 됩니다.",
         body5: ["호흡이 고르고 편안함", "근육 긴장 완만함", "마음이 차분히 가라앉음", "시선·태도 여유로움", "균형 잡힌 에너지"],
         reg5: ["현재 평온 유지", "안정된 기준점 기억하기", "중요 대화·판단 정리", "감사 1가지 적기", "차분한 루틴 이어가기"]
       };
@@ -3382,15 +3389,15 @@
 
       document.getElementById("rulerStepModalTitle").textContent = detail.title;
       document.getElementById("rulerStepModalSub").textContent = detail.sub;
-      document.getElementById("rulerStepModalDesc").textContent = detail.desc;
+      document.getElementById("rulerStepModalDesc").innerHTML = `<p class="modal-paragraph">${detail.desc}</p>`;
       document.getElementById("rulerStepModalQuote").textContent = detail.quote;
-      document.getElementById("rulerStepModalExample").textContent = detail.example;
+      document.getElementById("rulerStepModalExample").innerHTML = `<p class="modal-paragraph">${detail.example}</p>`;
 
       const pointsEl = document.getElementById("rulerStepModalPoints");
       pointsEl.innerHTML = "";
       detail.points.forEach(pt => {
         const li = document.createElement("li");
-        li.textContent = pt;
+        li.innerHTML = pt;
         pointsEl.appendChild(li);
       });
 
@@ -3501,20 +3508,21 @@
         <span class="meta-tag">${info.quadShort}</span>
         <span class="meta-tag">${info.categoryType}</span>
       `;
-      document.getElementById("modalCategoryDesc").textContent = info.categoryDesc;
+      document.getElementById("modalCategoryDesc").innerHTML = `<p class="modal-paragraph">${info.categoryDesc}</p>`;
 
-      let quoteText = "“감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다.”";
+      let quoteText = "“감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다. 감정의 메시지를 읽을 수 있을 때 선택의 힘이 생깁니다.”";
       if (r < 5 && c >= 5) {
-        quoteText = "“감정에 정확한 이름을 붙이는 순간, 우리는 막연한 들뜸에 휩쓸리지 않고 그 에너지를 원하는 방향으로 설계할 힘을 얻게 됩니다.”";
+        quoteText = "“감정에 정확한 이름을 붙이는 순간, 우리는 막연한 들뜸이나 과열에 휩쓸리지 않고 그 에너지를 원하는 방향으로 설계할 힘을 얻게 됩니다.”";
       } else if (r >= 5 && c < 5) {
-        quoteText = "“불편한 감정을 느낄 권리를 허락할 때 비로소 회복이 시작됩니다.”";
+        quoteText = "“불편한 감정을 느낄 권리를 허락할 때 비로소 회복이 시작됩니다. 가라앉은 마음도 존중받을 때 다시 일어설 여지를 찾습니다.”";
       } else if (r >= 5 && c >= 5) {
-        quoteText = "“고요하고 쾌적한 상태는 우리의 마음을 재충전하고 타인의 이야기에 진심으로 귀 기울이게 하는 힘입니다.”";
+        quoteText = "“고요하고 쾌적한 상태는 우리의 마음을 재충전하고 타인의 이야기에 진심으로 귀 기울이게 하는 힘입니다. 균형 잡힌 상태는 가장 단단한 기준점이 됩니다.”";
       }
 
       document.getElementById("modalBookQuoteText").textContent = quoteText;
-      document.getElementById("modalEmotionMeaning").textContent = info.meaning;
-      document.getElementById("modalCognitiveEffect").textContent = info.cognitive;
+      document.getElementById("modalEmotionMeaning").innerHTML = `<p class="modal-paragraph">${info.meaning}</p>`;
+      document.getElementById("modalCognitiveEffect").innerHTML = `<p class="modal-paragraph">${info.cognitive}</p>`;
+      document.getElementById("modalTrapAndTip").innerHTML = `<p class="modal-paragraph">${info.trapAndTip}</p>`;
 
       const regList = getEmotionChips(info.ko, "reg", info.reg5);
       const chipsEl = document.getElementById("modalStrategyChips");
