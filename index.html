@@ -1947,7 +1947,10 @@
           <div class="modal-emotion-title" id="guideModalTitle">감정의 발견 & RULER 가이드</div>
           <div class="modal-emotion-sub">책 핵심 요약 · 무드 미터 사용법 · RULER 활용법</div>
         </div>
-        <button type="button" class="modal-close-btn" onclick="closeGuideModal()" aria-label="닫기">✕</button>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" class="modal-close-btn" onclick="openPermissionToFeelGuideModal()" title="감정의 발견 & 무드미터 실천 상세 보기" aria-label="감정의 발견 & 무드미터 실천 상세 보기">?</button>
+          <button type="button" class="modal-close-btn" onclick="closeGuideModal()" aria-label="닫기">✕</button>
+        </div>
       </div>
 
       <div class="modal-body">
@@ -2122,11 +2125,6 @@
       ]
     ];
 
-    /*
-     * 100개 감정 고유 데이터 사전 (감정별 세부 뜻·심리학 근거·인지/행동 결과·유의점·몸 신호·조절 칩)
-     * 근거: 마크 브래킷 《감정의 발견》, 리사 펠드먼 배럿 구성주의 정서이론(신체 예산·예측 부호화·입자도),
-     *       제임스 그로스 정서 조절 모형, 리처드 라자루스 평가이론, 로버트 플루칙 정서 륜.
-     */
     const SPECIFIC_EMOTION_DATA = {
       "격분한": {
         type: "격노·극단 분노 계열 (브래킷: 통제 상실 경계 · 라자루스: 비난 귀속)",
@@ -2170,11 +2168,11 @@
       },
       "충격받은": {
         type: "예측 붕괴·급성 놀람 계열 (배럿: 예측 부호화 오차 · 브래킷: 감정 과학자 전환)",
-        quote: "“예상치 못한 사건 앞에서 처음 올라오는 충격은 사실의 확정 판결이 아니라, 뇌가 새 정보를지도에 반영하느라 겪는 흔들림입니다.”",
+        quote: "“예상치 못한 사건 앞에서 처음 올라오는 충격은 사실의 확정 판결이 아니라, 뇌가 새 정보를 지도에 반영하느라 겪는 흔들림입니다.”",
         cite: "— 마크 브래킷, 《감정의 발견》 · 예측 부호화(배럿) 관점",
         meaning: "기존의 기대나 전제가 갑작스러운 말·사건·변화로 무너지면서 뇌의 예측 모델과 실제 입력 사이에 큰 오차가 발생한 상태입니다. 당혹감과 각성이 동시에 치솟으며 잠시 중심을 잃기 쉽습니다.",
         cognitive: "인지·행동 결과: 순간적으로 판단이 멈추거나 충격에서 벗어나려 성급한 반론·단정적 결론을 내릴 수 있습니다. 충격 직후의 해석은 왜곡될 여지가 큽니다.",
-        trapAndTip: "유의점 & 팁: 충격받은 직후에는 중요한 결도·답변·해석을 내리지 않는 것이 안전합니다. 뇌가 새 현실의 윤곽을 잡을 시간을 주고, ‘지금 확인된 팩트’와 ‘충격 때문에 떠오른 추측’을 구분해 보세요.",
+        trapAndTip: "유의점 & 팁: 충격받은 직후에는 중요한 결정·답변·해석을 내리지 않는 것이 안전합니다. 뇌가 새 현실의 윤곽을 잡을 시간을 주고, ‘지금 확인된 팩트’와 ‘충격 때문에 떠오른 추측’을 구분해 보세요.",
         body5: ["순간 숨이 멎는 듯한 느낌", "가슴이 철렁 내려앉음", "머릿속이 하얘지며 멍함", "손끝이 서늘하거나 떨림", "상황이 현실 같지 않음"],
         reg5: ["즉답·중요 결정 보류하기", "물 한 잔 마시며 호흡 고르기", "확인된 사실만 2줄 적기", "신뢰하는 동료·가족과 공유", "충격 가라앉은 뒤 재평가"]
       },
@@ -2314,7 +2312,6 @@
         };
       }
 
-      // 100개 감정 중 개별 사전이 없는 항목도 좌표·강도·단어 뉘앙스를 조합해 감정마다 다른 설명 생성
       const energyWord = style.energyScore >= 3 ? "높은 각성 에너지"
         : style.energyScore >= 1 ? "살아 있는 에너지"
         : style.energyScore <= -3 ? "낮아진 각성 에너지"
@@ -3136,7 +3133,6 @@
           return true;
         }
       } catch {
-        // 일반 텍스트 파싱 진행
       }
 
       const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -3220,7 +3216,6 @@
             return;
           }
         } catch {
-          // 권한 거부 시 보조 모달 오픈
         }
       }
       openPasteFallbackModal();
@@ -4189,5 +4184,6 @@
 
     requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
   </script>
+  <script src="permission-to-feel-guide.js"></script>
 </body>
 </html>
