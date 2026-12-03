@@ -2720,8 +2720,8 @@
       const badge = document.getElementById("lEmotionBadge");
       if (!badge) return;
       badge.textContent = text || "감정을 선택하세요";
-      if (bg) badge.style.backgroundColor = bg;
-      if (color) badge.style.color = color;
+      badge.style.backgroundColor = bg || "#e2e8f0";
+      badge.style.color = color || "#0f172a";
     }
 
     function getCellStyle(r, c) {
@@ -3744,6 +3744,41 @@
       renderDynamicRulerChips(profile);
     }
 
+    function resetFormAfterSave() {
+      currentRow = null;
+      currentCol = null;
+      selectedCell = null;
+      lastModalData = null;
+
+      document.querySelectorAll("#yScoreCol .score-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll("#xScoreBar .score-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll(".cell").forEach(el => el.classList.remove("selected"));
+
+      const selBadge = document.getElementById("selectedBadge");
+      if (selBadge) {
+        selBadge.textContent = "점수 또는 칸을 선택하세요";
+        selBadge.style.backgroundColor = "#e2e8f0";
+        selBadge.style.color = "#0f172a";
+      }
+
+      updateLabelingBadge("감정을 선택하세요", "#e2e8f0", "#0f172a");
+
+      document.querySelectorAll("#bodySignals .chip").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll("#regStrategies .chip").forEach(c => c.classList.remove("active"));
+
+      const rEl = document.getElementById("rNote");
+      const uEl = document.getElementById("uNote");
+      const eEl = document.getElementById("eNote");
+      const regEl = document.getElementById("regNote");
+
+      [rEl, uEl, eEl, regEl].forEach(el => {
+        if (el) {
+          el.value = "";
+          autoResizeField(el);
+        }
+      });
+    }
+
     function toggleChip(chip) {
       chip.classList.toggle("active");
     }
@@ -3835,7 +3870,8 @@
           editingRecordId = null;
           updateRecordEditUI();
           renderHistory();
-          showToast("RULER 기록을 수정했습니다.");
+          resetFormAfterSave();
+          showToast("RULER 기록을 수정하고 입력창을 초기화했습니다.");
           return;
         }
         editingRecordId = null;
@@ -3859,7 +3895,8 @@
       records.unshift(record);
       saveRecords(records);
       renderHistory();
-      showToast("RULER 기록이 저장되었습니다.");
+      resetFormAfterSave();
+      showToast("RULER 기록이 저장되고 초기화되었습니다.");
     }
 
     function deleteEntry(id, e) {
