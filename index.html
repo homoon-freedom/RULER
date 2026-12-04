@@ -3278,7 +3278,6 @@
                 desc: desc || current[existIdx].desc,
                 detail: detail || current[existIdx].detail
               };
-              expandedGlossaryIds.add(String(current[existIdx].id));
               updatedCount++;
             } else {
               const newId = Date.now() + idx;
@@ -3289,11 +3288,11 @@
                 desc: desc || detail,
                 detail
               });
-              expandedGlossaryIds.add(String(newId));
               addedCount++;
             }
           });
 
+          expandedGlossaryIds.clear();
           saveGlossary(current);
           renderGlossaryList();
           showToast(`용어 불러오기 완료 (추가 ${addedCount}개 · 갱신 ${updatedCount}개)`);
@@ -3306,6 +3305,7 @@
     }
 
     function openGlossaryModal() {
+      expandedGlossaryIds.clear();
       resetGlossaryForm();
       renderGlossaryList();
       document.getElementById("glossaryModal").classList.add("open");
@@ -4119,7 +4119,10 @@
             showToast(`${data.length}건 복원 완료`);
           } else if (data && typeof data === "object") {
             if (Array.isArray(data.records)) saveRecords(data.records);
-            if (Array.isArray(data.glossary)) saveGlossary(data.glossary);
+            if (Array.isArray(data.glossary)) {
+              expandedGlossaryIds.clear();
+              saveGlossary(data.glossary);
+            }
             if (data.customChips && typeof data.customChips === "object") saveCustomChipsMap(data.customChips);
             renderHistory();
             renderGlossaryList();
