@@ -965,12 +965,43 @@
       background: #fff;
       cursor: pointer;
       user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .chip.active {
       background: #0f172a;
       color: #fff;
       border-color: #0f172a;
+    }
+
+    .chip-q-btn {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.65rem;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chip-q-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .chip.active .chip-q-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     .chip-manage-list {
@@ -985,13 +1016,36 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 10px;
-      border-radius: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: #ffffff;
       font-size: 0.8rem;
       font-weight: 700;
       color: #0f172a;
+      cursor: pointer;
+    }
+
+    .chip-manage-row:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .chip-manage-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chip-manage-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .chip-manage-actions {
@@ -1096,6 +1150,10 @@
 
     #calendarPickerModal {
       z-index: 450;
+    }
+
+    #regStrategyDescModal {
+      z-index: 460;
     }
 
     .modal-backdrop.open {
@@ -1690,12 +1748,34 @@
 
       <div class="modal-body">
         <div class="modal-block">
-          <div class="modal-block-title" id="chipFormHeading">새 버튼 추가</div>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div class="modal-block-title" style="justify-content:space-between;">
+            <span id="chipFormHeading">새 버튼 추가</span>
+            <div id="chipImportActions" style="display:none; gap:5px; align-items:center;">
+              <button type="button" class="mini-icon-btn" onclick="pasteRegStrategyFromClipboard()" title="클립보드에서 JSON 붙여넣기" aria-label="클립보드에서 JSON 붙여넣기">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+              </button>
+              <button type="button" class="mini-icon-btn" onclick="document.getElementById('importRegStrategyFile').click()" title="JSON 파일 불러오기" aria-label="JSON 파일 불러오기">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </button>
+              <input type="file" id="importRegStrategyFile" accept=".json" style="display:none" onchange="importRegStrategyJSON(event)" />
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:7px;">
             <input type="hidden" id="chipEditIndex" value="-1" />
-            <input type="text" id="chipLabelInput" class="auto-expand" placeholder="버튼 문구 입력 (예: 호흡을 깊게 쉰다)" style="flex:1;" />
-            <button type="button" class="primary" onclick="saveChipItem()" style="height:36px; flex-shrink:0;">저장</button>
-            <button type="button" id="chipCancelEditBtn" style="display:none; height:36px; flex-shrink:0;" onclick="resetChipForm()">취소</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="chipLabelInput" class="auto-expand" placeholder="버튼 문구 또는 JSON 붙여넣기 (예: 호흡을 깊게 쉰다)" style="flex:1;" />
+              <button type="button" class="primary" onclick="saveChipItem()" style="height:36px; flex-shrink:0;">저장</button>
+              <button type="button" id="chipCancelEditBtn" style="display:none; height:36px; flex-shrink:0;" onclick="resetChipForm()">취소</button>
+            </div>
+            <textarea id="chipDescInput" class="auto-expand" rows="2" placeholder="조절하기 버튼에 대한 간략한 설명 (예: 4초 들이쉬고 6초 내쉬며 각성 수준을 낮춥니다.)" style="display:none;"></textarea>
           </div>
         </div>
 
@@ -1710,6 +1790,35 @@
 
       <div class="modal-footer">
         <button type="button" class="primary" onclick="closeChipManagerModal()">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="regStrategyDescModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="regStrategyDescTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="regStrategyDescTitle">조절하기 전략 설명</div>
+          <div class="modal-emotion-sub" id="regStrategyDescSub">선택한 감정의 조절 행동 안내</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeRegStrategyDescModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title">버튼 문구</div>
+          <div id="regStrategyDescLabel" class="modal-paragraph" style="font-weight:800; font-size:0.9rem;"></div>
+        </div>
+
+        <div class="modal-block">
+          <div class="modal-block-title">간략한 설명</div>
+          <div id="regStrategyDescBody" class="modal-paragraph"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="regStrategyEditFromDescBtn" onclick="editRegStrategyFromDescModal()">설명 · 문구 수정</button>
+        <button type="button" class="primary" onclick="closeRegStrategyDescModal()">확인</button>
       </div>
     </div>
   </div>
@@ -1872,7 +1981,7 @@
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="pasteFallbackTitle">용어 내용 붙여넣기</div>
-          <div class="modal-emotion-sub">복사한 JSON 또는 용어 설명을 아래에 붙여넣으세요</div>
+          <div class="modal-emotion-sub" id="pasteFallbackSub">복사한 JSON 또는 용어 설명을 아래에 붙여넣으세요</div>
         </div>
         <button type="button" class="modal-close-btn" onclick="closePasteFallbackModal()" aria-label="닫기">✕</button>
       </div>
@@ -1880,7 +1989,7 @@
       <div class="modal-body">
         <div class="modal-block">
           <div class="modal-block-title">복사된 텍스트 붙여넣기</div>
-          <textarea id="pasteFallbackTextarea" class="auto-expand" rows="5" placeholder="여기에 길게 눌러 '붙여넣기' 후 적용을 누르세요."></textarea>
+          <textarea id="pasteFallbackTextarea" class="auto-expand" rows="6" placeholder="여기에 길게 눌러 '붙여넣기' 후 적용을 누르세요."></textarea>
         </div>
       </div>
 
@@ -2105,6 +2214,7 @@
   <script>
     const EDIT_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
     const TRASH_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
+    const BOOK_MINI_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
     const CAL_MINI_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
 
     const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -2650,6 +2760,29 @@
       }
     };
 
+    const DEFAULT_REG_STRATEGY_DESCRIPTIONS = {
+      "메타 모멘트 90초 멈춤": "감정이 치솟을 때 즉각 반응하지 않고 한 박자 멈춰 호흡을 고르며 '최고의 자아'라면 어떻게 할지 떠올리는 조절 전략입니다.",
+      "찬물 세수·온도 낮추기": "차가운 물이나 시원한 공기로 신체 열기와 교감신경 각성을 빠르게 진정시키는 신체 기반 조절법입니다.",
+      "대화 일시 중단 선언": "말이 거칠어지기 전에 잠시 휴식 시간을 정해 감정의 열기를 식힌 뒤 대화를 이어가는 경계 조절입니다.",
+      "사실과 비난 추측 분리": "일어난 객관적 사실과 상대 의도에 대한 추측을 나누어 적어 과도한 분노나 오해를 줄이는 인지 조절입니다.",
+      "지키고픈 핵심 욕구 적기": "분노 아래 숨어 있는 진짜 지키고 싶은 가치·경계·욕구를 한 문장으로 정리해 행동 방향으로 삼는 방법입니다.",
+      "날숨을 들숨보다 길게": "날숨을 길게 내쉬어 부교감신경 회복 반응을 유도하고 긴장·불안의 신체 각성을 낮추는 호흡법입니다.",
+      "발바닥 바닥 접촉 느끼기": "발바닥이 바닥에 닿는 감각에 주의를 두어 흔들리는 마음을 현재 공간과 신체 감각에 고정하는 접지(Grounding)입니다.",
+      "주변 사물 5가지 눈으로 확인": "눈에 보이는 주변 물체 5가지를 차분히 짚어 보며 머릿속 파국 상상을 끊고 현재 감각으로 돌아오는 방법입니다.",
+      "파국 상상 멈춤 신호 주기": "아직 일어나지 않은 최악의 시나리오가 이어질 때 '지금은 상상 중'이라고 멈춤 신호를 주는 인지 전환입니다.",
+      "신뢰할 사람에게 연결 요청": "혼자 감당하기 버거울 때 믿을 수 있는 가족·동료·친구에게 상황을 나누고 지지를 구하는 관계 조절입니다.",
+      "요구 목록 3가지로 축소": "벅찬 일과 요구를 당장 처리할 핵심 3가지로 줄여 심리적 과부하와 압박감을 낮추는 우선순위 정리입니다.",
+      "통제 가능 vs 불가 구분": "내가 바꿀 수 있는 일과 통제 밖의 조건을 나누어 불필요한 소모를 줄이는 현실 점검입니다.",
+      "부수적 긴장 신호 체크": "수면 부족·피로·배고픔 등 현재 상황과 무관하게 누적된 신체 긴장이 끼어 있는지 확인하는 점검입니다.",
+      "5분 산책·자세 전환": "자리에서 일어나 걷거나 스트레칭을 하며 굳은 몸과 정체된 사고 흐름을 환기하는 전환 행동입니다.",
+      "불필요 일정 한 가지 미루기": "오늘 꼭 하지 않아도 되는 일정이나 할 일 한 가지를 미뤄 신체 예산 여유를 확보하는 방법입니다.",
+      "현재의 차분한 균형 유지": "활력과 쾌적함의 균형이 잘 잡힌 상태에서 억지로 자극을 늘리거나 감정을 흔들지 않고 고요한 리듬을 그대로 이어가는 유지 전략입니다.",
+      "감사·안정 기준점 1줄 기록": "평온하고 고마운 순간의 이유를 한 줄로 남겨 마음이 흔들릴 때 돌아올 기준점으로 삼는 기록입니다.",
+      "중요 대화·정리 과제 진행": "마음이 차분하고 명료할 때 미뤄 두었던 중요한 대화나 정리가 필요한 과제를 진행하는 활용법입니다.",
+      "과도한 자극 피하기": "불필요한 소음·알림·자극을 줄여 지금의 편안하고 고요한 정서 상태를 지키는 환경 조절입니다.",
+      "여유로운 호흡 리듬 지키기": "서두르지 않고 자연스럽고 여유로운 호흡 리듬을 유지하며 안정감을 이어가는 방법입니다."
+    };
+
     const DEFAULT_GLOSSARY = [
       {
         id: 1,
@@ -2684,6 +2817,7 @@
     const STORAGE_KEY = "ruler_mood_meter_mobile_v1";
     const GLOSSARY_STORAGE_KEY = "ruler_book_glossary_v1";
     const CUSTOM_CHIPS_KEY = "ruler_custom_chips_v1";
+    const REG_DESC_STORAGE_KEY = "ruler_reg_strategy_desc_v1";
     const CELL_W = 88;
     const CELL_H = 72;
     const GAP = 6;
@@ -2696,10 +2830,54 @@
     let expandedGlossaryIds = new Set();
     let editingRecordId = null;
     let activeChipCategory = "body";
+    let inspectedRegStrategyIndex = -1;
 
     let activePickerTargetId = null;
     let pickerViewYear = 2026;
     let pickerViewMonth = 11;
+
+    function loadRegStrategyDescMap() {
+      try {
+        return JSON.parse(localStorage.getItem(REG_DESC_STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveRegStrategyDescMap(map) {
+      localStorage.setItem(REG_DESC_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function getRegStrategyDescription(label, emotionKo = "") {
+      const map = loadRegStrategyDescMap();
+      const scopedKey = `${emotionKo || "기본"}::${label}`;
+      if (map[scopedKey] && String(map[scopedKey]).trim()) {
+        return String(map[scopedKey]).trim();
+      }
+      if (map[label] && String(map[label]).trim()) {
+        return String(map[label]).trim();
+      }
+      if (DEFAULT_REG_STRATEGY_DESCRIPTIONS[label]) {
+        return DEFAULT_REG_STRATEGY_DESCRIPTIONS[label];
+      }
+      const emPrefix = emotionKo ? `‘${emotionKo}’ 상태에서 ` : "";
+      return `${emPrefix}‘${label}’ 행동을 선택해 지금 내 몸과 마음의 활력·쾌적함 균형을 조율하는 조절 전략입니다.`;
+    }
+
+    function setRegStrategyDescription(label, descText, emotionKo = "") {
+      const cleanLabel = String(label || "").trim();
+      const cleanDesc = String(descText || "").trim();
+      if (!cleanLabel) return;
+      const map = loadRegStrategyDescMap();
+      if (emotionKo) {
+        const scopedKey = `${emotionKo}::${cleanLabel}`;
+        if (cleanDesc) map[scopedKey] = cleanDesc;
+        else delete map[scopedKey];
+      }
+      if (cleanDesc) map[cleanLabel] = cleanDesc;
+      else delete map[cleanLabel];
+      saveRegStrategyDescMap(map);
+    }
 
     function loadCustomChipsMap() {
       try {
@@ -2738,22 +2916,29 @@
 
     function openChipManagerModal(category) {
       activeChipCategory = category === "reg" ? "reg" : "body";
-      const profile = (currentRow !== null && currentCol !== null)
-        ? buildEmotionProfile(currentRow, currentCol)
-        : buildEmotionProfile(6, 5);
-
       const isReg = activeChipCategory === "reg";
+      const profile = getActiveEmotionProfile();
+
       document.getElementById("chipManagerModalTitle").textContent = isReg
         ? "조절하기 버튼 관리"
         : "몸의 상태 버튼 관리";
-      document.getElementById("chipManagerModalSub").textContent =
-        `‘${profile.ko}’ 감정의 버튼을 추가 · 수정 · 삭제합니다`;
+      document.getElementById("chipManagerModalSub").textContent = isReg
+        ? `‘${profile.ko}’ 감정의 조절 버튼과 간략한 설명을 추가 · 수정 · 삭제합니다`
+        : `‘${profile.ko}’ 감정의 버튼을 추가 · 수정 · 삭제합니다`;
+
+      document.getElementById("chipImportActions").style.display = isReg ? "flex" : "none";
+      const descInput = document.getElementById("chipDescInput");
+      descInput.style.display = isReg ? "block" : "none";
+      document.getElementById("chipLabelInput").placeholder = isReg
+        ? "버튼 문구 또는 JSON 붙여넣기 (예: 호흡을 깊게 쉰다)"
+        : "버튼 문구 입력 (예: 호흡을 깊게 쉰다)";
 
       resetChipForm();
       renderChipManageList();
       document.getElementById("chipManagerModal").classList.add("open");
       requestAnimationFrame(() => {
         autoResizeField(document.getElementById("chipLabelInput"));
+        if (isReg) autoResizeField(descInput);
         document.getElementById("chipLabelInput").focus();
       });
     }
@@ -2767,8 +2952,11 @@
       document.getElementById("chipFormHeading").textContent = "새 버튼 추가";
       document.getElementById("chipCancelEditBtn").style.display = "none";
       const inp = document.getElementById("chipLabelInput");
+      const descInp = document.getElementById("chipDescInput");
       inp.value = "";
+      descInp.value = "";
       autoResizeField(inp);
+      autoResizeField(descInp);
     }
 
     function getActiveEmotionProfile() {
@@ -2785,8 +2973,15 @@
 
     function saveChipItem() {
       const inp = document.getElementById("chipLabelInput");
-      const val = String(inp.value || "").trim();
-      if (!val) {
+      const descInp = document.getElementById("chipDescInput");
+      const rawVal = String(inp.value || "").trim();
+      const descVal = String(descInp.value || "").trim();
+
+      if (activeChipCategory === "reg" && (rawVal.startsWith("[") || rawVal.startsWith("{"))) {
+        if (fillRegStrategyInputsFromText(rawVal, true)) return;
+      }
+
+      if (!rawVal) {
         showToast("버튼 문구를 입력해 주세요.");
         return;
       }
@@ -2796,12 +2991,20 @@
       const editIdx = Number(document.getElementById("chipEditIndex").value);
 
       if (editIdx >= 0 && editIdx < items.length) {
-        items[editIdx] = val;
+        const prevLabel = items[editIdx];
+        items[editIdx] = rawVal;
         setEmotionChips(profile.ko, activeChipCategory, items);
-        showToast("버튼 문구를 수정했습니다.");
+        if (activeChipCategory === "reg") {
+          const finalDesc = descVal || getRegStrategyDescription(prevLabel, profile.ko);
+          setRegStrategyDescription(rawVal, finalDesc, profile.ko);
+        }
+        showToast("버튼 문구와 설명을 수정했습니다.");
       } else {
-        if (!items.includes(val)) items.push(val);
+        if (!items.includes(rawVal)) items.push(rawVal);
         setEmotionChips(profile.ko, activeChipCategory, items);
+        if (activeChipCategory === "reg" && descVal) {
+          setRegStrategyDescription(rawVal, descVal, profile.ko);
+        }
         showToast("새 버튼을 추가했습니다.");
       }
 
@@ -2810,19 +3013,33 @@
       refreshChipsForProfile(profile);
     }
 
-    function editChipItem(idx) {
+    function editChipItem(idx, e) {
+      if (e) e.stopPropagation();
       const items = getCurrentChipItems();
       if (idx < 0 || idx >= items.length) return;
+      const profile = getActiveEmotionProfile();
+
       document.getElementById("chipEditIndex").value = String(idx);
-      document.getElementById("chipFormHeading").textContent = "버튼 문구 수정";
+      document.getElementById("chipFormHeading").textContent = "버튼 수정";
       document.getElementById("chipCancelEditBtn").style.display = "inline-block";
+
       const inp = document.getElementById("chipLabelInput");
+      const descInp = document.getElementById("chipDescInput");
       inp.value = items[idx];
+
+      if (activeChipCategory === "reg") {
+        descInp.value = getRegStrategyDescription(items[idx], profile.ko);
+      } else {
+        descInp.value = "";
+      }
+
       autoResizeField(inp);
+      autoResizeField(descInp);
       inp.focus();
     }
 
-    function deleteChipItem(idx) {
+    function deleteChipItem(idx, e) {
+      if (e) e.stopPropagation();
       const profile = getActiveEmotionProfile();
       const items = getCurrentChipItems();
       if (idx < 0 || idx >= items.length) return;
@@ -2845,9 +3062,49 @@
       showToast("기본 버튼 목록으로 복원했습니다.");
     }
 
+    function openRegStrategyDescByLabel(label, e) {
+      if (e) e.stopPropagation();
+      const profile = getActiveEmotionProfile();
+      const cleanLabel = String(label || "").trim();
+      if (!cleanLabel) return;
+
+      const items = getCurrentChipItems();
+      inspectedRegStrategyIndex = items.findIndex(item => item === cleanLabel);
+
+      const desc = getRegStrategyDescription(cleanLabel, profile.ko);
+      document.getElementById("regStrategyDescTitle").textContent = "조절하기 전략 설명";
+      document.getElementById("regStrategyDescSub").textContent = `‘${profile.ko}’ 감정 · 조절하기`;
+      document.getElementById("regStrategyDescLabel").textContent = cleanLabel;
+      document.getElementById("regStrategyDescBody").textContent = desc;
+      document.getElementById("regStrategyEditFromDescBtn").style.display = inspectedRegStrategyIndex >= 0 ? "inline-block" : "none";
+      document.getElementById("regStrategyDescModal").classList.add("open");
+    }
+
+    function openRegStrategyDescModal(idx, e) {
+      if (e) e.stopPropagation();
+      const items = getCurrentChipItems();
+      if (idx < 0 || idx >= items.length) return;
+      openRegStrategyDescByLabel(items[idx], e);
+    }
+
+    function closeRegStrategyDescModal() {
+      document.getElementById("regStrategyDescModal").classList.remove("open");
+      inspectedRegStrategyIndex = -1;
+    }
+
+    function editRegStrategyFromDescModal() {
+      const idx = inspectedRegStrategyIndex;
+      closeRegStrategyDescModal();
+      if (idx >= 0) {
+        editChipItem(idx);
+      }
+    }
+
     function renderChipManageList() {
       const listEl = document.getElementById("chipManageList");
       const items = getCurrentChipItems();
+      const profile = getActiveEmotionProfile();
+      const isReg = activeChipCategory === "reg";
       document.getElementById("chipManageCount").textContent = items.length;
 
       if (items.length === 0) {
@@ -2859,22 +3116,173 @@
       items.forEach((label, idx) => {
         const row = document.createElement("div");
         row.className = "chip-manage-row";
-        row.innerHTML =
-          `<span>${escapeHTML(label)}</span>` +
-          `<div class="chip-manage-actions">` +
-            `<button type="button" class="mini-icon-btn" title="수정" aria-label="수정" onclick="editChipItem(${idx})">${EDIT_ICON_SVG}</button>` +
-            `<button type="button" class="mini-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteChipItem(${idx})">${TRASH_ICON_SVG}</button>` +
-          `</div>`;
+
+        if (isReg) {
+          const shortDesc = getRegStrategyDescription(label, profile.ko);
+          row.onclick = () => openRegStrategyDescModal(idx);
+          row.innerHTML =
+            `<div class="chip-manage-main">` +
+              `<span>${escapeHTML(label)}</span>` +
+              `<span class="chip-manage-sub">${escapeHTML(shortDesc)}</span>` +
+            `</div>` +
+            `<div class="chip-manage-actions">` +
+              `<button type="button" class="mini-icon-btn" title="간략한 설명 보기" aria-label="간략한 설명 보기" onclick="openRegStrategyDescModal(${idx}, event)">${BOOK_MINI_SVG}</button>` +
+              `<button type="button" class="mini-icon-btn" title="수정" aria-label="수정" onclick="editChipItem(${idx}, event)">${EDIT_ICON_SVG}</button>` +
+              `<button type="button" class="mini-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteChipItem(${idx}, event)">${TRASH_ICON_SVG}</button>` +
+            `</div>`;
+        } else {
+          row.innerHTML =
+            `<span>${escapeHTML(label)}</span>` +
+            `<div class="chip-manage-actions">` +
+              `<button type="button" class="mini-icon-btn" title="수정" aria-label="수정" onclick="editChipItem(${idx}, event)">${EDIT_ICON_SVG}</button>` +
+              `<button type="button" class="mini-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteChipItem(${idx}, event)">${TRASH_ICON_SVG}</button>` +
+            `</div>`;
+        }
         listEl.appendChild(row);
       });
     }
 
-    function refreshChipsForProfile(profile) {
-      const prevBodyActive = getActiveChips("bodySignals");
-      const prevRegActive = getActiveChips("regStrategies");
-      renderDynamicRulerChips(profile);
-      setActiveChips("bodySignals", prevBodyActive);
-      setActiveChips("regStrategies", prevRegActive);
+    function extractRegEntriesFromText(rawText) {
+      const cleaned = String(rawText || "")
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+
+      if (!cleaned) return [];
+
+      try {
+        const parsed = JSON.parse(cleaned);
+        const arr = Array.isArray(parsed)
+          ? parsed
+          : (parsed && typeof parsed === "object" && (Array.isArray(parsed.strategies) || Array.isArray(parsed.regStrategies))
+            ? (parsed.strategies || parsed.regStrategies)
+            : (parsed && typeof parsed === "object" ? [parsed] : []));
+
+        const extracted = arr
+          .map(entry => {
+            if (typeof entry === "string") {
+              return { label: entry.trim(), desc: "" };
+            }
+            if (entry && typeof entry === "object") {
+              const label = String(entry.label || entry.title || entry.strategy || entry.text || entry.name || "").trim();
+              const desc = String(entry.desc || entry.description || entry.summary || entry.detail || "").trim();
+              return { label, desc };
+            }
+            return null;
+          })
+          .filter(x => x && x.label);
+
+        if (extracted.length > 0) return extracted;
+      } catch {
+      }
+
+      const labelMatch = cleaned.match(/"(?:label|title|strategy|text|name)"\s*:\s*"([^"]+)"/i);
+      const descMatch = cleaned.match(/"(?:desc|description|summary|detail)"\s*:\s*"([\s\S]*?)"\s*(?:,|})/i);
+      if (labelMatch) {
+        return [{
+          label: labelMatch[1].trim(),
+          desc: descMatch ? descMatch[1].trim() : ""
+        }];
+      }
+
+      return [];
+    }
+
+    function fillRegStrategyInputsFromText(rawText, autoSaveIfSingle = false) {
+      const entries = extractRegEntriesFromText(rawText);
+      if (entries.length === 0) return false;
+
+      const inp = document.getElementById("chipLabelInput");
+      const descInp = document.getElementById("chipDescInput");
+      const first = entries[0];
+
+      inp.value = first.label;
+      if (first.desc) {
+        descInp.value = first.desc;
+      }
+      autoResizeField(inp);
+      autoResizeField(descInp);
+
+      if (entries.length > 1) {
+        const profile = getActiveEmotionProfile();
+        const currentItems = getCurrentChipItems();
+        const nextLabels = [...currentItems];
+        entries.forEach(item => {
+          if (!nextLabels.includes(item.label)) nextLabels.push(item.label);
+          if (item.desc) setRegStrategyDescription(item.label, item.desc, profile.ko);
+        });
+        setEmotionChips(profile.ko, "reg", nextLabels);
+        resetChipForm();
+        renderChipManageList();
+        refreshChipsForProfile(profile);
+        showToast(`조절 버튼 ${entries.length}개를 추가했습니다.`);
+        return true;
+      }
+
+      if (autoSaveIfSingle) {
+        saveChipItem();
+        return true;
+      }
+
+      showToast("label과 desc를 각각의 입력창에 채웠습니다.");
+      return true;
+    }
+
+    function handleRegInputPaste(e) {
+      if (activeChipCategory !== "reg") return;
+      const clipboardData = e.clipboardData || window.clipboardData;
+      const pasted = clipboardData ? clipboardData.getData("text") : "";
+      if (!pasted) return;
+
+      const entries = extractRegEntriesFromText(pasted);
+      if (entries.length > 0) {
+        e.preventDefault();
+        fillRegStrategyInputsFromText(pasted, false);
+      }
+    }
+
+    function handleRegInputChange() {
+      if (activeChipCategory !== "reg") return;
+      const inp = document.getElementById("chipLabelInput");
+      const descInp = document.getElementById("chipDescInput");
+      const candidate = (inp.value || "").trim() || (descInp.value || "").trim();
+      if (candidate.startsWith("[") || candidate.startsWith("{") || /"label"\s*:/.test(candidate)) {
+        fillRegStrategyInputsFromText(candidate, false);
+      }
+    }
+
+    async function pasteRegStrategyFromClipboard() {
+      const inp = document.getElementById("chipLabelInput");
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text && text.trim()) {
+            if (!fillRegStrategyInputsFromText(text, false)) {
+              inp.value = text.trim();
+              autoResizeField(inp);
+              showToast("붙여넣은 내용을 입력창에 채웠습니다.");
+            }
+            return;
+          }
+        } catch {
+        }
+      }
+      inp.focus();
+      showToast("입력창을 길게 눌러 붙여넣기 하면 label과 desc가 자동으로 나뉩니다.");
+    }
+
+    function importRegStrategyJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = String(e.target.result || "");
+        if (!fillRegStrategyInputsFromText(text, false)) {
+          showToast("올바른 조절하기 JSON 형식이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
     }
 
     function getTodayString() {
@@ -3184,6 +3592,12 @@
       };
     }
 
+    function getChipLabelText(chipEl) {
+      const labelSpan = chipEl.querySelector(".chip-label-text");
+      if (labelSpan) return labelSpan.textContent.trim();
+      return String(chipEl.textContent || "").replace(/\?$/, "").trim();
+    }
+
     function renderDynamicRulerChips(profile) {
       const bodyGroup = document.getElementById("bodySignals");
       const regGroup = document.getElementById("regStrategies");
@@ -3218,7 +3632,23 @@
       regList.forEach(label => {
         const span = document.createElement("span");
         span.className = "chip";
-        span.textContent = label;
+        span.title = getRegStrategyDescription(label, profile.ko);
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "chip-label-text";
+        textSpan.textContent = label;
+
+        const qBtn = document.createElement("button");
+        qBtn.type = "button";
+        qBtn.className = "chip-q-btn";
+        qBtn.textContent = "?";
+        qBtn.title = `${label} 설명 보기`;
+        qBtn.setAttribute("aria-label", `${label} 설명 보기`);
+        qBtn.onclick = (e) => openRegStrategyDescByLabel(label, e);
+
+        span.appendChild(textSpan);
+        span.appendChild(qBtn);
+
         span.onclick = () => {
           toggleChip(span);
           syncSelectedChipsToNote("regStrategies", "regNote");
@@ -3232,7 +3662,7 @@
       const inputEl = document.getElementById(inputId);
       if (!inputEl) return;
 
-      const allChipTexts = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`)).map(c => c.textContent.trim());
+      const allChipTexts = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`)).map(c => getChipLabelText(c));
       const existingParts = String(inputEl.value || "")
         .split(",")
         .map(s => s.trim())
@@ -3273,7 +3703,18 @@
     function initAutoExpandFields() {
       const fields = document.querySelectorAll("textarea.auto-expand, input[type='text'].auto-expand");
       fields.forEach(field => {
-        field.addEventListener("input", () => autoResizeField(field));
+        field.addEventListener("paste", (e) => {
+          if (field.id === "chipLabelInput" || field.id === "chipDescInput") {
+            handleRegInputPaste(e);
+          }
+          requestAnimationFrame(() => autoResizeField(field));
+        });
+        field.addEventListener("input", () => {
+          autoResizeField(field);
+          if (field.id === "chipLabelInput" || field.id === "chipDescInput") {
+            handleRegInputChange();
+          }
+        });
         field.addEventListener("change", () => autoResizeField(field));
         autoResizeField(field);
       });
@@ -3445,6 +3886,8 @@
     }
 
     function openPasteFallbackModal() {
+      document.getElementById("pasteFallbackTitle").textContent = "용어 내용 붙여넣기";
+      document.getElementById("pasteFallbackSub").textContent = "복사한 JSON 또는 용어 설명을 아래에 붙여넣으세요";
       const ta = document.getElementById("pasteFallbackTextarea");
       ta.value = "";
       document.getElementById("pasteFallbackModal").classList.add("open");
@@ -3860,6 +4303,10 @@
     }
 
     function handleModalBackdropClick(e) {
+      if (e.target.id === "regStrategyDescModal") {
+        closeRegStrategyDescModal();
+        return;
+      }
       if (e.target.id === "chipManagerModal") {
         closeChipManagerModal();
         return;
@@ -4095,14 +4542,14 @@
 
     function getActiveChips(id) {
       return Array.from(new Set(
-        Array.from(document.querySelectorAll(`#${id} .chip.active`)).map(el => el.textContent.trim()).filter(Boolean)
+        Array.from(document.querySelectorAll(`#${id} .chip.active`)).map(el => getChipLabelText(el)).filter(Boolean)
       ));
     }
 
     function setActiveChips(id, vals = []) {
       const cleanVals = new Set((vals || []).map(v => String(v).trim()));
       document.querySelectorAll(`#${id} .chip`).forEach(el => {
-        el.classList.toggle("active", cleanVals.has(el.textContent.trim()));
+        el.classList.toggle("active", cleanVals.has(getChipLabelText(el)));
       });
     }
 
@@ -4337,7 +4784,8 @@
       const payload = {
         records: loadRecords(),
         glossary: loadGlossary(),
-        customChips: loadCustomChipsMap()
+        customChips: loadCustomChipsMap(),
+        regStrategyDescriptions: loadRegStrategyDescMap()
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -4368,6 +4816,9 @@
               saveGlossary(data.glossary);
             }
             if (data.customChips && typeof data.customChips === "object") saveCustomChipsMap(data.customChips);
+            if (data.regStrategyDescriptions && typeof data.regStrategyDescriptions === "object") {
+              saveRegStrategyDescMap(data.regStrategyDescriptions);
+            }
             renderHistory();
             renderGlossaryList();
             if (currentRow !== null && currentCol !== null) {
@@ -4399,6 +4850,10 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (document.getElementById("regStrategyDescModal").classList.contains("open")) {
+          closeRegStrategyDescModal();
+          return;
+        }
         if (document.getElementById("chipManagerModal").classList.contains("open")) {
           closeChipManagerModal();
           return;
