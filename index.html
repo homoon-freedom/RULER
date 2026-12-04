@@ -2914,6 +2914,17 @@
       saveCustomChipsMap(map);
     }
 
+    function refreshChipsForProfile(profile) {
+      if (!profile) return;
+      const prevBody = getActiveChips("bodySignals");
+      const prevReg = getActiveChips("regStrategies");
+      renderDynamicRulerChips(profile);
+      setActiveChips("bodySignals", prevBody);
+      setActiveChips("regStrategies", prevReg);
+      syncSelectedChipsToNote("bodySignals", "rNote");
+      syncSelectedChipsToNote("regStrategies", "regNote");
+    }
+
     function openChipManagerModal(category) {
       activeChipCategory = category === "reg" ? "reg" : "body";
       const isReg = activeChipCategory === "reg";
