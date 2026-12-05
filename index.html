@@ -46,7 +46,7 @@
       <button type="button" class="icon-btn" onclick="openSettingsModal()" title="설정(백업·복원)" aria-label="설정">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
     </div>
@@ -678,13 +678,12 @@
 
       <div class="modal-body">
         <div class="modal-block settings-action-box">
-          <div class="modal-block-title">데이터 백업 및 복원</div>
           <div class="settings-row">
             <div class="settings-row-info">
-              <strong>JSON 파일 백업</strong>
-              <span>RULER 감정 기록과 용어 노트를 JSON 파일로 내려받습니다.</span>
+              <strong>전체 JSON 백업</strong>
+              <span>감정 기록과 용어·설정 데이터를 모두 JSON 파일로 내려받습니다.</span>
             </div>
-            <button type="button" class="action-icon-btn primary" onclick="exportJSON()" title="백업(JSON 다운로드)" aria-label="백업">
+            <button type="button" class="action-icon-btn primary" onclick="exportJSON('full')" title="전체 백업(JSON 다운로드)" aria-label="전체 백업">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -692,10 +691,25 @@
               </svg>
             </button>
           </div>
+
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <strong>설정·용어 JSON 백업 (기록 제외)</strong>
+              <span>감정 기록을 빼고 용어 노트·커스텀 버튼·조절 설명만 내려받습니다.</span>
+            </div>
+            <button type="button" class="action-icon-btn" onclick="exportJSON('withoutRecords')" title="감정 기록 제외 백업(JSON 다운로드)" aria-label="감정 기록 제외 백업">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+
           <div class="settings-row">
             <div class="settings-row-info">
               <strong>JSON 파일 복원</strong>
-              <span>백업해 둔 JSON 파일을 선택해 기록을 복원합니다.</span>
+              <span>백업한 JSON 파일을 선택해 복원합니다. (기록 제외 파일은 기존 기록 유지)</span>
             </div>
             <button type="button" class="action-icon-btn" onclick="document.getElementById('importFile').click()" title="복원(JSON 불러오기)" aria-label="복원">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -706,10 +720,7 @@
             </button>
             <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
           </div>
-        </div>
 
-        <div class="modal-block settings-action-box">
-          <div class="modal-block-title">기록 초기화</div>
           <div class="settings-row">
             <div class="settings-row-info">
               <strong>전체 기록 삭제</strong>
