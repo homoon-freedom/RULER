@@ -1515,6 +1515,8 @@ function openGlossaryModal() {
   resetGlossaryForm();
   renderGlossaryList();
   document.getElementById("glossaryModal").classList.add("open");
+  const glossaryBody = document.querySelector("#glossaryModal .modal-body");
+  if (glossaryBody) glossaryBody.scrollTop = 0;
   requestAnimationFrame(() => {
     autoResizeField(document.getElementById("glossaryTermInput"));
     autoResizeField(document.getElementById("glossaryTagInput"));
@@ -2406,6 +2408,22 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove("show"), 2200);
 }
 
+function initModalHeaderScrollToTop() {
+  document.querySelectorAll(".modal-dialog .modal-header").forEach(headerEl => {
+    if (headerEl.dataset.scrollTopBound === "true") return;
+    headerEl.dataset.scrollTopBound = "true";
+
+    headerEl.addEventListener("click", (e) => {
+      if (e.target.closest("button, .modal-close-btn")) return;
+      const dialogEl = headerEl.closest(".modal-dialog");
+      const bodyEl = dialogEl ? dialogEl.querySelector(".modal-body") : null;
+      if (bodyEl) {
+        bodyEl.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  });
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (document.getElementById("glossaryTermModal").classList.contains("open")) {
@@ -2446,5 +2464,6 @@ renderHistory();
 renderGlossaryList();
 applyGlossaryBadgesToGuideModal();
 initAutoExpandFields();
+initModalHeaderScrollToTop();
 
 requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
