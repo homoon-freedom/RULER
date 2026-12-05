@@ -2490,6 +2490,42 @@ function initModalHeaderScrollToTop() {
   });
 }
 
+function syncBodyModalLockState() {
+  const hasOpenModal = document.querySelector(".modal-backdrop.open") !== null;
+  document.body.classList.toggle("modal-open", hasOpenModal);
+}
+
+function initModalScrollLock() {
+  const observer = new MutationObserver(() => {
+    syncBodyModalLockState();
+  });
+
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    observer.observe(backdrop, { attributes: true, attributeFilter: ["class"] });
+
+    backdrop.addEventListener("touchmove", (e) => {
+      const scrollableBody = e.target.closest(".modal-body");
+      if (!scrollableBody) {
+        e.preventDefault();
+        return;
+      }
+
+      if (scrollableBody.scrollHeight <= scrollableBody.clientHeight) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    backdrop.addEventListener("wheel", (e) => {
+      const scrollableBody = e.target.closest(".modal-body");
+      if (!scrollableBody) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  });
+
+  syncBodyModalLockState();
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (document.getElementById("glossaryTermModal").classList.contains("open")) {
@@ -2531,5 +2567,6 @@ renderGlossaryList();
 applyGlossaryBadgesToGuideModal();
 initAutoExpandFields();
 initModalHeaderScrollToTop();
+initModalScrollLock();
 
 requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
