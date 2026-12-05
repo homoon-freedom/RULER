@@ -17,6 +17,7 @@ let activeChipCategory = "body";
 let inspectedRegStrategyIndex = -1;
 let returnModalIdOnTermClose = null;
 let guideRawTemplates = null;
+let glossaryExtraFieldsVisible = false;
 
 let activePickerTargetId = null;
 let pickerViewYear = 2026;
@@ -1295,6 +1296,40 @@ function saveGlossary(items) {
   applyGlossaryBadgesToGuideModal();
 }
 
+function syncGlossaryExtraFieldsUI() {
+  const extraEl = document.getElementById("glossaryExtraFields");
+  const titleBtn = document.getElementById("glossaryFormTitle");
+  const cancelBtn = document.getElementById("glossaryCancelEditBtn");
+  const footerActions = document.getElementById("glossaryFormFooterActions");
+
+  if (extraEl) {
+    extraEl.classList.toggle("open", glossaryExtraFieldsVisible);
+  }
+  if (titleBtn) {
+    titleBtn.classList.toggle("is-expanded", glossaryExtraFieldsVisible);
+    titleBtn.classList.toggle("is-collapsed", !glossaryExtraFieldsVisible);
+  }
+  if (footerActions) {
+    const hasCancel = cancelBtn && cancelBtn.style.display !== "none";
+    footerActions.style.display = hasCancel ? "flex" : "none";
+  }
+  if (glossaryExtraFieldsVisible) {
+    requestAnimationFrame(() => {
+      autoResizeField(document.getElementById("glossaryDescInput"));
+      autoResizeField(document.getElementById("glossaryDetailInput"));
+    });
+  }
+}
+
+function setGlossaryExtraFieldsVisible(visible) {
+  glossaryExtraFieldsVisible = Boolean(visible);
+  syncGlossaryExtraFieldsUI();
+}
+
+function toggleGlossaryExtraFields() {
+  setGlossaryExtraFieldsVisible(!glossaryExtraFieldsVisible);
+}
+
 function fillGlossaryFormFields({ term = "", sub = "", desc = "", detail = "" }) {
   const termEl = document.getElementById("glossaryTermInput");
   const tagEl = document.getElementById("glossaryTagInput");
@@ -1333,6 +1368,7 @@ function parseAndPopulateGlossaryText(rawText) {
         desc: String(target.desc || target.summary || "").trim(),
         detail: String(target.detail || target.description || "").trim()
       });
+      setGlossaryExtraFieldsVisible(true);
       showToast("용어·키워드·요약·상세설명을 자동으로 채웠습니다.");
       return true;
     }
@@ -1407,6 +1443,7 @@ function parseAndPopulateGlossaryText(rawText) {
     desc,
     detail: detailLines.join("\n")
   });
+  setGlossaryExtraFieldsVisible(true);
   showToast("붙여넣은 내용을 입력창에 자동으로 채웠습니다.");
   return true;
 }
@@ -1534,9 +1571,12 @@ function closeGlossaryModal() {
 
 function resetGlossaryForm() {
   document.getElementById("glossaryEditId").value = "";
-  document.getElementById("glossaryFormTitle").textContent = "새 용어 추가";
-  document.getElementById("glossaryCancelEditBtn").style.display = "none";
+  const titleBtn = document.getElementById("glossaryFormTitle");
+  if (titleBtn) titleBtn.textContent = "새 용어 추가";
+  const cancelBtn = document.getElementById("glossaryCancelEditBtn");
+  if (cancelBtn) cancelBtn.style.display = "none";
   fillGlossaryFormFields({ term: "", sub: "", desc: "", detail: "" });
+  setGlossaryExtraFieldsVisible(false);
 }
 
 function saveGlossaryItem() {
@@ -1551,8 +1591,16 @@ function saveGlossaryItem() {
   const desc = descEl.value.trim();
   const detail = detailEl.value.trim();
 
-  if (!term || (!desc && !detail)) {
-    showToast("용어와 설명을 입력해 주세요.");
+  if (!term) {
+    showToast("용어를 입력해 주세요.");
+    termEl.focus();
+    return;
+  }
+
+  if (!desc && !detail) {
+    setGlossaryExtraFieldsVisible(true);
+    showToast("핵심 요약 또는 상세 설명을 입력해 주세요.");
+    descEl.focus();
     return;
   }
 
@@ -1601,8 +1649,10 @@ function editGlossaryItem(id, e) {
   if (!item) return;
 
   document.getElementById("glossaryEditId").value = item.id;
-  document.getElementById("glossaryFormTitle").textContent = "용어 수정";
-  document.getElementById("glossaryCancelEditBtn").style.display = "inline-block";
+  const titleBtn = document.getElementById("glossaryFormTitle");
+  if (titleBtn) titleBtn.textContent = "용어 수정";
+  const cancelBtn = document.getElementById("glossaryCancelEditBtn");
+  if (cancelBtn) cancelBtn.style.display = "inline-block";
 
   fillGlossaryFormFields({
     term: item.term,
@@ -1610,6 +1660,7 @@ function editGlossaryItem(id, e) {
     desc: item.desc || "",
     detail: item.detail || ""
   });
+  setGlossaryExtraFieldsVisible(true);
   document.getElementById("glossaryTermInput").focus();
 }
 
