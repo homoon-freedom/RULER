@@ -1149,6 +1149,10 @@ input[type="text"].auto-expand:focus {
   z-index: 460;
 }
 
+#glossaryTermModal {
+  z-index: 470;
+}
+
 .modal-backdrop.open {
   display: flex;
   animation: fadeIn 0.18s ease;
@@ -1248,6 +1252,30 @@ input[type="text"].auto-expand:focus {
 
 .modal-paragraph:last-child {
   margin-bottom: 0;
+}
+
+.glossary-inline-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 8px;
+  margin: 0 2px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.35;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: all 0.12s ease;
+}
+
+.glossary-inline-badge:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  transform: translateY(-1px);
 }
 
 .tag-row {
