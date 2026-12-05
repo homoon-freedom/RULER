@@ -15,6 +15,7 @@ let expandedGlossaryIds = new Set();
 let editingRecordId = null;
 let activeChipCategory = "body";
 let inspectedRegStrategyIndex = -1;
+let returnToEmotionModalOnTermClose = false;
 
 let activePickerTargetId = null;
 let pickerViewYear = 2026;
@@ -189,6 +190,116 @@ function buildEmotionStepExample(stepKey, profile) {
     example: `“‘${ko}(${en})’ 상태가 길어지지 않도록 자리에서 잠시 숨을 고르며 ‘${regAction}’을(를) 실행하고, 오늘 내가 선택할 다음 행동 한 가지를 정했다.”`,
     caution: `‘${ko}’ 감정을 억지로 누르거나 외면하기만 하지 말고, 지금의 활력과 쾌적함 수준에 맞는 작고 구체적인 조절 행동 하나를 바로 실천해 보세요.`
   };
+}
+
+function getGlossaryMatchCandidates() {
+  const items = loadGlossary();
+  const candidates = [];
+
+  items.forEach(item => {
+    const rawTerm = String(item.term || "").trim();
+    if (!rawTerm) return;
+
+    candidates.push({ item, matchText: rawTerm });
+
+    const parenMatch = rawTerm.match(/^([^(]+)\s*\(/);
+    if (parenMatch && parenMatch[1] && parenMatch[1].trim().length >= 2) {
+      candidates.push({ item, matchText: parenMatch[1].trim() });
+    }
+  });
+
+  return candidates.sort((a, b) => b.matchText.length - a.matchText.length);
+}
+
+function linkGlossaryTermsInHTML(plainText) {
+  const raw = String(plainText || "");
+  if (!raw) return "";
+
+  const candidates = getGlossaryMatchCandidates();
+  if (candidates.length === 0) {
+    return escapeHTML(raw).replace(/\n/g, "<br>");
+  }
+
+  const tokens = [];
+  let cursor = 0;
+
+  while (cursor < raw.length) {
+    let matchedCandidate = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const cand = candidates[i];
+      if (raw.startsWith(cand.matchText, cursor)) {
+        matchedCandidate = cand;
+        break;
+      }
+    }
+
+    if (matchedCandidate) {
+      const tokenId = `@@GLOSSARY_BADGE_${tokens.length}@@`;
+      tokens.push({ tokenId, item: matchedCandidate.item, label: matchedCandidate.matchText });
+      cursor += matchedCandidate.matchText.length;
+    } else {
+      tokens.push({ tokenId: null, ch: raw[cursor] });
+      cursor += 1;
+    }
+  }
+
+  let html = "";
+  let textBuffer = "";
+
+  const flushBuffer = () => {
+    if (textBuffer) {
+      html += escapeHTML(textBuffer).replace(/\n/g, "<br>");
+      textBuffer = "";
+    }
+  };
+
+  tokens.forEach(tok => {
+    if (!tok.tokenId) {
+      textBuffer += tok.ch;
+    } else {
+      flushBuffer();
+      html += `<button type="button" class="glossary-inline-badge" onclick="openGlossaryTermDetailModal('${tok.item.id}', true)">${escapeHTML(tok.label)}</button>`;
+    }
+  });
+
+  flushBuffer();
+  return html;
+}
+
+function openGlossaryTermDetailModal(termId, fromEmotionModal = false) {
+  const items = loadGlossary();
+  const item = items.find(x => String(x.id) === String(termId));
+  if (!item) {
+    showToast("등록된 용어 정보를 찾을 수 없습니다.");
+    return;
+  }
+
+  returnToEmotionModalOnTermClose = Boolean(fromEmotionModal);
+
+  document.getElementById("glossaryTermModalTitle").textContent = item.term;
+  document.getElementById("glossaryTermModalSub").textContent = item.sub || "《감정의 발견》 용어 노트";
+  document.getElementById("glossaryTermSummaryText").innerHTML = escapeHTML(item.desc || "").replace(/\n/g, "<br>");
+
+  const detailStr = (item.detail && item.detail.trim())
+    ? item.detail.trim()
+    : "등록된 상세 설명이 없습니다.";
+  document.getElementById("glossaryTermDetailText").innerHTML = escapeHTML(detailStr).replace(/\n/g, "<br>");
+
+  document.getElementById("glossaryTermModal").classList.add("open");
+}
+
+function closeGlossaryTermDetailModal() {
+  const termModal = document.getElementById("glossaryTermModal");
+  if (!termModal) return;
+  termModal.classList.remove("open");
+
+  if (returnToEmotionModalOnTermClose) {
+    returnToEmotionModalOnTermClose = false;
+    const emotionModal = document.getElementById("emotionModal");
+    if (emotionModal && !emotionModal.classList.contains("open")) {
+      emotionModal.classList.add("open");
+    }
+  }
 }
 
 function loadRegStrategyDescMap() {
@@ -1633,13 +1744,13 @@ function openEmotionModal(r, c) {
     <span class="meta-tag">${info.quadShort}</span>
     <span class="meta-tag">${info.categoryType}</span>
   `;
-  document.getElementById("modalCategoryDesc").innerHTML = `<p class="modal-paragraph">${info.categoryDesc}</p>`;
+  document.getElementById("modalCategoryDesc").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.categoryDesc)}</p>`;
 
   document.getElementById("modalBookQuoteText").textContent = info.quoteText;
   document.getElementById("modalBookQuoteCite").textContent = info.quoteCite;
-  document.getElementById("modalEmotionMeaning").innerHTML = `<p class="modal-paragraph">${info.meaning}</p>`;
-  document.getElementById("modalCognitiveEffect").innerHTML = `<p class="modal-paragraph">${info.cognitive}</p>`;
-  document.getElementById("modalTrapAndTip").innerHTML = `<p class="modal-paragraph">${info.trapAndTip}</p>`;
+  document.getElementById("modalEmotionMeaning").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.meaning)}</p>`;
+  document.getElementById("modalCognitiveEffect").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.cognitive)}</p>`;
+  document.getElementById("modalTrapAndTip").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.trapAndTip)}</p>`;
 
   const regList = getEmotionChips(info.ko, "reg", info.reg5);
   const chipsEl = document.getElementById("modalStrategyChips");
@@ -1665,10 +1776,15 @@ function openCurrentEmotionModal() {
 }
 
 function closeEmotionModal() {
+  returnToEmotionModalOnTermClose = false;
   document.getElementById("emotionModal").classList.remove("open");
 }
 
 function handleModalBackdropClick(e) {
+  if (e.target.id === "glossaryTermModal") {
+    closeGlossaryTermDetailModal();
+    return;
+  }
   if (e.target.id === "regStrategyDescModal") {
     closeRegStrategyDescModal();
     return;
@@ -2216,6 +2332,10 @@ function showToast(msg) {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (document.getElementById("glossaryTermModal").classList.contains("open")) {
+      closeGlossaryTermDetailModal();
+      return;
+    }
     if (document.getElementById("regStrategyDescModal").classList.contains("open")) {
       closeRegStrategyDescModal();
       return;
