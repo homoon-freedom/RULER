@@ -1184,6 +1184,11 @@ input[type="text"].auto-expand:focus {
   gap: 10px;
   background: #0f172a;
   color: #ffffff;
+  cursor: pointer;
+}
+
+.modal-header .modal-close-btn {
+  cursor: pointer;
 }
 
 .modal-emotion-title {
