@@ -576,6 +576,34 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="glossaryTermModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryTermModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="glossaryTermModalTitle">용어 제목</div>
+          <div class="modal-emotion-sub" id="glossaryTermModalSub">《감정의 발견》 용어 노트</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeGlossaryTermDetailModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title">핵심 요약</div>
+          <div id="glossaryTermSummaryText" class="modal-paragraph"></div>
+        </div>
+
+        <div class="modal-block">
+          <div class="modal-block-title">상세 내용</div>
+          <div id="glossaryTermDetailText" class="modal-paragraph"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeGlossaryTermDetailModal()">감정 설명으로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="guideModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
       <div class="modal-header">
