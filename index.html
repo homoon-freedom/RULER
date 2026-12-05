@@ -599,7 +599,7 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="primary" onclick="closeGlossaryTermDetailModal()">감정 설명으로 돌아가기</button>
+        <button type="button" class="primary" onclick="closeGlossaryTermDetailModal()">이전 설명으로 돌아가기</button>
       </div>
     </div>
   </div>
@@ -627,10 +627,10 @@
         <div id="guidePaneBook" class="modal-block">
           <div class="modal-block-title">《감정의 발견》 핵심 요약</div>
           <blockquote class="book-quote">
-            “감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다. 감정을 이해하고 다룰 수 있을 때 우리는 삶의 주인이 됩니다.”
+            <span id="guideBookQuoteText">“감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다. 감정을 이해하고 다룰 수 있을 때 우리는 삶의 주인이 됩니다.”</span>
             <cite>— 마크 브래킷, 《감정의 발견》</cite>
           </blockquote>
-          <ul class="guide-list">
+          <ul class="guide-list" id="guideBookList">
             <li><strong>감정 과학자 vs. 감정 심판자:</strong> 감정이 올라올 때 ‘이 감정이 옳은가, 그른가’를 판결하거나 곧바로 행동 명령으로 따르는 ‘감정 심판자’ 대신, 호기심을 갖고 원인과 맥락·신체 신호·인지 편향을 검증하는 ‘감정 과학자’의 태도를 취합니다.</li>
             <li><strong>감정의 입자도(Emotional Granularity):</strong> ‘기분 나쁘다’, ‘짜증 난다’, ‘스트레스 받는다’처럼 뭉뚱그린 표현에서 벗어나 ‘신경이 날카로운’, ‘좌절한’, ‘소외된’, ‘진이 빠진’, ‘고무된’처럼 세밀한 감정 어휘로 구별할수록 상황에 딱 맞는 조절 전략을 선택하기 쉬워집니다.</li>
             <li><strong>감정의 기만적 측면과 귀인편향·부수적 기분:</strong> 수면 부족, 누적된 피로, 앞선 일정의 여파 같은 ‘부수적 기분(Incidental Mood)’이나, 타인의 모호한 행동·말투를 적대적·무시적 의도로 단정하는 ‘귀인편향(Attribution Bias)’은 감정의 진짜 원인을 가릴 수 있습니다.</li>
@@ -640,7 +640,7 @@
 
         <div id="guidePaneMeter" class="modal-block" style="display:none;">
           <div class="modal-block-title">무드 미터(10×10) 사용법</div>
-          <ul class="guide-list">
+          <ul class="guide-list" id="guideMeterList">
             <li><strong>2차원 좌표 체계(활력 × 쾌적함):</strong> 세로축(활력 +5 ~ -5)은 신체 각성 및 에너지 수준, 가로축(쾌적함 -5 ~ +5)은 주관적 유쾌함·편안함 수준을 나타냅니다.</li>
             <li><strong>4개 영역의 정서적 결:</strong> 좌상단(빨강: 높은 활력·낮은 쾌적함), 우상단(노랑: 높은 활력·높은 쾌적함), 좌하단(파랑: 낮은 활력·낮은 쾌적함), 우하단(초록: 낮은 활력·높은 쾌적함)의 정서적 결이 다르게 작동합니다.</li>
             <li><strong>축 점수 선택 및 라인 중앙 정렬:</strong> 세로축·가로축 점수 버튼을 누르면 해당 라인이 뷰포트 중앙에 맞춰 정렬되고 좌표 감정이 즉시 선택됩니다.</li>
@@ -650,7 +650,7 @@
 
         <div id="guidePaneRuler" class="modal-block" style="display:none;">
           <div class="modal-block-title">RULER 5단계 실전 활용법</div>
-          <ul class="guide-list">
+          <ul class="guide-list" id="guideRulerList">
             <li><strong>R (인식하기 Recognizing):</strong> 호흡, 심박수, 근육 긴장, 열감, 피로감 등 몸의 감각과 에너지 변화를 먼저 알아차립니다.</li>
             <li><strong>U (이해하기 Understanding):</strong> 촉발 사건, 내면 욕구, 사실과 추측(귀인편향), 부수적 기분 여부를 점검합니다.</li>
             <li><strong>L (이름 붙이기 Labeling):</strong> 무드 미터에서 가장 정확한 감정 단어를 선택해 명명합니다.</li>
