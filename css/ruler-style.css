@@ -33,6 +33,17 @@ body {
   overflow-x: hidden;
 }
 
+body.modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+body.modal-open .left-scroll-pane,
+body.modal-open .right-scroll-pane {
+  overflow-y: hidden !important;
+  overscroll-behavior: none;
+}
+
 header {
   position: fixed;
   top: 0;
@@ -430,6 +441,8 @@ button.danger {
   border: 1px solid #e5e2eb;
   display: flex;
   flex-direction: column;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
 }
 
 .picker-top-header {
@@ -1139,6 +1152,8 @@ input[type="text"].auto-expand:focus {
   justify-content: center;
   padding: 14px;
   z-index: 300;
+  overscroll-behavior: contain;
+  touch-action: none;
 }
 
 #calendarPickerModal {
@@ -1174,6 +1189,8 @@ input[type="text"].auto-expand:focus {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
 }
 
 .modal-header {
@@ -1222,6 +1239,8 @@ input[type="text"].auto-expand:focus {
 .modal-body {
   padding: 14px 16px 16px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 11px;
