@@ -233,11 +233,13 @@ function buildEmotionStepExample(stepKey, profile) {
   };
 }
 
-function getGlossaryMatchCandidates() {
+function getGlossaryMatchCandidates(excludeItemId = null) {
   const items = loadGlossary();
   const candidates = [];
 
   items.forEach(item => {
+    if (excludeItemId !== null && String(item.id) === String(excludeItemId)) return;
+
     const rawTerm = String(item.term || "").trim();
     if (!rawTerm) return;
 
@@ -252,11 +254,11 @@ function getGlossaryMatchCandidates() {
   return candidates.sort((a, b) => b.matchText.length - a.matchText.length);
 }
 
-function linkGlossaryTermsInHTML(plainText, returnModalId = "emotionModal") {
+function linkGlossaryTermsInHTML(plainText, returnModalId = "emotionModal", excludeItemId = null) {
   const raw = String(plainText || "");
   if (!raw) return "";
 
-  const candidates = getGlossaryMatchCandidates();
+  const candidates = getGlossaryMatchCandidates(excludeItemId);
   if (candidates.length === 0) {
     return escapeHTML(raw).replace(/\n/g, "<br>");
   }
@@ -299,7 +301,7 @@ function linkGlossaryTermsInHTML(plainText, returnModalId = "emotionModal") {
       textBuffer += tok.ch;
     } else {
       flushBuffer();
-      html += `<button type="button" class="glossary-inline-badge" onclick="openGlossaryTermDetailModal('${tok.item.id}', '${returnModalId}')">${escapeHTML(tok.label)}</button>`;
+      html += `<button type="button" class="glossary-inline-badge" onclick="event.stopPropagation(); openGlossaryTermDetailModal('${tok.item.id}', '${returnModalId}')">${escapeHTML(tok.label)}</button>`;
     }
   });
 
@@ -307,7 +309,7 @@ function linkGlossaryTermsInHTML(plainText, returnModalId = "emotionModal") {
   return html;
 }
 
-function linkGlossaryTermsInMarkup(markupText, returnModalId = "rulerStepModal") {
+function linkGlossaryTermsInMarkup(markupText, returnModalId = "rulerStepModal", excludeItemId = null) {
   const raw = String(markupText || "");
   if (!raw) return "";
 
@@ -317,7 +319,7 @@ function linkGlossaryTermsInMarkup(markupText, returnModalId = "rulerStepModal")
     if (part.startsWith("<") && part.endsWith(">")) {
       return part;
     }
-    return linkGlossaryTermsInHTML(part, returnModalId);
+    return linkGlossaryTermsInHTML(part, returnModalId, excludeItemId);
   }).join("");
 }
 
@@ -1519,6 +1521,9 @@ function openGlossaryModal() {
 }
 
 function closeGlossaryModal() {
+  if (returnModalIdOnTermClose === "glossaryModal") {
+    returnModalIdOnTermClose = null;
+  }
   document.getElementById("glossaryModal").classList.remove("open");
 }
 
@@ -1644,7 +1649,7 @@ function renderGlossaryList() {
     div.onclick = () => toggleGlossaryDetail(item.id);
 
     const detailHtml = isExpanded
-      ? `<div class="glossary-detail-box"><span class="glossary-detail-label">상세 설명</span><div class="glossary-detail-text">${escapeHTML(detailText)}</div></div>`
+      ? `<div class="glossary-detail-box"><span class="glossary-detail-label">상세 설명</span><div class="glossary-detail-text">${linkGlossaryTermsInHTML(detailText, "glossaryModal", item.id)}</div></div>`
       : "";
 
     div.innerHTML =
@@ -1658,7 +1663,7 @@ function renderGlossaryList() {
           `<button type="button" class="mini-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteGlossaryItem(${item.id}, event)">${TRASH_ICON_SVG}</button>` +
         `</div>` +
       `</div>` +
-      `<div class="glossary-desc">${escapeHTML(item.desc)}</div>` +
+      `<div class="glossary-desc">${linkGlossaryTermsInHTML(item.desc, "glossaryModal", item.id)}</div>` +
       detailHtml;
     listEl.appendChild(div);
   });
