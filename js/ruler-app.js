@@ -2339,21 +2339,33 @@ function renderHistory() {
   });
 }
 
-function exportJSON() {
-  const payload = {
-    records: loadRecords(),
-    glossary: loadGlossary(),
-    customChips: loadCustomChipsMap(),
-    regStrategyDescriptions: loadRegStrategyDescMap()
-  };
+function exportJSON(mode = "full") {
+  const excludeRecords = mode === "withoutRecords";
+  const payload = excludeRecords
+    ? {
+        backupType: "without-records",
+        glossary: loadGlossary(),
+        customChips: loadCustomChipsMap(),
+        regStrategyDescriptions: loadRegStrategyDescMap()
+      }
+    : {
+        backupType: "full",
+        records: loadRecords(),
+        glossary: loadGlossary(),
+        customChips: loadCustomChipsMap(),
+        regStrategyDescriptions: loadRegStrategyDescMap()
+      };
+
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `ruler-mobile-backup-${getTodayString()}.json`;
+  a.download = excludeRecords
+    ? `ruler-config-glossary-backup-${getTodayString()}.json`
+    : `ruler-full-backup-${getTodayString()}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast("JSON 백업을 다운로드했습니다.");
+  showToast(excludeRecords ? "감정 기록을 제외한 JSON 백업을 다운로드했습니다." : "전체 JSON 백업을 다운로드했습니다.");
 }
 
 function importJSON(event) {
@@ -2367,9 +2379,12 @@ function importJSON(event) {
         saveRecords(data);
         renderHistory();
         closeSettingsModal();
-        showToast(`${data.length}건 복원 완료`);
+        showToast(`${data.length}건 기록 복원 완료`);
       } else if (data && typeof data === "object") {
-        if (Array.isArray(data.records)) saveRecords(data.records);
+        const hasRecordsArray = Array.isArray(data.records);
+        if (hasRecordsArray) {
+          saveRecords(data.records);
+        }
         if (Array.isArray(data.glossary)) {
           expandedGlossaryIds.clear();
           saveGlossary(data.glossary);
@@ -2385,7 +2400,7 @@ function importJSON(event) {
           refreshChipsForProfile(buildEmotionProfile(currentRow, currentCol));
         }
         closeSettingsModal();
-        showToast("기록 및 용어 노트 복원 완료");
+        showToast(hasRecordsArray ? "전체 데이터 복원 완료" : "기존 기록을 유지하며 설정·용어 복원 완료");
       } else {
         throw new Error();
       }
