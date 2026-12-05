@@ -610,8 +610,8 @@ function openRegStrategyDescByLabel(label, e) {
   const desc = getRegStrategyDescription(cleanLabel, profile.ko);
   document.getElementById("regStrategyDescTitle").textContent = "조절하기 전략 설명";
   document.getElementById("regStrategyDescSub").textContent = `‘${profile.ko}’ 감정 · 조절하기`;
-  document.getElementById("regStrategyDescLabel").textContent = cleanLabel;
-  document.getElementById("regStrategyDescBody").textContent = desc;
+  document.getElementById("regStrategyDescLabel").innerHTML = linkGlossaryTermsInHTML(cleanLabel, "regStrategyDescModal");
+  document.getElementById("regStrategyDescBody").innerHTML = linkGlossaryTermsInHTML(desc, "regStrategyDescModal");
   document.getElementById("regStrategyEditFromDescBtn").style.display = inspectedRegStrategyIndex >= 0 ? "inline-block" : "none";
   document.getElementById("regStrategyDescModal").classList.add("open");
 }
@@ -624,6 +624,9 @@ function openRegStrategyDescModal(idx, e) {
 }
 
 function closeRegStrategyDescModal() {
+  if (returnModalIdOnTermClose === "regStrategyDescModal") {
+    returnModalIdOnTermClose = null;
+  }
   document.getElementById("regStrategyDescModal").classList.remove("open");
   inspectedRegStrategyIndex = -1;
 }
