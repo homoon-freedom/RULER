@@ -15,11 +15,52 @@ let expandedGlossaryIds = new Set();
 let editingRecordId = null;
 let activeChipCategory = "body";
 let inspectedRegStrategyIndex = -1;
-let returnToEmotionModalOnTermClose = false;
+let returnModalIdOnTermClose = null;
+let guideRawTemplates = null;
 
 let activePickerTargetId = null;
 let pickerViewYear = 2026;
 let pickerViewMonth = 11;
+
+function captureGuideTemplatesOnce() {
+  if (guideRawTemplates) return;
+  const quoteEl = document.getElementById("guideBookQuoteText");
+  const bookListEl = document.getElementById("guideBookList");
+  const meterListEl = document.getElementById("guideMeterList");
+  const rulerListEl = document.getElementById("guideRulerList");
+
+  guideRawTemplates = {
+    quoteText: quoteEl ? quoteEl.textContent : "",
+    bookItems: bookListEl ? Array.from(bookListEl.children).map(li => li.innerHTML) : [],
+    meterItems: meterListEl ? Array.from(meterListEl.children).map(li => li.innerHTML) : [],
+    rulerItems: rulerListEl ? Array.from(rulerListEl.children).map(li => li.innerHTML) : []
+  };
+}
+
+function applyGlossaryBadgesToGuideModal() {
+  captureGuideTemplatesOnce();
+  if (!guideRawTemplates) return;
+
+  const quoteEl = document.getElementById("guideBookQuoteText");
+  if (quoteEl) {
+    quoteEl.innerHTML = linkGlossaryTermsInHTML(guideRawTemplates.quoteText, "guideModal");
+  }
+
+  const renderList = (listId, rawItems) => {
+    const el = document.getElementById(listId);
+    if (!el) return;
+    el.innerHTML = "";
+    rawItems.forEach(rawHtml => {
+      const li = document.createElement("li");
+      li.innerHTML = linkGlossaryTermsInMarkup(rawHtml, "guideModal");
+      el.appendChild(li);
+    });
+  };
+
+  renderList("guideBookList", guideRawTemplates.bookItems);
+  renderList("guideMeterList", guideRawTemplates.meterItems);
+  renderList("guideRulerList", guideRawTemplates.rulerItems);
+}
 
 function buildEmotionProfile(r, c) {
   const item = MOOD_DATA[r][c];
@@ -211,7 +252,7 @@ function getGlossaryMatchCandidates() {
   return candidates.sort((a, b) => b.matchText.length - a.matchText.length);
 }
 
-function linkGlossaryTermsInHTML(plainText) {
+function linkGlossaryTermsInHTML(plainText, returnModalId = "emotionModal") {
   const raw = String(plainText || "");
   if (!raw) return "";
 
@@ -258,7 +299,7 @@ function linkGlossaryTermsInHTML(plainText) {
       textBuffer += tok.ch;
     } else {
       flushBuffer();
-      html += `<button type="button" class="glossary-inline-badge" onclick="openGlossaryTermDetailModal('${tok.item.id}', true)">${escapeHTML(tok.label)}</button>`;
+      html += `<button type="button" class="glossary-inline-badge" onclick="openGlossaryTermDetailModal('${tok.item.id}', '${returnModalId}')">${escapeHTML(tok.label)}</button>`;
     }
   });
 
@@ -266,7 +307,21 @@ function linkGlossaryTermsInHTML(plainText) {
   return html;
 }
 
-function openGlossaryTermDetailModal(termId, fromEmotionModal = false) {
+function linkGlossaryTermsInMarkup(markupText, returnModalId = "rulerStepModal") {
+  const raw = String(markupText || "");
+  if (!raw) return "";
+
+  const parts = raw.split(/(<[^>]+>)/g);
+  return parts.map(part => {
+    if (!part) return "";
+    if (part.startsWith("<") && part.endsWith(">")) {
+      return part;
+    }
+    return linkGlossaryTermsInHTML(part, returnModalId);
+  }).join("");
+}
+
+function openGlossaryTermDetailModal(termId, returnModalId = null) {
   const items = loadGlossary();
   const item = items.find(x => String(x.id) === String(termId));
   if (!item) {
@@ -274,7 +329,7 @@ function openGlossaryTermDetailModal(termId, fromEmotionModal = false) {
     return;
   }
 
-  returnToEmotionModalOnTermClose = Boolean(fromEmotionModal);
+  returnModalIdOnTermClose = returnModalId || null;
 
   document.getElementById("glossaryTermModalTitle").textContent = item.term;
   document.getElementById("glossaryTermModalSub").textContent = item.sub || "《감정의 발견》 용어 노트";
@@ -293,11 +348,13 @@ function closeGlossaryTermDetailModal() {
   if (!termModal) return;
   termModal.classList.remove("open");
 
-  if (returnToEmotionModalOnTermClose) {
-    returnToEmotionModalOnTermClose = false;
-    const emotionModal = document.getElementById("emotionModal");
-    if (emotionModal && !emotionModal.classList.contains("open")) {
-      emotionModal.classList.add("open");
+  const targetModalId = returnModalIdOnTermClose;
+  returnModalIdOnTermClose = null;
+
+  if (targetModalId) {
+    const prevModal = document.getElementById(targetModalId);
+    if (prevModal && !prevModal.classList.contains("open")) {
+      prevModal.classList.add("open");
     }
   }
 }
@@ -1230,6 +1287,7 @@ function loadGlossary() {
 
 function saveGlossary(items) {
   localStorage.setItem(GLOSSARY_STORAGE_KEY, JSON.stringify(items));
+  applyGlossaryBadgesToGuideModal();
 }
 
 function fillGlossaryFormFields({ term = "", sub = "", desc = "", detail = "" }) {
@@ -1615,8 +1673,8 @@ function openRulerStepModal(stepKey) {
 
   document.getElementById("rulerStepModalTitle").textContent = detail.title;
   document.getElementById("rulerStepModalSub").textContent = detail.sub;
-  document.getElementById("rulerStepModalDesc").innerHTML = `<p class="modal-paragraph">${detail.desc}</p>`;
-  document.getElementById("rulerStepModalQuote").textContent = detail.quote;
+  document.getElementById("rulerStepModalDesc").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(detail.desc, "rulerStepModal")}</p>`;
+  document.getElementById("rulerStepModalQuote").innerHTML = linkGlossaryTermsInHTML(detail.quote, "rulerStepModal");
 
   const bannerEl = document.getElementById("rulerStepEmotionBanner");
   if (bannerEl) {
@@ -1626,14 +1684,14 @@ function openRulerStepModal(stepKey) {
   }
 
   document.getElementById("rulerStepModalExample").innerHTML =
-    `<p class="modal-paragraph"><strong>적용 예시:</strong> ${escapeHTML(customPair.example)}</p>` +
-    `<p class="modal-paragraph"><strong>주의할 점:</strong> ${escapeHTML(customPair.caution)}</p>`;
+    `<p class="modal-paragraph"><strong>적용 예시:</strong> ${linkGlossaryTermsInHTML(customPair.example, "rulerStepModal")}</p>` +
+    `<p class="modal-paragraph"><strong>주의할 점:</strong> ${linkGlossaryTermsInHTML(customPair.caution, "rulerStepModal")}</p>`;
 
   const pointsEl = document.getElementById("rulerStepModalPoints");
   pointsEl.innerHTML = "";
   detail.points.forEach(pt => {
     const li = document.createElement("li");
-    li.innerHTML = pt;
+    li.innerHTML = linkGlossaryTermsInMarkup(pt, "rulerStepModal");
     pointsEl.appendChild(li);
   });
 
@@ -1641,15 +1699,22 @@ function openRulerStepModal(stepKey) {
 }
 
 function closeRulerStepModal() {
+  if (returnModalIdOnTermClose === "rulerStepModal") {
+    returnModalIdOnTermClose = null;
+  }
   document.getElementById("rulerStepModal").classList.remove("open");
 }
 
 function openGuideModal(tab = "book") {
+  applyGlossaryBadgesToGuideModal();
   switchGuideTab(tab);
   document.getElementById("guideModal").classList.add("open");
 }
 
 function closeGuideModal() {
+  if (returnModalIdOnTermClose === "guideModal") {
+    returnModalIdOnTermClose = null;
+  }
   document.getElementById("guideModal").classList.remove("open");
 }
 
@@ -1744,13 +1809,13 @@ function openEmotionModal(r, c) {
     <span class="meta-tag">${info.quadShort}</span>
     <span class="meta-tag">${info.categoryType}</span>
   `;
-  document.getElementById("modalCategoryDesc").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.categoryDesc)}</p>`;
+  document.getElementById("modalCategoryDesc").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.categoryDesc, "emotionModal")}</p>`;
 
-  document.getElementById("modalBookQuoteText").textContent = info.quoteText;
+  document.getElementById("modalBookQuoteText").innerHTML = linkGlossaryTermsInHTML(info.quoteText, "emotionModal");
   document.getElementById("modalBookQuoteCite").textContent = info.quoteCite;
-  document.getElementById("modalEmotionMeaning").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.meaning)}</p>`;
-  document.getElementById("modalCognitiveEffect").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.cognitive)}</p>`;
-  document.getElementById("modalTrapAndTip").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.trapAndTip)}</p>`;
+  document.getElementById("modalEmotionMeaning").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.meaning, "emotionModal")}</p>`;
+  document.getElementById("modalCognitiveEffect").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.cognitive, "emotionModal")}</p>`;
+  document.getElementById("modalTrapAndTip").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.trapAndTip, "emotionModal")}</p>`;
 
   const regList = getEmotionChips(info.ko, "reg", info.reg5);
   const chipsEl = document.getElementById("modalStrategyChips");
@@ -1776,7 +1841,9 @@ function openCurrentEmotionModal() {
 }
 
 function closeEmotionModal() {
-  returnToEmotionModalOnTermClose = false;
+  if (returnModalIdOnTermClose === "emotionModal") {
+    returnModalIdOnTermClose = null;
+  }
   document.getElementById("emotionModal").classList.remove("open");
 }
 
@@ -2303,6 +2370,7 @@ function importJSON(event) {
         }
         renderHistory();
         renderGlossaryList();
+        applyGlossaryBadgesToGuideModal();
         if (currentRow !== null && currentCol !== null) {
           refreshChipsForProfile(buildEmotionProfile(currentRow, currentCol));
         }
@@ -2368,6 +2436,7 @@ renderAxisSelectors();
 renderGrid();
 renderHistory();
 renderGlossaryList();
+applyGlossaryBadgesToGuideModal();
 initAutoExpandFields();
 
 requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
