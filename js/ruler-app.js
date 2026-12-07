@@ -7,30 +7,6 @@ const CELL_H = 72;
 const GAP = 6;
 const VP_PAD = 8;
 
-const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const CAL_MINI_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
-const BOOK_MINI_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
-const EDIT_ICON_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
-const TRASH_ICON_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
-
-const DEFAULT_GLOSSARY = typeof DEFAULT_BOOK_GLOSSARY !== "undefined" ? DEFAULT_BOOK_GLOSSARY : [];
-const DEFAULT_REG_STRATEGY_DESCRIPTIONS = typeof REG_STRATEGY_DESCRIPTIONS !== "undefined" ? REG_STRATEGY_DESCRIPTIONS : {};
-const SPECIFIC_EMOTION_DATA = typeof EMOTION_SPECIFIC_PROFILES !== "undefined" ? EMOTION_SPECIFIC_PROFILES : {};
-const SPECIFIC_STEP_EXAMPLES = typeof RULER_STEP_EMOTION_EXAMPLES !== "undefined" ? RULER_STEP_EMOTION_EXAMPLES : {};
-const QUADRANT_BASE_TEMPLATES = typeof QUADRANT_TEMPLATES !== "undefined" ? QUADRANT_TEMPLATES : {
-  red: { label: "빨강 영역", groupTitle: "높은 활력·낮은 쾌적함", meaningSuffix: "긴장과 각성이 함께 올라온 상태로,", cognitiveBase: "주의가 위협 단서에 쏠리기 쉬우며,", tipBase: "한 호흡 고르고 사실과 해석을 나누어 보세요.", quote: "감정은 행동으로 이끄는 신호입니다.", cite: "《감정의 발견》", bodyDefault: ["심장 박동 빨라짐", "근육 긴장", "얕은 호흡", "미간 찌푸림"], regDefault: ["메타 모멘트 잠깐 멈춤", "길게 내쉬는 호흡", "사실과 추측 분리하기", "안전한 경계 표현"] },
-  yellow: { label: "노랑 영역", groupTitle: "높은 활력·높은 쾌적함", meaningSuffix: "활력과 유쾌함이 함께 높아진 상태로,", cognitiveBase: "기대와 추진력이 커지는 대신 과속하기 쉬우며,", tipBase: "좋은 에너지를 음미하면서도 페이스를 살펴보세요.", quote: "긍정적 정서는 시야와 연결을 넓혀 줍니다.", cite: "《감정의 발견》", bodyDefault: ["활력 상승", "가벼운 미소", "빠른 걸음·말투", "개방적 자세"], regDefault: ["핵심 우선순위 정리", "과속·무리 점검", "감사·성취 기록", "긍정적 연결 나누기"] },
-  blue: { label: "파랑 영역", groupTitle: "낮은 활력·낮은 쾌적함", meaningSuffix: "에너지와 쾌적함이 함께 가라앉은 상태로,", cognitiveBase: "무기력이나 위축·자기 비판이 올라오기 쉬우며,", tipBase: "스스로를 몰아붙이기보다 회복과 돌봄을 먼저 살펴보세요.", quote: "가라앉은 감정도 소중한 신호와 욕구를 담고 있습니다.", cite: "《감정의 발견》", bodyDefault: ["어깨 처짐", "기운 빠짐", "한숨·무거움", "말수 감소"], regDefault: ["물 마시기·가벼운 호흡", "핵심 정서적 욕구 확인", "작은 1단계 행동", "신뢰하는 사람에게 연결"] },
-  green: { label: "초록 영역", groupTitle: "낮은 활력·높은 쾌적함", meaningSuffix: "차분한 활력과 편안함이 균형을 이룬 상태로,", cognitiveBase: "사고가 명료하고 안정적이지만 중요한 과제를 미룰 수도 있으며,", tipBase: "차분한 균형을 바탕으로 의미 있는 연결과 정리를 이어가 보세요.", quote: "평온한 상태는 깊은 이해와 조율의 좋은 토대가 됩니다.", cite: "《감정의 발견》", bodyDefault: ["호흡이 고르고 편안함", "근육 긴장 완만해짐", "마음이 고요하고 안정됨", "표정·태도가 부드러움"], regDefault: ["현재의 차분한 균형 유지", "감사·안정 기준점 1줄 기록", "중요 대화·정리 과제 진행", "과도한 자극 피하기"] }
-};
-const RULER_STEP_DETAILS = typeof RULER_STEP_GUIDE_DATA !== "undefined" ? RULER_STEP_GUIDE_DATA : {
-  R1: { title: "R · 인식하기 (Recognizing)", sub: "몸과 마음의 신호 알아차리기", desc: "감정이 올라올 때 신체 감각, 표정, 에너지 변화, 생각의 결을 먼저 알아차리는 단계입니다.", quote: "“감정을 알아차리는 것이 변화의 출발점입니다.”", points: ["호흡, 근육 긴장, 심장 박동, 피로도 같은 몸의 신호를 살핍니다.", "지금 내 에너지가 높고 낮은지, 쾌적한지 불편한지 구분합니다."] },
-  U: { title: "U · 이해하기 (Understanding)", sub: "원인과 맥락, 결과 살펴보기", desc: "감정을 촉발한 상황과 맥락 단서, 그로 인해 떠오르는 생각과 행동 결과를 차분히 이해하는 단계입니다.", quote: "“모든 감정에는 원인과 맥락이 있습니다.”", points: ["확인된 사실과 머릿속 추측·편향을 나누어 적습니다.", "이 생각과 행동이 나나 관계에 어떤 결과를 낳을지 점검합니다."] },
-  L: { title: "L · 이름 붙이기 (Labeling)", sub: "정확한 감정 단어로 명명하기", desc: "막연한 기분을 세밀한 감정 단어로 정확히 이름 붙여 감정 입자성을 높이는 단계입니다.", quote: "“감정에 정확한 이름을 붙이면 감정의 파도가 한결 다스려집니다.”", points: ["단순히 '좋다/나쁘다'를 넘어 지금의 결에 맞는 단어를 고릅니다.", "활력과 쾌적함 좌표와 함께 감정의 강도를 확인합니다."] },
-  E: { title: "E · 표현하기 (Expressing)", sub: "상황과 관계에 맞게 전달하기", desc: "감정과 욕구를 비난이나 억압 대신 안전하고 명확한 방식으로 표현하는 단계입니다.", quote: "“진정성 있는 표현은 연결과 이해의 다리가 됩니다.”", points: ["'나(I)' 중심 언어로 내 상태와 바람을 전합니다.", "상대와의 관계, 상황, 정서적 욕구(우측 상단 하트 욕구 카드)를 함께 고려합니다."] },
-  R2: { title: "R · 조절하기 (Regulating)", sub: "목표에 맞게 정서와 행동 조율하기", desc: "지금 상황에 맞는 전략을 선택해 감정의 강도나 방향을 건강하게 조율하는 단계입니다.", quote: "“감정 조절은 감정을 없애는 것이 아니라 현명하게 다루는 것입니다.”", points: ["호흡·멈춤·관점 전환·도움 요청 등 지금 가능한 조절 행동을 고릅니다.", "억누르기보다 상황에 맞는 적응적 조율을 이어갑니다."] }
-};
-
 let currentRow = null;
 let currentCol = null;
 let selectedCell = null;
@@ -44,21 +20,9 @@ let returnModalIdOnTermClose = null;
 let guideRawTemplates = null;
 let glossaryExtraFieldsVisible = false;
 
-let activeNeedsCategoryFilter = "all";
-let inspectedNeedItem = null;
-
 let activePickerTargetId = null;
 let pickerViewYear = 2026;
 let pickerViewMonth = 11;
-
-const NEEDS_CATEGORY_LABELS = {
-  all: "전체 (75)",
-  conn: "연결·관계",
-  auto: "자율·주도",
-  peace: "평화·안전",
-  meaning: "의미·성장",
-  well: "신체·활력"
-};
 
 function captureGuideTemplatesOnce() {
   if (guideRawTemplates) return;
@@ -1807,136 +1771,6 @@ function renderGlossaryList() {
   });
 }
 
-/* 욕구 카드 모달 */
-function openNeedsCardModal(categoryFilter = "all") {
-  activeNeedsCategoryFilter = categoryFilter || "all";
-  inspectedNeedItem = null;
-  document.getElementById("needsModalTitle").textContent = "욕구 카드";
-  document.getElementById("needsModalSub").textContent = "표현하기에 연결할 핵심 욕구를 선택해 보세요";
-  renderNeedsCardModalContent();
-  document.getElementById("needsCardModal").classList.add("open");
-  const bodyEl = document.getElementById("needsModalBody");
-  if (bodyEl) bodyEl.scrollTop = 0;
-}
-
-function closeNeedsCardModal() {
-  inspectedNeedItem = null;
-  document.getElementById("needsCardModal").classList.remove("open");
-}
-
-function selectNeedsCategoryFilter(catKey) {
-  activeNeedsCategoryFilter = catKey || "all";
-  inspectedNeedItem = null;
-  renderNeedsCardModalContent();
-}
-
-function openNeedDetailInModal(needItem) {
-  inspectedNeedItem = needItem;
-  document.getElementById("needsModalTitle").textContent = `욕구 카드 · ${needItem.name}`;
-  document.getElementById("needsModalSub").textContent = "충족·미충족 신호와 실천 팁을 확인하세요";
-  renderNeedsCardModalContent();
-  const bodyEl = document.getElementById("needsModalBody");
-  if (bodyEl) bodyEl.scrollTop = 0;
-}
-
-function backToNeedsGridInModal() {
-  inspectedNeedItem = null;
-  document.getElementById("needsModalTitle").textContent = "욕구 카드";
-  document.getElementById("needsModalSub").textContent = "표현하기에 연결할 핵심 욕구를 선택해 보세요";
-  renderNeedsCardModalContent();
-}
-
-function applyNeedToExpressingNote(needName) {
-  const eInput = document.getElementById("eNote");
-  if (!eInput) return;
-  const cleanName = String(needName || "").trim();
-  if (!cleanName) return;
-
-  const currentVal = String(eInput.value || "").trim();
-  const needTag = `[욕구: ${cleanName}]`;
-
-  if (!currentVal) {
-    eInput.value = needTag;
-  } else if (!currentVal.includes(needTag)) {
-    eInput.value = `${currentVal} ${needTag}`;
-  }
-
-  autoResizeField(eInput);
-  closeNeedsCardModal();
-  eInput.scrollIntoView({ behavior: "smooth", block: "center" });
-  eInput.focus();
-  showToast(`'${cleanName}' 욕구를 표현하기에 반영했습니다.`);
-}
-
-function renderNeedsCardModalContent() {
-  const bodyEl = document.getElementById("needsModalBody");
-  if (!bodyEl) return;
-
-  const list = Array.isArray(typeof NEEDS_CARD_DATA !== "undefined" ? NEEDS_CARD_DATA : null)
-    ? NEEDS_CARD_DATA
-    : [];
-  const emojiMap = typeof NEEDS_CATEGORY_EMOJIS !== "undefined" ? NEEDS_CATEGORY_EMOJIS : {};
-
-  if (inspectedNeedItem) {
-    const item = inspectedNeedItem;
-    const catKey = String(item.cat || "").replace(/^cat-/, "");
-    const satHtml = (item.sat || []).map(s => `<span class="need-tag need-tag-sat">${escapeHTML(s)}</span>`).join("");
-    const unsatHtml = (item.unsat || []).map(u => `<span class="need-tag need-tag-unsat">${escapeHTML(u)}</span>`).join("");
-
-    bodyEl.innerHTML = `
-      <div class="need-detail-card">
-        <div class="need-detail-emoji">${emojiMap[catKey] || "💎"}</div>
-        <div class="need-detail-title">${escapeHTML(item.name)}</div>
-        <div class="need-detail-desc">${escapeHTML(item.desc)}</div>
-        <div>
-          <span class="need-state-label">충족 시</span>
-          <div>${satHtml}</div>
-        </div>
-        <div>
-          <span class="need-state-label">미충족 시</span>
-          <div>${unsatHtml}</div>
-        </div>
-        <div class="need-action-box">${escapeHTML(item.action)}</div>
-        <div class="need-detail-actions">
-          <button type="button" class="btn-secondary" onclick="backToNeedsGridInModal()">← 목록으로</button>
-          <button type="button" class="btn-primary" onclick="applyNeedToExpressingNote('${escapeHTML(item.name).replace(/'/g, "\\'")}')">표현하기에 반영</button>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  const filterButtonsHtml = Object.entries(NEEDS_CATEGORY_LABELS).map(([key, label]) => {
-    const activeClass = activeNeedsCategoryFilter === key ? " active" : "";
-    return `<button type="button" class="needs-filter-btn${activeClass}" onclick="selectNeedsCategoryFilter('${key}')">${label}</button>`;
-  }).join("");
-
-  const filtered = activeNeedsCategoryFilter === "all"
-    ? list
-    : list.filter(item => String(item.cat || "").replace(/^cat-/, "") === activeNeedsCategoryFilter);
-
-  const cardsHtml = filtered.map((item, idx) => {
-    const catKey = String(item.cat || "").replace(/^cat-/, "");
-    return `<button type="button" class="need-card-item need-link-${catKey}" data-need-idx="${idx}">${escapeHTML(item.name)}</button>`;
-  }).join("");
-
-  bodyEl.innerHTML = `
-    <div class="needs-filter-bar">${filterButtonsHtml}</div>
-    <div class="needs-grid" id="needsModalGrid">${cardsHtml}</div>
-  `;
-
-  const gridEl = document.getElementById("needsModalGrid");
-  if (gridEl) {
-    gridEl.querySelectorAll(".need-card-item").forEach(btn => {
-      const idx = Number(btn.dataset.needIdx);
-      const targetItem = filtered[idx];
-      if (targetItem) {
-        btn.onclick = () => openNeedDetailInModal(targetItem);
-      }
-    });
-  }
-}
-
 function openRulerStepModal(stepKey) {
   const detail = RULER_STEP_DETAILS[stepKey];
   if (!detail) return;
@@ -2131,10 +1965,6 @@ function handleModalBackdropClick(e) {
   }
   if (e.target.id === "chipManagerModal") {
     closeChipManagerModal();
-    return;
-  }
-  if (e.target.id === "needsCardModal") {
-    closeNeedsCardModal();
     return;
   }
   if (e.target.id === "calendarPickerModal") {
@@ -2421,7 +2251,7 @@ function normalizeUniqueParts(chips = [], noteText = "") {
   const filteredChips = chipList.filter(chip => {
     const base = stripParensLabel(chip);
     const hasAnnotatedNote = extraNoteParts.some(p => stripParensLabel(p) === base && p.includes("("));
-    return (!hasAnnotatedNote && !extraBases.has(base)) || (chipSet.has(chip) && !hasAnnotatedNote);
+    return !hasAnnotatedNote && !extraBases.has(base) || chipSet.has(chip) && !hasAnnotatedNote;
   });
 
   return {
@@ -2777,10 +2607,6 @@ document.addEventListener("keydown", (e) => {
     }
     if (document.getElementById("chipManagerModal").classList.contains("open")) {
       closeChipManagerModal();
-      return;
-    }
-    if (document.getElementById("needsCardModal").classList.contains("open")) {
-      closeNeedsCardModal();
       return;
     }
     if (document.getElementById("calendarPickerModal").classList.contains("open")) {
