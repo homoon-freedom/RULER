@@ -46,7 +46,7 @@
       <button type="button" class="icon-btn" onclick="openSettingsModal()" title="설정(백업·복원)" aria-label="설정">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
     </div>
@@ -241,9 +241,8 @@
     </div>
   </main>
 
-  <!-- 욕구 카드 모달 -->
   <div class="modal-backdrop" id="needsCardModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog needs-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="needsModalTitle">
+    <div class="modal-dialog needs-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="needsModalTitle" onclick="event.stopPropagation()">
       <div class="modal-header" style="background:#003366; color:#ffffff;">
         <div>
           <div class="modal-emotion-title" id="needsModalTitle">욕구 카드</div>
@@ -261,7 +260,7 @@
   </div>
 
   <div class="modal-backdrop" id="chipManagerModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="chipManagerModalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="chipManagerModalTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="chipManagerModalTitle">몸의 상태 버튼 관리</div>
@@ -319,7 +318,7 @@
   </div>
 
   <div class="modal-backdrop" id="regStrategyDescModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="regStrategyDescTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="regStrategyDescTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="regStrategyDescTitle">조절하기 전략 설명</div>
@@ -348,7 +347,7 @@
   </div>
 
   <div class="modal-backdrop" id="calendarPickerModal" onclick="handleModalBackdropClick(event)">
-    <div class="picker-dialog" role="dialog" aria-modal="true" aria-label="날짜 선택 달력">
+    <div class="picker-dialog" role="dialog" aria-modal="true" aria-label="날짜 선택 달력" onclick="event.stopPropagation()">
       <div class="picker-top-header">
         <div class="picker-selected-title" id="pickerHeaderTitle">Dec 3, 2026</div>
         <div class="picker-month-nav">
@@ -393,7 +392,7 @@
   </div>
 
   <div class="modal-backdrop" id="recordListModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="recordListModalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="recordListModalTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="recordListModalTitle">저장된 RULER 기록 목록</div>
@@ -440,7 +439,7 @@
   </div>
 
   <div class="modal-backdrop" id="glossaryModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="glossaryModalTitle">《감정의 발견》 용어 & 설명 노트</div>
@@ -509,7 +508,7 @@
   </div>
 
   <div class="modal-backdrop" id="pasteFallbackModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pasteFallbackTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pasteFallbackTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="pasteFallbackTitle">용어 내용 붙여넣기</div>
@@ -533,7 +532,7 @@
   </div>
 
   <div class="modal-backdrop" id="rulerStepModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rulerStepModalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rulerStepModalTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="rulerStepModalTitle">R · 인식하기 (Recognizing)</div>
@@ -571,7 +570,7 @@
   </div>
 
   <div class="modal-backdrop" id="emotionModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalEmotionTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalEmotionTitle" onclick="event.stopPropagation()">
       <div class="modal-header" id="modalHeader">
         <div>
           <div class="modal-emotion-title" id="modalEmotionTitle">평온한 (Calm)</div>
@@ -612,7 +611,7 @@
   </div>
 
   <div class="modal-backdrop" id="glossaryTermModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryTermModalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryTermModalTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="glossaryTermModalTitle">용어 제목</div>
@@ -640,7 +639,7 @@
   </div>
 
   <div class="modal-backdrop" id="guideModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="guideModalTitle">감정의 발견 & RULER 가이드</div>
@@ -702,7 +701,7 @@
   </div>
 
   <div class="modal-backdrop" id="settingsModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <div class="modal-emotion-title" id="settingsModalTitle">설정 및 데이터 관리</div>
