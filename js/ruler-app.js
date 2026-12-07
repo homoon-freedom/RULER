@@ -1142,6 +1142,40 @@ function getChipLabelText(chipEl) {
   return String(chipEl.textContent || "").replace(/\?$/, "").trim();
 }
 
+function stripParensLabel(text) {
+  return String(text || "").replace(/\s*\([^()]*\)\s*$/, "").trim();
+}
+
+function splitNoteEntries(noteText) {
+  const raw = String(noteText || "").trim();
+  if (!raw) return [];
+
+  const entries = [];
+  let current = "";
+  let parenDepth = 0;
+
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "(") {
+      parenDepth += 1;
+      current += ch;
+    } else if (ch === ")") {
+      parenDepth = Math.max(0, parenDepth - 1);
+      current += ch;
+    } else if (ch === "," && parenDepth === 0) {
+      const trimmed = current.trim();
+      if (trimmed) entries.push(trimmed);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+
+  const tail = current.trim();
+  if (tail) entries.push(tail);
+  return entries;
+}
+
 function renderDynamicRulerChips(profile) {
   const bodyGroup = document.getElementById("bodySignals");
   const regGroup = document.getElementById("regStrategies");
@@ -1207,11 +1241,19 @@ function syncSelectedChipsToNote(chipContainerId, inputId) {
   if (!inputEl) return;
 
   const allChipTexts = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`)).map(c => getChipLabelText(c));
-  const existingParts = String(inputEl.value || "")
-    .split(",")
-    .map(s => s.trim())
-    .filter(Boolean);
-  const customParts = existingParts.filter(p => !allChipTexts.includes(p));
+  const allChipBases = new Set(allChipTexts.map(stripParensLabel));
+  const activeSet = new Set(activeList);
+  const activeBases = new Set(activeList.map(stripParensLabel));
+
+  const existingParts = splitNoteEntries(inputEl.value);
+  const customParts = existingParts.filter(part => {
+    const base = stripParensLabel(part);
+    if (activeSet.has(part)) return false;
+    if (allChipTexts.includes(part)) return false;
+    if (activeBases.has(base) && part.includes("(")) return false;
+    if (allChipBases.has(base) && !activeBases.has(base)) return false;
+    return true;
+  });
 
   const merged = Array.from(new Set([...activeList, ...customParts]));
   inputEl.value = merged.join(", ");
@@ -2193,15 +2235,27 @@ function cancelEditRecord() {
 }
 
 function normalizeUniqueParts(chips = [], noteText = "") {
-  const chipSet = new Set((chips || []).map(s => String(s).trim()).filter(Boolean));
-  const noteParts = String(noteText || "")
-    .split(",")
-    .map(s => s.trim())
-    .filter(Boolean);
+  const chipList = Array.from(new Set((chips || []).map(s => String(s).trim()).filter(Boolean)));
+  const chipSet = new Set(chipList);
+  const chipBases = new Set(chipList.map(stripParensLabel));
 
-  const extraNoteParts = noteParts.filter(part => !chipSet.has(part));
+  const noteParts = splitNoteEntries(noteText);
+  const extraNoteParts = noteParts.filter(part => {
+    if (chipSet.has(part)) return false;
+    const base = stripParensLabel(part);
+    if (chipBases.has(base) && !part.includes("(")) return false;
+    return true;
+  });
+
+  const extraBases = new Set(extraNoteParts.map(stripParensLabel));
+  const filteredChips = chipList.filter(chip => {
+    const base = stripParensLabel(chip);
+    const hasAnnotatedNote = extraNoteParts.some(p => stripParensLabel(p) === base && p.includes("("));
+    return !hasAnnotatedNote && !extraBases.has(base) || chipSet.has(chip) && !hasAnnotatedNote;
+  });
+
   return {
-    uniqueChips: Array.from(chipSet),
+    uniqueChips: filteredChips,
     cleanNote: Array.from(new Set(extraNoteParts)).join(", ")
   };
 }
@@ -2325,11 +2379,21 @@ function editEntry(id, e) {
 }
 
 function formatDedupedLine(chips = [], noteText = "") {
-  const allParts = [
-    ...(chips || []).map(s => String(s).trim()),
-    ...String(noteText || "").split(",").map(s => s.trim())
-  ].filter(Boolean);
-  const unique = Array.from(new Set(allParts));
+  const chipList = (chips || []).map(s => String(s).trim()).filter(Boolean);
+  const noteList = splitNoteEntries(noteText);
+  const annotatedBases = new Set(
+    noteList.filter(p => p.includes("(")).map(stripParensLabel)
+  );
+
+  const merged = [...noteList];
+  chipList.forEach(chip => {
+    const base = stripParensLabel(chip);
+    if (!annotatedBases.has(base) && !merged.includes(chip)) {
+      merged.push(chip);
+    }
+  });
+
+  const unique = Array.from(new Set(merged));
   return unique.length > 0 ? unique.join(", ") : "-";
 }
 
