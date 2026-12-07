@@ -1305,7 +1305,6 @@ input[type="text"].auto-expand:focus {
   margin-bottom: 0;
 }
 
-/* 욕구 카드 스타일 */
 .needs-filter-bar {
   display: flex;
   flex-wrap: wrap;
