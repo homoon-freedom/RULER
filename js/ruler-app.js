@@ -7,6 +7,128 @@ const CELL_H = 72;
 const GAP = 6;
 const VP_PAD = 8;
 
+const NEEDS_CARD_DATA = [
+  { name: "효율성", cat: "cat-auto", desc: "최소한의 자원과 에너지로 최대한의 결실을 얻고, 질서 있게 일을 처리하고 싶은 욕구", sat: ["홀가분하다", "만족하다"], unsat: ["답답하다", "피곤하다"], action: "우선순위를 정하고 불필요한 단계를 줄여보세요." },
+  { name: "효능감", cat: "cat-auto", desc: "어떤 일을 성공적으로 수행할 수 있다는 자신의 능력에 대한 믿음과 확신을 얻고 싶은 마음", sat: ["자신 있다", "활기차다", "든든하다"], unsat: ["막막하다", "회의적이다", "무력하다"], action: "아주 작은 목표를 설정하고 그것을 완수하는 경험을 반복해보세요." },
+  { name: "유능감", cat: "cat-auto", desc: "자신의 능력을 신뢰하고, 주어진 과제를 성공적으로 수행할 수 있다는 믿음과 성취감", sat: ["성취감을 느끼다", "자랑스럽다", "자신감이 생긴다"], unsat: ["무력감을 느끼다", "자신을 의심하다", "위축되다"], action: "작은 성공을 경험할 수 있는 목표를 세우고, 이를 달성한 뒤 스스로를 칭찬해주세요." },
+  { name: "자유•자율성", cat: "cat-auto", desc: "외부의 압박 없이 자신의 가치와 신념에 따라 스스로 선택하고 행동하고 싶은 마음", sat: ["행복하다", "만족하다"], unsat: ["답답하다", "억울하다"], action: "나만의 시간을 확보하세요." },
+  { name: "공정함", cat: "cat-auto", desc: "노력한 만큼 정당한 대우를 받고, 치우침 없이 평등하게 다루어지길 바라는 욕구", sat: ["홀가분하다", "신뢰감을 느끼다"], unsat: ["억울하다", "분개하다"], action: "개인의 편견을 내려놓고 정해진 기준과 원칙에 따라 투명하게 대처해보세요." },
+  { name: "명확함", cat: "cat-auto", desc: "상황이나 정보, 상대의 의도를 왜곡 없이 투명하고 확실하게 알고 싶은 욕구", sat: ["홀가분하다", "편안하다"], unsat: ["혼란스럽다", "답답하다"], action: "모호한 짐작을 내려놓고, 구체적인 사실을 확인하거나 상대에게 명확한 질문을 건네보세요." },
+  { name: "선택", cat: "cat-auto", desc: "타인에게 휘둘리지 않고 나의 의지로 삶의 방향을 정하고 결정하고 싶은 마음", sat: ["자랑스럽다", "기쁘다"], unsat: ["답답하다", "억울하다"], action: "사소한 결정부터 직관에 따라 결정해 보세요." },
+  { name: "혼자만의 시간과 공간", cat: "cat-auto", desc: "타인의 시선에서 벗어나 온전히 나 자신과 마주하며 에너지를 채우고 싶은 욕구", sat: ["편안하다", "만족하다"], unsat: ["답답하다", "불편하다"], action: "조용한 공간에서 1시간 동안 집중해 보세요." },
+  { name: "자기표현", cat: "cat-auto", desc: "나만의 고유한 생각, 감정, 개성을 외부로 솔직하게 드러내고 싶은 욕구", sat: ["기쁘다", "자랑스럽다"], unsat: ["답답하다", "부끄럽다"], action: "독창적인 생각을 기록해 보세요." },
+  { name: "자기주도", cat: "cat-auto", desc: "내 삶의 주인되어 행동과 선택의 과정을 스스로 이끌어가고 싶은 욕구", sat: ["자유롭다", "당당하다", "활기차다"], unsat: ["무력하다", "답답하다", "억울하다"], action: "오늘 내가 스스로 선택할 수 있는 작은 일 하나를 정해보세요." },
+  { name: "책임감", cat: "cat-auto", desc: "주어진 역할이나 행동의 결과에 대해 주체적으로 책임을 지고 완수하려는 의지", sat: ["뿌듯하다", "신뢰받다", "든든하다"], unsat: ["불안하다", "버겁다", "회피하고싶다"], action: "오늘 완수해야 할 작은 과제 하나를 정하고, 끝까지 마무리해보세요." },
+  { name: "우정", cat: "cat-conn", desc: "서로 아끼고 신뢰를 나누며 깊은 정서적 유대감을 쌓고 싶은 바람", sat: ["사랑스럽다", "든든하다"], unsat: ["서운하다", "외롭다"], action: "친구에게 안부를 물어보세요." },
+  { name: "공동체", cat: "cat-conn", desc: "집단에 속해 서로 돕고 기여하며 연결되어 있음을 느끼고 싶은 욕구", sat: ["뿌듯하다", "든든하다"], unsat: ["소외되다", "불안하다"], action: "이웃에게 가벼운 인사를 건네보세요." },
+  { name: "이해", cat: "cat-conn", desc: "나의 진심과 마음이 왜곡 없이 상대에게 정확히 전달되고 수용되기를 바라는 마음", sat: ["감동하다", "편안하다"], unsat: ["서운하다", "답답하다"], action: "소통의 오해를 확인해 보세요." },
+  { name: "존중", cat: "cat-conn", desc: "하나의 독립된 인격체로서 가치를 인정받고 소중히 다뤄지길 바라는 마음", sat: ["뿌듯하다", "든든하다"], unsat: ["억울하다", "속상하다"], action: "받고 싶은 대우를 요청하세요." },
+  { name: "상호존중", cat: "cat-conn", desc: "서로의 다름을 인정하고, 품격 있는 태도로 존재와 가치를 소중히 여기는 마음", sat: ["존중받다", "든든하다", "편안하다"], unsat: ["무시당하다", "불쾌하다", "비참하다"], action: "상대방의 말을 끝까지 듣고 비판 없이 수용하는 연습을 해보세요." },
+  { name: "관심", cat: "cat-conn", desc: "타인에게 소중한 존재로 여겨지고 내 존재가 긍정적으로 인식되기를 바라는 마음", sat: ["반갑다", "행복하다"], unsat: ["서운하다", "외롭다"], action: "나에 대해 질문해달라고 요청하세요." },
+  { name: "소통", cat: "cat-conn", desc: "서로의 생각과 느낌을 투명하게 주고받으며 깊은 연결을 맺고 싶은 욕구", sat: ["반갑다", "재미있다"], unsat: ["답답하다", "어색하다"], action: "끝까지 듣고 요약해 보세요." },
+  { name: "신뢰", cat: "cat-conn", desc: "서로를 의심 없이 믿고 의지할 수 있는 단단한 관계를 맺고 싶은 바람", sat: ["든든하다", "편안하다"], unsat: ["불안하다", "걱정하다"], action: "작은 도움을 요청해 보세요." },
+  { name: "협력", cat: "cat-conn", desc: "공통의 목표를 이루기 위해 서로 힘을 합치고 시너지를 내고 싶은 바람", sat: ["든든하다", "뿌듯하다"], unsat: ["답답하다", "귀찮다"], action: "상대에게 도움을 요청하세요." },
+  { name: "연결•친밀함", cat: "cat-conn", desc: "정서적으로 가까워져 깊은 유대감과 따뜻함을 나누고 싶은 욕구", sat: ["사랑스럽다", "설레다"], unsat: ["외롭다", "서운하다"], action: "눈을 맞추며 대화해 보세요." },
+  { name: "어울리기", cat: "cat-conn", desc: "타인과 즐겁게 섞여 사회적인 에너지를 가볍고 유쾌하게 나누고 싶은 바람", sat: ["신나다", "재미있다"], unsat: ["어색하다", "외롭다"], action: "가벼운 티타임에 참석하세요." },
+  { name: "인정", cat: "cat-conn", desc: "자신의 노력과 능력, 존재 가치를 타인으로부터 긍정적으로 평가받고 존중받고 싶은 욕구", sat: ["뿌듯하다", "자랑스럽다"], unsat: ["억울하다", "무기력하다"], action: "결과뿐만 아니라 노력한 과정에 대해 구체적으로 칭찬해주세요." },
+  { name: "공감", cat: "cat-conn", desc: "상대의 마음과 감정을 깊이 이해하고 내 것처럼 함께 느끼고 싶은 욕구", sat: ["감동하다", "따뜻하다"], unsat: ["외롭다", "서운하다"], action: "공감의 한마디를 건네보세요." },
+  { name: "포용", cat: "cat-conn", desc: "나의 부족함, 실수, 다름까지도 조건 없이 있는 그대로 받아들여지길 바라는 욕구", sat: ["안심되다", "든든하다"], unsat: ["위축되다", "소외감을 느끼다"], action: "상대의 판단이나 평가 없이 있는 그대로 수용하는 태도를 보여주세요." },
+  { name: "수용", cat: "cat-conn", desc: "나의 생각과 현재 모습이 왜곡이나 저항 없이 있는 그대로 인정받기를 바라는 욕구", sat: ["자유롭다", "편안하다"], unsat: ["답답하다", "거부당하다"], action: "상대의 이야기를 바꾸려 하거나 조언하려 하지 말고, '그랬구나' 하며 있는 그대로 비춰주세요." },
+  { name: "위로", cat: "cat-conn", desc: "슬픔이나 아픔으로 지친 마음을 타인이 알아주고 따뜻하게 다독여주길 바라는 욕구", sat: ["위안이 되다", "평온하다"], unsat: ["속상하다", "막막하다"], action: "상대의 힘든 마음을 묵묵히 들어주며 따뜻한 온기나 가벼운 지지를 나눠보세요." },
+  { name: "마음알아주기", cat: "cat-conn", desc: "평가나 판단 없이 내 감정과 진심을 있는 그대로 알아봐 주길 바라는 욕구", sat: ["감동하다", "든든하다"], unsat: ["억울하다", "서럽다"], action: "감정의 이름을 불러주세요." },
+  { name: "소속감", cat: "cat-conn", desc: "특정 집단의 일원으로서 거부당하지 않고 안정을 느끼고 싶은 마음", sat: ["든든하다", "편안하다"], unsat: ["외롭다", "불안하다"], action: "작은 역할을 자원해 보세요." },
+  { name: "도움•지지", cat: "cat-conn", desc: "어렵고 힘든 순간에 기댈 수 있는 든든한 조력과 격려를 받고 싶은 마음", sat: ["든든하다", "감사하다"], unsat: ["막막하다", "서럽다"], action: "명확히 도움을 요청하세요." },
+  { name: "나눔", cat: "cat-conn", desc: "내가 가진 물질적, 정서적 가치를 대가 없이 전달하며 기쁨을 얻고 싶은 마음", sat: ["행복하다", "뿌듯하다"], unsat: ["속상하다", "허탈하다"], action: "깜짝 선물을 해보세요." },
+  { name: "배려", cat: "cat-conn", desc: "타인의 상황과 형편을 세심하게 살피고 마음을 쓰고 싶은 따뜻한 성품", sat: ["뿌듯하다", "따뜻하다"], unsat: ["속상하다", "서운하다"], action: "주변 필요를 살펴보세요." },
+  { name: "정서적 배려", cat: "cat-conn", desc: "자신과 타인의 감정 상태를 세심하게 살피며 안전하게 연결되고 싶은 마음", sat: ["따뜻하다", "연결되다", "안심하다"], unsat: ["서운하다", "외롭다", "단절되다"], action: "상대방의 감정 단어에 귀를 기울이고 공감의 한마디를 건네보세요." },
+  { name: "보살핌", cat: "cat-conn", desc: "소중한 대상을 따뜻하게 돌보거나, 누군가로부터 돌봄을 받고 싶은 본능적 마음", sat: ["사랑스럽다", "든든하다"], unsat: ["외롭다", "불안하다"], action: "나 자신을 돌보세요." },
+  { name: "사랑", cat: "cat-conn", desc: "존재 자체를 아끼고 소중히 여기며 조건 없이 베풀고 받고 싶은 강력한 에너지", sat: ["사랑스럽다", "행복하다"], unsat: ["슬프다", "서럽다"], action: "사랑해라고 전하세요." },
+  { name: "안정감", cat: "cat-conn", desc: "예측 가능한 환경과 신뢰 속에서 심리적으로 흔들림 없이 평온함을 유지하고 싶은 욕구", sat: ["편안하다", "차분하다"], unsat: ["불안하다", "초조하다"], action: "일관된 태도와 행동으로 예측 가능한 환경을 제공하고 신뢰를 쌓아주세요." },
+  { name: "정서적 안정", cat: "cat-conn", desc: "감정의 기복을 너그럽게 이해받고, 자신의 내면이 존중받으며 심리적인 평화를 누리고 싶은 욕구", sat: ["평온하다", "안온하다"], unsat: ["불안정하다", "예민해지다"], action: "감정의 변화를 있는 그대로 경청하며, 따뜻한 위로와 지지를 보내주세요." },
+  { name: "공기", cat: "cat-well", desc: "맑고 깨끗한 숨을 통해 몸을 정화하고 생명을 유지하는 필수적인 에너지", sat: ["편안하다", "만족하다"], unsat: ["답답하다", "괴롭다"], action: "심호흡을 하세요." },
+  { name: "음식•주거", cat: "cat-well", desc: "안정적인 삶의 기반을 다지고 신체 에너지를 얻고 싶은 생존의 욕구", sat: ["든든하다", "편안하다"], unsat: ["불안하다", "걱정하다"], action: "건강한 한 끼를 드세요." },
+  { name: "건강", cat: "cat-well", desc: "몸과 마음이 질병 없이 활기차고 정상적으로 기능하기를 바라는 상태", sat: ["행복하다", "만족하다"], unsat: ["우울하다", "걱정하다"], action: "물 한 잔을 마셔보세요." },
+  { name: "휴식", cat: "cat-well", desc: "지친 몸과 마음의 긴장을 풀고 에너지를 재충전하고 싶은 욕구", sat: ["편안하다", "만족하다"], unsat: ["피곤하다", "짜증나다"], action: "10분간 멈춰보세요." },
+  { name: "잠", cat: "cat-well", desc: "하루 동안 소모된 육체적, 정신적 피로를 완전히 회복시키는 필수 조건", sat: ["편안하다", "만족하다"], unsat: ["피곤하다", "예민하다"], action: "스마트폰을 멈추세요." },
+  { name: "재미", cat: "cat-well", desc: "단조로운 일상에서 벗어나 신선하고 유쾌한 자극을 즐기고 싶은 욕구", sat: ["신나다", "재미있다"], unsat: ["지루하다", "답답하다"], action: "취미 활동을 하세요." },
+  { name: "놀이", cat: "cat-well", desc: "어떠한 목적이나 부담 없이, 순수한 즐거움 자체를 느끼는 모든 활동", sat: ["신나다", "재미있다"], unsat: ["지루하다", "답답하다"], action: "가볍게 낙서하거나 스케치해 보세요." },
+  { name: "운동", cat: "cat-well", desc: "몸을 역동적으로 움직여 체력을 기르고 활발한 에너지를 발산하고 싶은 욕구", sat: ["신나다", "만족하다"], unsat: ["피곤하다", "무기력하다"], action: "15분간 산책하세요." },
+  { name: "편안함", cat: "cat-well", desc: "아무런 불안이나 불편함 없이 몸과 마음이 이완되어 안정을 찾은 상태", sat: ["편안하다", "만족하다"], unsat: ["불안하다", "불편하다"], action: "편한 옷을 입으세요." },
+  { name: "회복", cat: "cat-well", desc: "소모되거나 손상된 에너지를 원래의 건강한 균형 상태로 되돌리고 싶은 욕구", sat: ["뿌듯하다", "편안하다"], unsat: ["무기력하다", "괴롭다"], action: "자연 속으로 나가보세요." },
+  { name: "예측가능성", cat: "cat-peace", desc: "앞으로 일어날 상황을 미리 파악하여 심리적 안정을 얻고 싶은 욕구", sat: ["편안하다", "든든하다"], unsat: ["불안하다", "당황하다"], action: "루틴을 만드세요." },
+  { name: "일관성", cat: "cat-peace", desc: "언행의 앞뒤가 맞고 변함이 없어 굳건한 신뢰를 유지하고 싶은 바람", sat: ["든든하다", "편안하다"], unsat: ["당황하다", "혼란스럽다"], action: "작은 약속부터 지키세요." },
+  { name: "믿음", cat: "cat-peace", desc: "내면의 흔들림을 잡아주는 단단한 가치관이나 신념을 지키고 싶은 마음", sat: ["든든하다", "평온하다"], unsat: ["불안하다", "막막하다"], action: "힘이 되는 문구를 읽으세요." },
+  { name: "여유", cat: "cat-peace", desc: "조급함 없이 현재의 순간을 온전히 음미할 수 있는 마음의 공간", sat: ["행복하다", "만족하다"], unsat: ["초조하다", "긴장하다"], action: "일정 사이에 여백을 두세요." },
+  { name: "조화", cat: "cat-peace", desc: "주변 환경이나 타인과 갈등 없이 균형을 이루고 싶은 평화로운 상태", sat: ["평온하다", "만족하다"], unsat: ["불편하다", "어색하다"], action: "제3의 길을 질문하세요." },
+  { name: "감사", cat: "cat-peace", desc: "삶에서 주어진 소중함과 고마움을 깊이 느끼고 표현하고 싶은 욕구", sat: ["행복하다", "따뜻하다"], unsat: ["속상하다", "허탈하다"], action: "3가지를 기록하세요." },
+  { name: "평등", cat: "cat-peace", desc: "차별 없이 누구에게나 균등한 기회와 정당한 대우가 주어지길 바라는 마음", sat: ["편안하다", "만족하다"], unsat: ["분하다", "억울하다"], action: "의견을 정중히 밝히세요." },
+  { name: "평화", cat: "cat-peace", desc: "분쟁이나 소음 없이 외부와 내면이 고요하고 조화로운 상태", sat: ["편안하다", "행복하다"], unsat: ["불안하다", "짜증나다"], action: "명상을 해보세요." },
+  { name: "안전", cat: "cat-peace", desc: "위험이나 위협으로부터 신체적, 정신적으로 보호받고 싶은 원초적 욕구", sat: ["편안하다", "든든하다"], unsat: ["두렵다", "무섭다"], action: "안전한 사람을 떠올리세요." },
+  { name: "보호", cat: "cat-peace", desc: "소중한 가치, 사람, 환경을 외부의 위험으로부터 안전하게 지키고 싶은 마음", sat: ["든든하다", "뿌듯하다"], unsat: ["걱정하다", "무섭다"], action: "식물을 돌보세요." },
+  { name: "희망", cat: "cat-peace", desc: "지금보다 더 나은 내일이 올 것이라는 긍정적이고 밝은 믿음", sat: ["기대하다", "설레다"], unsat: ["좌절하다", "우울하다"], action: "작은 변화에 집중하세요." },
+  { name: "애도", cat: "cat-peace", desc: "소중한 존재의 상실을 충분히 슬퍼하고 마음을 건강하게 정리하는 과정", sat: ["평온하다", "안도하다"], unsat: ["서럽다", "슬프다"], action: "편지를 써보세요." },
+  { name: "슬퍼하기", cat: "cat-peace", desc: "내면의 아픔을 억누르지 않고 눈물 등으로 정화하고 싶은 솔직한 욕구", sat: ["후련하다", "편안하다"], unsat: ["괴롭다", "우울하다"], action: "마음을 충분히 흘려보내 보세요." },
+  { name: "진실", cat: "cat-meaning", desc: "거짓 없이 사물의 본질이나 실제 사실을 있는 그대로 마주하고 싶은 욕구", sat: ["편안하다", "당당하다"], unsat: ["혼란스럽다", "억울하다"], action: "사실을 털어놓으세요." },
+  { name: "솔직함", cat: "cat-meaning", desc: "꾸밈이나 숨김없이 자신의 내면을 용기 있게 드러내고 싶은 마음", sat: ["자랑스럽다", "편안하다"], unsat: ["부끄럽다", "불편하다"], action: "마음을 표현하세요." },
+  { name: "도전", cat: "cat-meaning", desc: "현실에 안주하지 않고 새로운 성취를 위해 위험을 감수하고 싶은 열정", sat: ["신나다", "기대하다"], unsat: ["두렵다", "막막하다"], action: "첫 단계를 실행하세요." },
+  { name: "배움", cat: "cat-meaning", desc: "새로운 지식이나 깨달음을 얻어 지적으로 성장하고 싶은 깊은 욕구", sat: ["재미있다", "기대하다"], unsat: ["지루하다", "답답하다"], action: "새로 알게 된 것을 기록하세요." },
+  { name: "성취", cat: "cat-meaning", desc: "목표한 바를 끝까지 해내어 스스로 결과물을 만들어내고 싶은 마음", sat: ["뿌듯하다", "자랑스럽다"], unsat: ["좌절하다", "실망하다"], action: "체크 표시를 하세요." },
+  { name: "보람", cat: "cat-meaning", desc: "내가 한 행동이 가치 있고 의미 있는 일이었음을 확인하고 싶은 마음", sat: ["뿌듯하다", "만족하다"], unsat: ["허탈하다", "무력하다"], action: "긍정적 영향들을 떠올리세요." },
+  { name: "기여", cat: "cat-meaning", desc: "내 능력이나 행동을 통해 사회나 타인에게 긍정적인 영향을 주고 싶은 바람", sat: ["뿌듯하다", "자랑스럽다"], unsat: ["허탈하다", "속상하다"], action: "작은 도움을 실천해 보세요." },
+  { name: "능력", cat: "cat-meaning", desc: "어떤 일을 탁월하게 해낼 수 있는 기술과 역량을 탄탄히 갖추고 싶은 욕구", sat: ["자랑스럽다", "든든하다"], unsat: ["위축되다", "부끄럽다"], action: "타인을 도와주세요." },
+  { name: "꿈", cat: "cat-meaning", desc: "자신이 바라는 이상적인 가치나 미래의 목표를 실현하고 싶은 간절한 열망", sat: ["기대하다", "설레다"], unsat: ["막막하다", "좌절하다"], action: "계획을 세우세요." },
+  { name: "창조성", cat: "cat-meaning", desc: "틀에 박힌 것에서 벗어나 새로운 생각이나 결과물을 만들어내고 싶은 욕구", sat: ["신나다", "설레다"], unsat: ["지루하다", "답답하다"], action: "일상에 변화 시도하세요." },
+  { name: "자신감", cat: "cat-meaning", desc: "자신의 능력을 신뢰하며 어떤 일에도 당당하게 마주하고 싶은 내면의 에너지", sat: ["자랑스럽다", "신나다"], unsat: ["위축되다", "초조하다"], action: "기억 3가지를 되새기세요." },
+  { name: "자부심", cat: "cat-meaning", desc: "자신의 성취와 존재 가치에 대해 스스로 당당하고 명예롭게 여기고 싶은 마음", sat: ["당당하다", "자랑스럽다", "충만하다"], unsat: ["초라하다", "부끄럽다", "위축되다"], action: "오늘 내가 해낸 작은 성과나 나의 긍정적인 면을 세 가지만 기록해보세요." },
+  { name: "축하", cat: "cat-meaning", desc: "이뤄낸 결실이나 기쁜 순간을 기리며 기쁨을 널리 나누고 싶은 마음", sat: ["기쁘다", "감동하다"], unsat: ["서운하다", "속상하다"], action: "작은 보상을 선물하세요." },
+  { name: "존재감", cat: "cat-meaning", desc: "어디서나 소외되지 않고 가치 있고 의미 있는 존재로 뚜렷하게 인식되고 싶은 마음", sat: ["자랑스럽다", "뿌듯하다"], unsat: ["위축되다", "허탈하다"], action: "당당히 드러내세요." },
+  { name: "평온함", cat: "cat-meaning", desc: "마음의 동요나 불안 없이 고요하고 안녕한 상태를 지속하고 싶은 욕구", sat: ["평화롭다", "안온하다"], unsat: ["불안하다", "초조하다"], action: "숨을 깊게 고르며 이 순간을 음미하세요." }
+];
+
+const NEEDS_CATEGORY_EMOJIS = {
+  auto: "🦋",
+  conn: "🤝",
+  well: "🍎",
+  peace: "🌿",
+  meaning: "💎"
+};
+
+const NEEDS_CATEGORY_LABELS = {
+  all: "전체 (75)",
+  conn: "연결·관계",
+  auto: "자율·주도",
+  peace: "평화·안전",
+  meaning: "의미·성장",
+  well: "신체·활력"
+};
+
+let activeNeedsCategoryFilter = "all";
+let inspectedNeedItem = null;
+
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const CAL_MINI_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+const BOOK_MINI_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
+const EDIT_ICON_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+const TRASH_ICON_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+
+const DEFAULT_GLOSSARY = typeof DEFAULT_BOOK_GLOSSARY !== "undefined" ? DEFAULT_BOOK_GLOSSARY : [];
+const DEFAULT_REG_STRATEGY_DESCRIPTIONS = typeof REG_STRATEGY_DESCRIPTIONS !== "undefined" ? REG_STRATEGY_DESCRIPTIONS : {};
+const SPECIFIC_EMOTION_DATA = typeof EMOTION_SPECIFIC_PROFILES !== "undefined" ? EMOTION_SPECIFIC_PROFILES : {};
+const SPECIFIC_STEP_EXAMPLES = typeof RULER_STEP_EMOTION_EXAMPLES !== "undefined" ? RULER_STEP_EMOTION_EXAMPLES : {};
+const QUADRANT_BASE_TEMPLATES = typeof QUADRANT_TEMPLATES !== "undefined" ? QUADRANT_TEMPLATES : {
+  red: { label: "빨강 영역", groupTitle: "높은 활력·낮은 쾌적함", meaningSuffix: "긴장과 각성이 함께 올라온 상태로,", cognitiveBase: "주의가 위협 단서에 쏠리기 쉬우며,", tipBase: "한 호흡 고르고 사실과 해석을 나누어 보세요.", quote: "감정은 행동으로 이끄는 신호입니다.", cite: "《감정의 발견》", bodyDefault: ["심장 박동 빨라짐", "근육 긴장", "얕은 호흡", "미간 찌푸림"], regDefault: ["메타 모멘트 잠깐 멈춤", "길게 내쉬는 호흡", "사실과 추측 분리하기", "안전한 경계 표현"] },
+  yellow: { label: "노랑 영역", groupTitle: "높은 활력·높은 쾌적함", meaningSuffix: "활력과 유쾌함이 함께 높아진 상태로,", cognitiveBase: "기대와 추진력이 커지는 대신 과속하기 쉬우며,", tipBase: "좋은 에너지를 음미하면서도 페이스를 살펴보세요.", quote: "긍정적 정서는 시야와 연결을 넓혀 줍니다.", cite: "《감정의 발견》", bodyDefault: ["활력 상승", "가벼운 미소", "빠른 걸음·말투", "개방적 자세"], regDefault: ["핵심 우선순위 정리", "과속·무리 점검", "감사·성취 기록", "긍정적 연결 나누기"] },
+  blue: { label: "파랑 영역", groupTitle: "낮은 활력·낮은 쾌적함", meaningSuffix: "에너지와 쾌적함이 함께 가라앉은 상태로,", cognitiveBase: "무기력이나 위축·자기 비판이 올라오기 쉬우며,", tipBase: "스스로를 몰아붙이기보다 회복과 돌봄을 먼저 살펴보세요.", quote: "가라앉은 감정도 소중한 신호와 욕구를 담고 있습니다.", cite: "《감정의 발견》", bodyDefault: ["어깨 처짐", "기운 빠짐", "한숨·무거움", "말수 감소"], regDefault: ["물 마시기·가벼운 호흡", "핵심 정서적 욕구 확인", "작은 1단계 행동", "신뢰하는 사람에게 연결"] },
+  green: { label: "초록 영역", groupTitle: "낮은 활력·높은 쾌적함", meaningSuffix: "차분한 활력과 편안함이 균형을 이룬 상태로,", cognitiveBase: "사고가 명료하고 안정적이지만 중요한 과제를 미룰 수도 있으며,", tipBase: "차분한 균형을 바탕으로 의미 있는 연결과 정리를 이어가 보세요.", quote: "평온한 상태는 깊은 이해와 조율의 좋은 토대가 됩니다.", cite: "《감정의 발견》", bodyDefault: ["호흡이 고르고 편안함", "근육 긴장 완만해짐", "마음이 고요하고 안정됨", "표정·태도가 부드러움"], regDefault: ["현재의 차분한 균형 유지", "감사·안정 기준점 1줄 기록", "중요 대화·정리 과제 진행", "과도한 자극 피하기"] }
+};
+const RULER_STEP_DETAILS = typeof RULER_STEP_GUIDE_DATA !== "undefined" ? RULER_STEP_GUIDE_DATA : {
+  R1: { title: "R · 인식하기 (Recognizing)", sub: "몸과 마음의 신호 알아차리기", desc: "감정이 올라올 때 신체 감각, 표정, 에너지 변화, 생각의 결을 먼저 알아차리는 단계입니다.", quote: "“감정을 알아차리는 것이 변화의 출발점입니다.”", points: ["호흡, 근육 긴장, 심장 박동, 피로도 같은 몸의 신호를 살핍니다.", "지금 내 에너지가 높고 낮은지, 쾌적한지 불편한지 구분합니다."] },
+  U: { title: "U · 이해하기 (Understanding)", sub: "원인과 맥락, 결과 살펴보기", desc: "감정을 촉발한 상황과 맥락 단서, 그로 인해 떠오르는 생각과 행동 결과를 차분히 이해하는 단계입니다.", quote: "“모든 감정에는 원인과 맥락이 있습니다.”", points: ["확인된 사실과 머릿속 추측·편향을 나누어 적습니다.", "이 생각과 행동이 나나 관계에 어떤 결과를 낳을지 점검합니다."] },
+  L: { title: "L · 이름 붙이기 (Labeling)", sub: "정확한 감정 단어로 명명하기", desc: "막연한 기분을 세밀한 감정 단어로 정확히 이름 붙여 감정 입자성을 높이는 단계입니다.", quote: "“감정에 정확한 이름을 붙이면 감정의 파도가 한결 다스려집니다.”", points: ["단순히 '좋다/나쁘다'를 넘어 지금의 결에 맞는 단어를 고릅니다.", "활력과 쾌적함 좌표와 함께 감정의 강도를 확인합니다."] },
+  E: { title: "E · 표현하기 (Expressing)", sub: "상황과 관계에 맞게 전달하기", desc: "감정과 욕구를 비난이나 억압 대신 안전하고 명확한 방식으로 표현하는 단계입니다.", quote: "“진정성 있는 표현은 연결과 이해의 다리가 됩니다.”", points: ["'나(I)' 중심 언어로 내 상태와 바람을 전합니다.", "상대와의 관계, 상황, 정서적 욕구 카드를 함께 고려합니다."] },
+  R2: { title: "R · 조절하기 (Regulating)", sub: "목표에 맞게 정서와 행동 조율하기", desc: "지금 상황에 맞는 전략을 선택해 감정의 강도나 방향을 건강하게 조율하는 단계입니다.", quote: "“감정 조절은 감정을 없애는 것이 아니라 현명하게 다루는 것입니다.”", points: ["호흡·멈춤·관점 전환·도움 요청 등 지금 가능한 조절 행동을 고릅니다.", "억누르기보다 상황에 맞는 적응적 조율을 이어갑니다."] }
+};
+
 let currentRow = null;
 let currentCol = null;
 let selectedCell = null;
@@ -23,6 +145,140 @@ let glossaryExtraFieldsVisible = false;
 let activePickerTargetId = null;
 let pickerViewYear = 2026;
 let pickerViewMonth = 11;
+
+/* 욕구 카드 모달 */
+function openNeedsCardModal(categoryFilter = "all") {
+  activeNeedsCategoryFilter = categoryFilter || "all";
+  inspectedNeedItem = null;
+  document.getElementById("needsModalTitle").textContent = "욕구 카드";
+  document.getElementById("needsModalSub").textContent = "이해하기·표현하기에 연결할 핵심 욕구를 선택해 보세요";
+  renderNeedsCardModalContent();
+  document.getElementById("needsCardModal").classList.add("open");
+  const bodyEl = document.getElementById("needsModalBody");
+  if (bodyEl) bodyEl.scrollTop = 0;
+}
+
+function closeNeedsCardModal() {
+  inspectedNeedItem = null;
+  document.getElementById("needsCardModal").classList.remove("open");
+}
+
+function selectNeedsCategoryFilter(catKey) {
+  activeNeedsCategoryFilter = catKey || "all";
+  inspectedNeedItem = null;
+  renderNeedsCardModalContent();
+}
+
+function openNeedDetailInModal(needItem) {
+  inspectedNeedItem = needItem;
+  document.getElementById("needsModalTitle").textContent = `욕구 카드 · ${needItem.name}`;
+  document.getElementById("needsModalSub").textContent = "충족·미충족 신호와 실천 팁을 확인하세요";
+  renderNeedsCardModalContent();
+  const bodyEl = document.getElementById("needsModalBody");
+  if (bodyEl) bodyEl.scrollTop = 0;
+}
+
+function backToNeedsGridInModal() {
+  inspectedNeedItem = null;
+  document.getElementById("needsModalTitle").textContent = "욕구 카드";
+  document.getElementById("needsModalSub").textContent = "이해하기·표현하기에 연결할 핵심 욕구를 선택해 보세요";
+  renderNeedsCardModalContent();
+}
+
+function applyNeedToExpressingNote(needName) {
+  const eInput = document.getElementById("eNote");
+  const uInput = document.getElementById("uNote");
+  const cleanName = String(needName || "").trim();
+  if (!cleanName) return;
+
+  const needTag = `[욕구: ${cleanName}]`;
+  if (eInput) {
+    const currentVal = String(eInput.value || "").trim();
+    if (!currentVal) {
+      eInput.value = needTag;
+    } else if (!currentVal.includes(needTag)) {
+      eInput.value = `${currentVal} ${needTag}`;
+    }
+    autoResizeField(eInput);
+  }
+  if (uInput) {
+    autoResizeField(uInput);
+  }
+
+  closeNeedsCardModal();
+  if (eInput) {
+    eInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    eInput.focus();
+  }
+  showToast(`'${cleanName}' 욕구를 표현하기에 반영했습니다.`);
+}
+
+function renderNeedsCardModalContent() {
+  const bodyEl = document.getElementById("needsModalBody");
+  if (!bodyEl) return;
+
+  const list = Array.isArray(NEEDS_CARD_DATA) ? NEEDS_CARD_DATA : [];
+  const emojiMap = NEEDS_CATEGORY_EMOJIS || {};
+
+  if (inspectedNeedItem) {
+    const item = inspectedNeedItem;
+    const catKey = String(item.cat || "").replace(/^cat-/, "");
+    const satHtml = (item.sat || []).map(s => `<span class="need-tag need-tag-sat">${escapeHTML(s)}</span>`).join("");
+    const unsatHtml = (item.unsat || []).map(u => `<span class="need-tag need-tag-unsat">${escapeHTML(u)}</span>`).join("");
+
+    bodyEl.innerHTML = `
+      <div class="need-detail-card">
+        <div class="need-detail-emoji">${emojiMap[catKey] || "💎"}</div>
+        <div class="need-detail-title">${escapeHTML(item.name)}</div>
+        <div class="need-detail-desc">${escapeHTML(item.desc)}</div>
+        <div>
+          <span class="need-state-label">충족 시</span>
+          <div>${satHtml}</div>
+        </div>
+        <div>
+          <span class="need-state-label">미충족 시</span>
+          <div>${unsatHtml}</div>
+        </div>
+        <div class="need-action-box">${escapeHTML(item.action)}</div>
+        <div class="need-detail-actions">
+          <button type="button" onclick="backToNeedsGridInModal()">← 목록으로</button>
+          <button type="button" class="primary" onclick="applyNeedToExpressingNote('${escapeHTML(item.name).replace(/'/g, "\\'")}')">표현하기에 반영</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const filterButtonsHtml = Object.entries(NEEDS_CATEGORY_LABELS).map(([key, label]) => {
+    const activeClass = activeNeedsCategoryFilter === key ? " active" : "";
+    return `<button type="button" class="needs-filter-btn${activeClass}" onclick="selectNeedsCategoryFilter('${key}')">${label}</button>`;
+  }).join("");
+
+  const filtered = activeNeedsCategoryFilter === "all"
+    ? list
+    : list.filter(item => String(item.cat || "").replace(/^cat-/, "") === activeNeedsCategoryFilter);
+
+  const cardsHtml = filtered.map((item, idx) => {
+    const catKey = String(item.cat || "").replace(/^cat-/, "");
+    return `<button type="button" class="need-card-item need-link-${catKey}" data-need-idx="${idx}">${escapeHTML(item.name)}</button>`;
+  }).join("");
+
+  bodyEl.innerHTML = `
+    <div class="needs-filter-bar">${filterButtonsHtml}</div>
+    <div class="needs-grid" id="needsModalGrid">${cardsHtml}</div>
+  `;
+
+  const gridEl = document.getElementById("needsModalGrid");
+  if (gridEl) {
+    gridEl.querySelectorAll(".need-card-item").forEach(btn => {
+      const idx = Number(btn.dataset.needIdx);
+      const targetItem = filtered[idx];
+      if (targetItem) {
+        btn.onclick = () => openNeedDetailInModal(targetItem);
+      }
+    });
+  }
+}
 
 function captureGuideTemplatesOnce() {
   if (guideRawTemplates) return;
@@ -1967,6 +2223,10 @@ function handleModalBackdropClick(e) {
     closeChipManagerModal();
     return;
   }
+  if (e.target.id === "needsCardModal") {
+    closeNeedsCardModal();
+    return;
+  }
   if (e.target.id === "calendarPickerModal") {
     closeCalendarPicker();
     return;
@@ -2251,7 +2511,7 @@ function normalizeUniqueParts(chips = [], noteText = "") {
   const filteredChips = chipList.filter(chip => {
     const base = stripParensLabel(chip);
     const hasAnnotatedNote = extraNoteParts.some(p => stripParensLabel(p) === base && p.includes("("));
-    return !hasAnnotatedNote && !extraBases.has(base) || chipSet.has(chip) && !hasAnnotatedNote;
+    return (!hasAnnotatedNote && !extraBases.has(base)) || (chipSet.has(chip) && !hasAnnotatedNote);
   });
 
   return {
@@ -2607,6 +2867,10 @@ document.addEventListener("keydown", (e) => {
     }
     if (document.getElementById("chipManagerModal").classList.contains("open")) {
       closeChipManagerModal();
+      return;
+    }
+    if (document.getElementById("needsCardModal").classList.contains("open")) {
+      closeNeedsCardModal();
       return;
     }
     if (document.getElementById("calendarPickerModal").classList.contains("open")) {
