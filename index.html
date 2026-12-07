@@ -46,7 +46,7 @@
       <button type="button" class="icon-btn" onclick="openSettingsModal()" title="설정(백업·복원)" aria-label="설정">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
     </div>
@@ -177,7 +177,14 @@
                 <span class="step-letter">U</span>
                 <span class="step-title">이해하기 (Understanding)</span>
               </div>
-              <button type="button" class="step-help-btn" onclick="openRulerStepModal('U')" title="이해하기 상세 설명" aria-label="이해하기 상세 설명">?</button>
+              <div class="step-header-actions">
+                <button type="button" class="step-heart-btn" onclick="openNeedsCardModal()" title="욕구 카드 보기" aria-label="욕구 카드 보기">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="step-help-btn" onclick="openRulerStepModal('U')" title="이해하기 상세 설명" aria-label="이해하기 상세 설명">?</button>
+              </div>
             </div>
             <p class="step-guide">원인과 생각·행동 결과를 점검해 보세요.</p>
             <textarea id="uNote" class="auto-expand" rows="2" placeholder="무엇 때문에 이 감정이 생겼고, 어떤 생각·행동으로 이어지려 하나요?"></textarea>
@@ -233,6 +240,25 @@
       </section>
     </div>
   </main>
+
+  <!-- 욕구 카드 모달 -->
+  <div class="modal-backdrop" id="needsCardModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog needs-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="needsModalTitle">
+      <div class="modal-header" style="background:#003366; color:#ffffff;">
+        <div>
+          <div class="modal-emotion-title" id="needsModalTitle">욕구 카드</div>
+          <div class="modal-emotion-sub" id="needsModalSub">이해하기·표현하기에 연결할 핵심 욕구를 선택해 보세요</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeNeedsCardModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body" id="needsModalBody"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeNeedsCardModal()">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="chipManagerModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="chipManagerModalTitle">
