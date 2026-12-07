@@ -146,21 +146,68 @@ let activePickerTargetId = null;
 let pickerViewYear = 2026;
 let pickerViewMonth = 11;
 
-/* 욕구 카드 모달 */
+function ensureNeedsCardModalExists() {
+  let modal = document.getElementById("needsCardModal");
+  if (modal) return modal;
+
+  modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.id = "needsCardModal";
+  modal.onclick = handleModalBackdropClick;
+  modal.innerHTML = `
+    <div class="modal-dialog needs-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="needsModalTitle" onclick="event.stopPropagation()">
+      <div class="modal-header" style="background:#003366; color:#ffffff;">
+        <div>
+          <div class="modal-emotion-title" id="needsModalTitle">욕구 카드</div>
+          <div class="modal-emotion-sub" id="needsModalSub">이해하기·표현하기에 연결할 핵심 욕구를 선택해 보세요</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeNeedsCardModal()" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" id="needsModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeNeedsCardModal()">닫기</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  if (typeof syncBodyModalLockState === "function") {
+    syncBodyModalLockState();
+  }
+  return modal;
+}
+
 function openNeedsCardModal(categoryFilter = "all") {
   activeNeedsCategoryFilter = categoryFilter || "all";
   inspectedNeedItem = null;
-  document.getElementById("needsModalTitle").textContent = "욕구 카드";
-  document.getElementById("needsModalSub").textContent = "이해하기·표현하기에 연결할 핵심 욕구를 선택해 보세요";
+
+  const modal = ensureNeedsCardModalExists();
+  const titleEl = document.getElementById("needsModalTitle");
+  const subEl = document.getElementById("needsModalSub");
+  if (titleEl) titleEl.textContent = "욕구 카드";
+  if (subEl) subEl.textContent = "이해하기·표현하기에 연결할 핵심 욕구를 선택해 보세요";
+
   renderNeedsCardModalContent();
-  document.getElementById("needsCardModal").classList.add("open");
+
+  modal.classList.add("open");
+  modal.style.display = "flex";
+  if (typeof syncBodyModalLockState === "function") {
+    syncBodyModalLockState();
+  }
+
   const bodyEl = document.getElementById("needsModalBody");
   if (bodyEl) bodyEl.scrollTop = 0;
 }
 
 function closeNeedsCardModal() {
   inspectedNeedItem = null;
-  document.getElementById("needsCardModal").classList.remove("open");
+  const modal = document.getElementById("needsCardModal");
+  if (modal) {
+    modal.classList.remove("open");
+    modal.style.display = "";
+  }
+  if (typeof syncBodyModalLockState === "function") {
+    syncBodyModalLockState();
+  }
 }
 
 function selectNeedsCategoryFilter(catKey) {
@@ -1194,11 +1241,13 @@ function openCalendarPicker(targetInputId) {
   pickerViewYear = y || 2026;
   pickerViewMonth = ((m || 1) - 1);
   renderCalendarPicker();
-  document.getElementById("calendarPickerModal").classList.add("open");
+  const pickerEl = document.getElementById("calendarPickerModal");
+  if (pickerEl) pickerEl.classList.add("open");
 }
 
 function closeCalendarPicker() {
-  document.getElementById("calendarPickerModal").classList.remove("open");
+  const pickerEl = document.getElementById("calendarPickerModal");
+  if (pickerEl) pickerEl.classList.remove("open");
   activePickerTargetId = null;
 }
 
@@ -2292,7 +2341,8 @@ function renderGrid() {
       div.style.color = style.color;
       div.style.setProperty("--sel-border", style.selBorder);
       div.style.setProperty("--sel-ring", style.selRing);
-      div.innerHTML = `<span class="ko">${item.ko}</span><span class="en">${item.en}</span>`;
+      const displayKo = (r === 9 && c === 3 && item.ko === "초조한") ? "긴장한" : item.ko;
+      div.innerHTML = `<span class="ko">${displayKo}</span><span class="en">${item.en}</span>`;
 
       div.addEventListener("click", () => {
         const now = Date.now();
@@ -2695,26 +2745,28 @@ function buildRecordItemElement(rec) {
 function renderHistory() {
   const list = document.getElementById("historyList");
   const modalList = document.getElementById("modalHistoryList");
-  const filterDate = document.getElementById("filterDate").value;
+  const filterDateEl = document.getElementById("filterDate");
+  const filterDate = filterDateEl ? filterDateEl.value : "";
   let records = loadRecords();
   if (filterDate) records = records.filter(r => r.date === filterDate);
 
-  document.getElementById("recordCount").textContent = records.length;
+  const countEl = document.getElementById("recordCount");
+  if (countEl) countEl.textContent = records.length;
   const modalCountEl = document.getElementById("modalRecordCount");
   if (modalCountEl) modalCountEl.textContent = records.length;
 
+  const emptyHtml = `<p style="font-size:0.78rem; color:var(--muted); padding:6px 0;">해당 날짜에 저장된 기록이 없습니다.</p>`;
   if (records.length === 0) {
-    const emptyHtml = `<p style="font-size:0.78rem; color:var(--muted); padding:6px 0;">해당 날짜에 저장된 기록이 없습니다.</p>`;
-    list.innerHTML = emptyHtml;
+    if (list) list.innerHTML = emptyHtml;
     if (modalList) modalList.innerHTML = emptyHtml;
     return;
   }
 
-  list.innerHTML = "";
+  if (list) list.innerHTML = "";
   if (modalList) modalList.innerHTML = "";
 
   records.forEach(rec => {
-    list.appendChild(buildRecordItemElement(rec));
+    if (list) list.appendChild(buildRecordItemElement(rec));
     if (modalList) modalList.appendChild(buildRecordItemElement(rec));
   });
 }
@@ -2798,6 +2850,7 @@ function escapeHTML(s) {
 
 function showToast(msg) {
   const t = document.getElementById("toast");
+  if (!t) return;
   t.textContent = msg;
   t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 2200);
@@ -2820,7 +2873,9 @@ function initModalHeaderScrollToTop() {
 }
 
 function syncBodyModalLockState() {
-  const hasOpenModal = document.querySelector(".modal-backdrop.open") !== null;
+  const hasOpenModal = Array.from(document.querySelectorAll(".modal-backdrop")).some(
+    el => el.classList.contains("open") || getComputedStyle(el).display !== "none"
+  );
   document.body.classList.toggle("modal-open", hasOpenModal);
 }
 
@@ -2830,7 +2885,7 @@ function initModalScrollLock() {
   });
 
   document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
-    observer.observe(backdrop, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(backdrop, { attributes: true, attributeFilter: ["class", "style"] });
 
     backdrop.addEventListener("touchmove", (e) => {
       const scrollableBody = e.target.closest(".modal-body");
@@ -2857,23 +2912,28 @@ function initModalScrollLock() {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    if (document.getElementById("glossaryTermModal").classList.contains("open")) {
+    const termModal = document.getElementById("glossaryTermModal");
+    if (termModal && termModal.classList.contains("open")) {
       closeGlossaryTermDetailModal();
       return;
     }
-    if (document.getElementById("regStrategyDescModal").classList.contains("open")) {
+    const regDescModal = document.getElementById("regStrategyDescModal");
+    if (regDescModal && regDescModal.classList.contains("open")) {
       closeRegStrategyDescModal();
       return;
     }
-    if (document.getElementById("chipManagerModal").classList.contains("open")) {
+    const chipModal = document.getElementById("chipManagerModal");
+    if (chipModal && chipModal.classList.contains("open")) {
       closeChipManagerModal();
       return;
     }
-    if (document.getElementById("needsCardModal").classList.contains("open")) {
+    const needsModal = document.getElementById("needsCardModal");
+    if (needsModal && needsModal.classList.contains("open")) {
       closeNeedsCardModal();
       return;
     }
-    if (document.getElementById("calendarPickerModal").classList.contains("open")) {
+    const calModal = document.getElementById("calendarPickerModal");
+    if (calModal && calModal.classList.contains("open")) {
       closeCalendarPicker();
       return;
     }
@@ -2888,9 +2948,13 @@ document.addEventListener("keydown", (e) => {
 });
 
 const todayStr = getTodayString();
-document.getElementById("entryDate").value = todayStr;
-document.getElementById("filterDate").value = todayStr;
-document.getElementById("modalFilterDate").value = todayStr;
+const entryDateEl = document.getElementById("entryDate");
+const filterDateEl = document.getElementById("filterDate");
+const modalFilterDateEl = document.getElementById("modalFilterDate");
+if (entryDateEl) entryDateEl.value = todayStr;
+if (filterDateEl) filterDateEl.value = todayStr;
+if (modalFilterDateEl) modalFilterDateEl.value = todayStr;
+
 initPickerYearMonthOptions();
 syncDateButtonsDisplay();
 renderAxisSelectors();
