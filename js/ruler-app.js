@@ -11,6 +11,7 @@ let currentRow = null;
 let currentCol = null;
 let selectedCell = null;
 let lastModalData = null;
+let lastActiveEmotionCoords = { r: 6, c: 5 };
 let expandedGlossaryIds = new Set();
 let editingRecordId = null;
 let activeChipCategory = "body";
@@ -497,9 +498,12 @@ function resetChipForm() {
 }
 
 function getActiveEmotionProfile() {
-  return (currentRow !== null && currentCol !== null)
-    ? buildEmotionProfile(currentRow, currentCol)
-    : buildEmotionProfile(6, 5);
+  if (currentRow !== null && currentCol !== null) {
+    return buildEmotionProfile(currentRow, currentCol);
+  }
+  const fallbackR = lastActiveEmotionCoords ? lastActiveEmotionCoords.r : 6;
+  const fallbackC = lastActiveEmotionCoords ? lastActiveEmotionCoords.c : 5;
+  return buildEmotionProfile(fallbackR, fallbackC);
 }
 
 function getCurrentChipItems() {
@@ -2058,6 +2062,7 @@ function onSelectX(c) {
 function applyCoordinates(r, c, alignOpts = { alignY: false, alignX: false }) {
   currentRow = r;
   currentCol = c;
+  lastActiveEmotionCoords = { r, c };
 
   document.querySelectorAll("#yScoreCol .score-btn").forEach(btn => {
     btn.classList.toggle("active", Number(btn.dataset.row) === r);
@@ -2104,10 +2109,15 @@ function applyCoordinates(r, c, alignOpts = { alignY: false, alignX: false }) {
 }
 
 function resetFormAfterSave() {
+  const prevCoords = (currentRow !== null && currentCol !== null)
+    ? { r: currentRow, c: currentCol }
+    : (lastActiveEmotionCoords || { r: 6, c: 5 });
+
   currentRow = null;
   currentCol = null;
   selectedCell = null;
   lastModalData = null;
+  lastActiveEmotionCoords = prevCoords;
 
   document.querySelectorAll("#yScoreCol .score-btn").forEach(btn => btn.classList.remove("active"));
   document.querySelectorAll("#xScoreBar .score-btn").forEach(btn => btn.classList.remove("active"));
@@ -2122,13 +2132,8 @@ function resetFormAfterSave() {
 
   updateLabelingBadge("감정을 선택하세요", "#e2e8f0", "#0f172a");
 
-  const defaultProfile = buildEmotionProfile(6, 5);
-  renderDynamicRulerChips({
-    ...defaultProfile,
-    ko: "감정",
-    bg: "#e2e8f0",
-    color: "#0f172a"
-  });
+  const targetProfile = buildEmotionProfile(prevCoords.r, prevCoords.c);
+  renderDynamicRulerChips(targetProfile);
 
   document.querySelectorAll("#bodySignals .chip").forEach(c => c.classList.remove("active"));
   document.querySelectorAll("#regStrategies .chip").forEach(c => c.classList.remove("active"));
