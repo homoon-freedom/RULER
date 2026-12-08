@@ -25,6 +25,12 @@
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
         </svg>
       </button>
+      <button type="button" class="icon-btn" onclick="openAnalyticsModal()" title="감정 · 요일 · 시간대 · 신체증상 · 조절 분포 통계" aria-label="감정 통계 분포 보기">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+        </svg>
+      </button>
       <button type="button" class="icon-btn" onclick="openRecordListModal()" title="저장된 RULER 목록 보기" aria-label="저장된 목록 보기">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -636,7 +642,6 @@
 
       <div class="modal-body">
         <div class="modal-block">
-          <div class="modal-block-title">간략한 설명</div>
           <div class="modal-paragraph" id="needDetailSummary"></div>
         </div>
         <div class="modal-block">
@@ -644,7 +649,6 @@
           <div class="modal-paragraph" id="needDetailBody"></div>
         </div>
         <div class="modal-block">
-          <div class="modal-block-title">무드미터 감정 연결점</div>
           <div class="need-mood-links" id="needDetailMoodLinks"></div>
         </div>
       </div>
@@ -831,5 +835,6 @@
   <script src="js/ruler-app.js"></script>
   <script src="js/permission-to-feel-guide.js"></script>
   <script src="js/needs-cards-modal.js"></script>
+  <script src="js/emotion-analytics-modal.js"></script>
 </body>
 </html>
