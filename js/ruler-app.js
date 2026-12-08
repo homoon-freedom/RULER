@@ -93,8 +93,9 @@ function buildEmotionProfile(r, c) {
       categoryType: specific.type,
       categoryDesc: `${axisDetail}\n${qBase.groupTitle}에 속하며, 활력 ${eTxt}과 쾌적함 ${pTxt}의 균형이 ‘${item.ko}’의 결을 만듭니다.`,
       meaning: specific.meaning,
-      cognitive: `인지·행동 특징: ${specific.cognitive}`,
+      cognitive: `특징: ${specific.cognitive}`,
       trapAndTip: `유의점 & 팁: ${specific.trapAndTip}`,
+      positiveMsg: specific.positiveMsg || qBase.positiveBase,
       body5: specific.body5,
       reg5: specific.reg5
     };
@@ -111,8 +112,9 @@ function buildEmotionProfile(r, c) {
     : "불편한 기분";
 
   const meaning = `‘${item.ko}(${item.en})’은(는) ${energyWord}과 ${pleasantWord}이 함께 나타나는 상태로, ${qBase.meaningSuffix}`;
-  const cognitive = `인지·행동 특징: ${qBase.cognitiveBase}`;
+  const cognitive = `특징: ${qBase.cognitiveBase}`;
   const trapAndTip = `유의점 & 팁: ${qBase.tipBase}`;
+  const positiveMsg = qBase.positiveBase;
 
   return {
     ko: item.ko,
@@ -129,6 +131,7 @@ function buildEmotionProfile(r, c) {
     meaning,
     cognitive,
     trapAndTip,
+    positiveMsg,
     body5: qBase.bodyDefault,
     reg5: qBase.regDefault
   };
@@ -1828,6 +1831,11 @@ function openEmotionModal(r, c) {
   document.getElementById("modalEmotionMeaning").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.meaning, "emotionModal")}</p>`;
   document.getElementById("modalCognitiveEffect").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.cognitive, "emotionModal")}</p>`;
   document.getElementById("modalTrapAndTip").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.trapAndTip, "emotionModal")}</p>`;
+
+  const posEl = document.getElementById("modalPositiveMessage");
+  if (posEl) {
+    posEl.innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.positiveMsg, "emotionModal")}</p>`;
+  }
 
   const regList = getEmotionChips(info.ko, "reg", info.reg5);
   const chipsEl = document.getElementById("modalStrategyChips");
