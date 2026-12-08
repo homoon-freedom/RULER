@@ -1176,6 +1176,10 @@ input[type="text"].auto-expand:focus {
   touch-action: none;
 }
 
+#emotionAnalyticsModal {
+  z-index: 440;
+}
+
 #calendarPickerModal {
   z-index: 450;
 }
@@ -1411,7 +1415,7 @@ input[type="text"].auto-expand:focus {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .need-mood-state-group {
@@ -1444,12 +1448,16 @@ input[type="text"].auto-expand:focus {
 .need-mood-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: 3px 10px;
   border-radius: 8px;
   font-size: 0.74rem;
   font-weight: 800;
   line-height: 1.25;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .need-mood-state-desc {
@@ -1457,6 +1465,193 @@ input[type="text"].auto-expand:focus {
   color: #475569;
   line-height: 1.48;
   padding-left: 2px;
+}
+
+/* 감정 분포 통계 모달 스타일 */
+.analytics-pie-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.analytics-pie-chart {
+  width: 126px;
+  height: 126px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08), 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+.analytics-pie-hole {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.analytics-pie-total {
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.analytics-pie-sub {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.analytics-legend-list {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.analytics-legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.analytics-legend-count {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #334155;
+}
+
+.analytics-stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.analytics-mini-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.analytics-mini-key {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #0f172a;
+  min-width: 78px;
+  flex-shrink: 0;
+}
+
+.analytics-sub-cnt {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.analytics-mini-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.analytics-emotion-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.analytics-emotion-tab {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid var(--border);
+}
+
+.analytics-emotion-tab.active {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+}
+
+.analytics-detail-split {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.analytics-detail-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.analytics-detail-heading {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 7px;
+}
+
+.stat-bar-row {
+  margin-bottom: 7px;
+}
+
+.stat-bar-row:last-child {
+  margin-bottom: 0;
+}
+
+.stat-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  margin-bottom: 3px;
+}
+
+.stat-bar-label {
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.stat-bar-val {
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.stat-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
 }
 
 .glossary-inline-badge {
