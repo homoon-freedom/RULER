@@ -839,6 +839,26 @@ button.danger {
   border-color: #93c5fd;
 }
 
+.step-list-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-list-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
 .step-help-btn {
   width: 24px;
   height: 24px;
@@ -1164,6 +1184,10 @@ input[type="text"].auto-expand:focus {
   z-index: 460;
 }
 
+#needsCardsModal {
+  z-index: 465;
+}
+
 #glossaryTermModal {
   z-index: 470;
 }
@@ -1276,6 +1300,100 @@ input[type="text"].auto-expand:focus {
 
 .modal-paragraph:last-child {
   margin-bottom: 0;
+}
+
+.needs-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.needs-filter-tab {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.needs-filter-tab.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.needs-filter-count {
+  font-size: 0.68rem;
+  opacity: 0.8;
+  font-weight: 700;
+}
+
+.needs-badge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.need-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.25;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  user-select: none;
+  word-break: keep-all;
+}
+
+.need-card-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+}
+
+.need-card-badge:active {
+  transform: scale(0.96);
+}
+
+.need-cat-pink {
+  background: #f5a9c8;
+  color: #ffffff;
+  border-color: #e88db4;
+}
+
+.need-cat-blue {
+  background: #bae6fd;
+  color: #0f172a;
+  border-color: #7dd3fc;
+}
+
+.need-cat-purple {
+  background: #cbb6eb;
+  color: #ffffff;
+  border-color: #b79de0;
+}
+
+.need-cat-peach {
+  background: #fed7aa;
+  color: #5c2d0c;
+  border-color: #fdba74;
+}
+
+.need-cat-mint {
+  background: #b7e4cc;
+  color: #14532d;
+  border-color: #86efac;
 }
 
 .glossary-inline-badge {
