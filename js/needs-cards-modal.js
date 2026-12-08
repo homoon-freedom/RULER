@@ -1,5 +1,5 @@
 /* js/needs-cards-modal.js
- * 75개 욕구카드 모달 (전체 및 카테고리 필터 + 뱃지 표시 + 클릭 시 상세 모달 & 충족/미충족 3개 감정 뱃지 + 이해하기(U) 연동)
+ * 75개 욕구카드 모달 (전체 및 카테고리 필터 + 뱃지 표시 + 클릭 시 상세 모달 & 충족/미충족 3개 감정 뱃지 + 이해하기(U) 뱃지 연동)
  */
 (function () {
   const MODAL_ID = "needsCardsModal";
@@ -51,7 +51,7 @@
     "한가로운": { bg: "#dcfce7", color: "#052e16" },
     "근심 걱정 없는": { bg: "#86efac", color: "#052e16" },
     "태평한": { bg: "#dcfce7", color: "#052e16" },
-    "축복받은": { bg: "#86efac", color: "#052016" },
+    "축복받은": { bg: "#86efac", color: "#052e16" },
     "고요한": { bg: "#86efac", color: "#052e16" },
     "안온한": { bg: "#86efac", color: "#052e16" },
     "유쾌한": { bg: "#fef9c3", color: "#422006" },
@@ -842,6 +842,19 @@
     return found ? found.label : "전체";
   }
 
+  function findNeedItemByLabel(needLabel) {
+    const target = String(needLabel || "").trim();
+    if (!target) return null;
+    const exact = NEEDS_75_ITEMS.find((x) => x.label === target);
+    if (exact) return exact;
+    return { label: target, category: "mint" };
+  }
+
+  window.getNeedCategoryClassByLabel = function (needLabel) {
+    const found = findNeedItemByLabel(needLabel);
+    return found ? `need-cat-${found.category}` : "need-cat-mint";
+  };
+
   function getMoodBadgeStyle(emotionKo, isPleasantFallback = true) {
     const raw = String(emotionKo || "").trim();
     const clean = MOOD_ALIASES[raw] || raw;
@@ -931,25 +944,14 @@
   }
 
   function applyNeedToUNote(needLabel) {
-    const uInput = document.getElementById("uNote");
-    if (uInput) {
-      const currentParts = String(uInput.value || "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      if (!currentParts.includes(needLabel)) {
-        currentParts.push(needLabel);
-      }
-      uInput.value = currentParts.join(", ");
-      if (typeof window.autoResizeField === "function") {
-        window.autoResizeField(uInput);
-      }
+    if (typeof window.addNeedBadgeToUnderstanding === "function") {
+      window.addNeedBadgeToUnderstanding(needLabel);
     }
 
     window.closeNeedDetailModal();
     window.closeNeedsCardsModal();
     if (typeof window.showToast === "function") {
-      window.showToast(`욕구 '${needLabel}'를 이해하기에 추가했습니다.`);
+      window.showToast(`욕구 '${needLabel}' 뱃지를 이해하기 입력창에 추가했습니다.`);
     }
   }
 
@@ -1008,6 +1010,13 @@
       if (modalBody) modalBody.scrollTop = 0;
     }
     syncBodyLock();
+  };
+
+  window.openNeedDetailByName = function (needLabel) {
+    const item = findNeedItemByLabel(needLabel);
+    if (item) {
+      window.openNeedDetailModal(item);
+    }
   };
 
   window.closeNeedDetailModal = function () {
