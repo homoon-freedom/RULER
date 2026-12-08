@@ -2342,6 +2342,53 @@ function renderHistory() {
   });
 }
 
+function mergeRecordsKeepExisting(existingRecords = [], incomingRecords = []) {
+  const base = Array.isArray(existingRecords) ? existingRecords : [];
+  const incoming = Array.isArray(incomingRecords) ? incomingRecords : [];
+
+  const seenIds = new Set(base.map(r => String(r && r.id)));
+  const seenSignatures = new Set(
+    base.map(r => [
+      r && r.date ? r.date : "",
+      r && r.timeSlot ? r.timeSlot : "",
+      r && r.emotion ? r.emotion.ko : "",
+      r && r.rNote ? r.rNote : "",
+      r && r.uNote ? r.uNote : "",
+      r && r.eNote ? r.eNote : "",
+      r && r.regNote ? r.regNote : ""
+    ].join("||"))
+  );
+
+  const merged = [...base];
+
+  incoming.forEach((rec, idx) => {
+    if (!rec || typeof rec !== "object") return;
+
+    const sig = [
+      rec.date || "",
+      rec.timeSlot || "",
+      rec.emotion ? rec.emotion.ko : "",
+      rec.rNote || "",
+      rec.uNote || "",
+      rec.eNote || "",
+      rec.regNote || ""
+    ].join("||");
+
+    if (seenSignatures.has(sig)) return;
+
+    let nextId = rec.id ?? (Date.now() + idx);
+    while (seenIds.has(String(nextId))) {
+      nextId = Number(nextId) + 1;
+    }
+
+    seenIds.add(String(nextId));
+    seenSignatures.add(sig);
+    merged.push({ ...rec, id: nextId });
+  });
+
+  return merged.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+}
+
 function exportJSON(mode = "full") {
   const excludeRecords = mode === "withoutRecords";
   const payload = excludeRecords
@@ -2379,14 +2426,22 @@ function importJSON(event) {
     try {
       const data = JSON.parse(e.target.result);
       if (Array.isArray(data)) {
-        saveRecords(data);
+        const beforeCount = loadRecords().length;
+        const merged = mergeRecordsKeepExisting(loadRecords(), data);
+        const addedCount = merged.length - beforeCount;
+        saveRecords(merged);
         renderHistory();
         closeSettingsModal();
-        showToast(`${data.length}건 기록 복원 완료`);
+        showToast(`기존 기록 유지 · 새 기록 ${addedCount}건 추가 완료`);
       } else if (data && typeof data === "object") {
         const hasRecordsArray = Array.isArray(data.records);
+        let addedCount = 0;
+
         if (hasRecordsArray) {
-          saveRecords(data.records);
+          const beforeCount = loadRecords().length;
+          const merged = mergeRecordsKeepExisting(loadRecords(), data.records);
+          addedCount = merged.length - beforeCount;
+          saveRecords(merged);
         }
         if (Array.isArray(data.glossary)) {
           expandedGlossaryIds.clear();
@@ -2403,7 +2458,11 @@ function importJSON(event) {
           refreshChipsForProfile(buildEmotionProfile(currentRow, currentCol));
         }
         closeSettingsModal();
-        showToast(hasRecordsArray ? "전체 데이터 복원 완료" : "기존 기록을 유지하며 설정·용어 복원 완료");
+        showToast(
+          hasRecordsArray
+            ? `기존 기록 유지 · 새 기록 ${addedCount}건 추가 완료`
+            : "기존 기록을 유지하며 설정·용어 복원 완료"
+        );
       } else {
         throw new Error();
       }
