@@ -1,5 +1,5 @@
 /* js/needs-cards-modal.js
- * 75개 욕구카드 모달 (전체 및 카테고리 필터 + 뱃지 표시 + 클릭 시 상세 모달 & 충족/미충족 무드미터 감정 연결 + 이해하기(U) 연동)
+ * 75개 욕구카드 모달 (전체 및 카테고리 필터 + 뱃지 표시 + 클릭 시 상세 모달 & 충족/미충족 3개 감정 뱃지 + 이해하기(U) 연동)
  */
 (function () {
   const MODAL_ID = "needsCardsModal";
@@ -13,6 +13,89 @@
     { key: "peach", label: "성장·가치·충만" },
     { key: "mint", label: "자율·유능·명확" }
   ];
+
+  const FALLBACK_MOOD_COLORS = {
+    "흥겨운": { bg: "#fef08a", color: "#422006" },
+    "아주 신나는": { bg: "#fde047", color: "#422006" },
+    "기쁜": { bg: "#fef9c3", color: "#422006" },
+    "안정적인": { bg: "#bbf7d0", color: "#052e16" },
+    "자족하는": { bg: "#dcfce7", color: "#052e16" },
+    "안전한": { bg: "#bbf7d0", color: "#052e16" },
+    "평온한": { bg: "#dcfce7", color: "#052e16" },
+    "차분한": { bg: "#bbf7d0", color: "#052e16" },
+    "평화로운": { bg: "#86efac", color: "#052e16" },
+    "생각에 잠긴": { bg: "#dcfce7", color: "#052e16" },
+    "속 편한": { bg: "#dcfce7", color: "#052e16" },
+    "편한": { bg: "#bbf7d0", color: "#052e16" },
+    "다정한": { bg: "#86efac", color: "#052e16" },
+    "동기 부여된": { bg: "#fde047", color: "#422006" },
+    "영감을 받은": { bg: "#fef08a", color: "#422006" },
+    "활발한": { bg: "#fef08a", color: "#422006" },
+    "집중하는": { bg: "#fef9c3", color: "#422006" },
+    "낙관적인": { bg: "#fde047", color: "#422006" },
+    "자랑스러운": { bg: "#fef08a", color: "#422006" },
+    "만족스러운": { bg: "#dcfce7", color: "#052e16" },
+    "의기양양한": { bg: "#facc15", color: "#422006" },
+    "충만한": { bg: "#86efac", color: "#052e16" },
+    "감동적인": { bg: "#86efac", color: "#052e16" },
+    "감사하는": { bg: "#86efac", color: "#052e16" },
+    "긍정적인": { bg: "#fef9c3", color: "#422006" },
+    "희망찬": { bg: "#fef9c3", color: "#422006" },
+    "재미있는": { bg: "#fef9c3", color: "#422006" },
+    "여유로운": { bg: "#dcfce7", color: "#052e16" },
+    "안락한": { bg: "#86efac", color: "#052e16" },
+    "편안한": { bg: "#86efac", color: "#052e16" },
+    "기운이 넘치는": { bg: "#fef9c3", color: "#422006" },
+    "나른한": { bg: "#dcfce7", color: "#052e16" },
+    "쾌활한": { bg: "#fef08a", color: "#422006" },
+    "한가로운": { bg: "#dcfce7", color: "#052e16" },
+    "근심 걱정 없는": { bg: "#86efac", color: "#052e16" },
+    "태평한": { bg: "#dcfce7", color: "#052e16" },
+    "축복받은": { bg: "#86efac", color: "#052016" },
+    "고요한": { bg: "#86efac", color: "#052e16" },
+    "안온한": { bg: "#86efac", color: "#052e16" },
+    "유쾌한": { bg: "#fef9c3", color: "#422006" },
+    "더없이 행복한": { bg: "#fde047", color: "#422006" },
+
+    "실망스러운": { bg: "#bfdbfe", color: "#172554" },
+    "쓸쓸한": { bg: "#93c5fd", color: "#172554" },
+    "의욕 없는": { bg: "#bfdbfe", color: "#172554" },
+    "소외된": { bg: "#93c5fd", color: "#172554" },
+    "고독한": { bg: "#60a5fa", color: "#ffffff" },
+    "기죽은": { bg: "#93c5fd", color: "#172554" },
+    "초조한": { bg: "#fecaca", color: "#450a0a" },
+    "불안한": { bg: "#fecaca", color: "#450a0a" },
+    "안절부절못하는": { bg: "#fca5a5", color: "#450a0a" },
+    "마음이 불편한": { bg: "#fecaca", color: "#450a0a" },
+    "언짢은": { bg: "#fecaca", color: "#450a0a" },
+    "거슬리는": { bg: "#fecaca", color: "#450a0a" },
+    "지루한": { bg: "#bfdbfe", color: "#172554" },
+    "좌절한": { bg: "#fca5a5", color: "#450a0a" },
+    "낙담한": { bg: "#93c5fd", color: "#172554" },
+    "소모된": { bg: "#60a5fa", color: "#ffffff" },
+    "냉담한": { bg: "#bfdbfe", color: "#172554" },
+    "가망 없는": { bg: "#60a5fa", color: "#ffffff" },
+    "절망한": { bg: "#60a5fa", color: "#ffffff" },
+    "비참한": { bg: "#93c5fd", color: "#172554" },
+    "격분한": { bg: "#f87171", color: "#ffffff" },
+    "시무룩한": { bg: "#93c5fd", color: "#172554" },
+    "공황에 빠진": { bg: "#f87171", color: "#ffffff" },
+    "스트레스 받는": { bg: "#fca5a5", color: "#450a0a" },
+    "피곤한": { bg: "#bfdbfe", color: "#172554" },
+    "우려하는": { bg: "#fecaca", color: "#450a0a" },
+    "기진맥진한": { bg: "#93c5fd", color: "#172554" },
+    "진이 빠진": { bg: "#60a5fa", color: "#ffffff" },
+    "침울한": { bg: "#bfdbfe", color: "#172554" },
+    "긴장한": { bg: "#fca5a5", color: "#450a0a" },
+    "화난": { bg: "#fca5a5", color: "#450a0a" },
+    "불쾌한": { bg: "#fecaca", color: "#450a0a" },
+    "신경이 날카로운": { bg: "#fca5a5", color: "#450a0a" },
+    "겁먹은": { bg: "#fca5a5", color: "#450a0a" },
+    "슬픈": { bg: "#93c5fd", color: "#172554" },
+    "우울한": { bg: "#93c5fd", color: "#172554" },
+    "짜증 나는": { bg: "#fecaca", color: "#450a0a" },
+    "우려스러운": { bg: "#fecaca", color: "#450a0a" }
+  };
 
   const CATEGORY_MOOD_DEFAULTS = {
     pink: {
@@ -45,6 +128,12 @@
       unfulfilled: ["스트레스 받는", "긴장한", "신경이 날카로운"],
       unfulfilledDesc: "통제감 상실과 모호함으로 심리적 압박이 커져 쉽게 예민해집니다."
     }
+  };
+
+  const MOOD_ALIASES = {
+    "활기찬": "기운이 넘치는",
+    "답답한": "좌절한",
+    "혼란스러운": "마음이 불편한"
   };
 
   const CUSTOM_NEED_DETAILS = {
@@ -101,7 +190,7 @@
       detail: "마크 브래킷의 《감정의 발견》(RULER) 관점에서 ‘배움’은 실수나 낯선 반응 앞에서 판단을 멈추고 호기심을 여는 ‘감정 과학자’의 핵심 태도입니다.\n\n모르는 것을 두려움이나 수치심으로 닫아버리지 않고 탐구의 기회로 바라볼 때, 주의가 확장되고 새로운 관점과 대안을 발견하는 기쁨이 자랍니다.",
       fulfilled: ["집중하는", "영감을 받은", "낙관적인"],
       fulfilledDesc: "호기심과 몰입감이 높아져 생각의 폭이 넓어지고 생동감이 돕니다.",
-      unfulfilled: ["지루한", "답답한", "기죽은"],
+      unfulfilled: ["지루한", "좌절한", "기죽은"],
       unfulfilledDesc: "제자리에 멈춰 선 듯한 정체감과 흥미 저하로 에너지가 떨어집니다."
     },
     "성취": {
@@ -149,7 +238,7 @@
       detail: "마크 브래킷의 《감정의 발견》(RULER) 관점에서 ‘창조성’은 감정의 에너지를 억누르지 않고 새로운 아이디어와 표현으로 승화시키는 고차원적 조절(Regulating) 전략입니다.\n\n고정관념에서 벗어나 호기심과 즐거움으로 생각을 연결할 때, 주의력이 넓어지고 막혔던 문제에서도 참신한 돌파구가 열립니다.",
       fulfilled: ["영감을 받은", "재미있는", "아주 신나는"],
       fulfilledDesc: "상상력과 몰입이 살아나며 새로운 가능성을 탐색하는 기쁨이 큽니다.",
-      unfulfilled: ["지루한", "답답한", "의욕 없는"],
+      unfulfilled: ["지루한", "좌절한", "의욕 없는"],
       unfulfilledDesc: "틀에 갇힌 듯한 답답함과 단조로움이 쌓여 생각의 유연성이 줄어듭니다."
     },
     "자신감": {
@@ -227,9 +316,9 @@
     "운동": {
       summary: "몸을 움직여 정체된 에너지를 순환시키는 욕구",
       detail: "마크 브래킷의 《감정의 발견》(RULER) 관점에서 ‘운동’은 신체 감각을 각성(Recognizing)시키고 정서적 정체를 해소하는 핵심 조절(Regulating) 도구입니다.\n\n피로, 무기력, 스트레스 등 무의식적 부수적 기분(Incidental Mood)에 갇힐 때, 몸을 움직여 생리적 각성 수준을 변화시킴으로써 ‘감정 심판자’에서 벗어나 ‘감정 과학자’의 시선으로 내면을 마주할 수 있게 돕습니다. 걷기·달리기·스트레칭·근력 운동 등 신체 활동은 뇌의 산소 공급과 신경전달물질 분비를 촉진해 막힌 생각을 유연하게 풀고, 정체된 에너지를 긍정적인 활력으로 순환시키는 가장 즉각적이고 생리적인 정서 조절 전략입니다.",
-      fulfilled: ["활발한", "평온한", "만족스러운"],
+      fulfilled: ["기운이 넘치는", "평온한", "만족스러운"],
       fulfilledDesc: "신체 활동으로 정체된 에너지가 발산되고 활력과 이완이 찾아옵니다.",
-      unfulfilled: ["지친", "긴장한", "답답한"],
+      unfulfilled: ["지친", "긴장한", "좌절한"],
       unfulfilledDesc: "움직임이 제한되어 신체에 스트레스가 쌓이고 무기력과 긴장이 지속됩니다."
     },
     "편안함": {
@@ -397,7 +486,7 @@
       detail: "마크 브래킷의 《감정의 발견》(RULER) 관점에서 ‘명확함’은 모호한 불안을 구체적인 언어로 명명(Labeling)하고 사실과 추측을 분리하여 시야를 밝히는 힘입니다.\n\n기대하는 바와 역할, 경계가 선명하게 정리될 때 불필요한 오해와 감정 소모가 줄어들고 차분한 실행력이 살아납니다.",
       fulfilled: ["집중하는", "차분한", "안정적인"],
       fulfilledDesc: "안개가 걷힌 듯 방향이 선명해져 흔들림 없이 차분히 나아갈 수 있습니다.",
-      unfulfilled: ["마음이 불편한", "초조한", "혼란스러운"],
+      unfulfilled: ["마음이 불편한", "초조한", "불안한"],
       unfulfilledDesc: "모호함과 갈피를 잡기 어려운 혼란 때문에 답답함과 초조함이 쌓입니다."
     },
     "선택": {
@@ -421,7 +510,7 @@
       detail: "마크 브래킷의 《감정의 발견》(RULER) 관점에서 ‘자기표현’은 내면에서 느낀 감정과 생각을 말·글·예술·행동으로 건강하게 드러내는 표현하기(Expressing) 역량입니다.\n\n나다운 색깔과 진심을 억누르지 않고 표현할 수 있을 때 내면의 답답함이 해소되고, 있는 그대로의 나로 세상과 연결되는 기쁨을 누립니다.",
       fulfilled: ["활발한", "쾌활한", "유쾌한"],
       fulfilledDesc: "내면의 이야기가 자유롭게 흘러나와 생기가 돌고 후련한 기쁨이 느껴집니다.",
-      unfulfilled: ["언짢은", "기죽은", "답답한"],
+      unfulfilled: ["언짢은", "기죽은", "좌절한"],
       unfulfilledDesc: "목소리를 삼키고 억누른 답답함이 쌓여 위축되거나 속으로 불만이 커집니다."
     },
     "자기주도": {
@@ -501,7 +590,7 @@
       detail: "마크 브래킷의 《감정의 발견》(RULER) 관점에서 ‘소통’은 감정을 정확히 명명(Labeling)하고 적절히 표현(Expressing)하며 상대의 감정을 경청하는 쌍방향 정서 교류입니다.\n\n오해와 침묵의 벽을 넘어 생각과 마음이 투명하게 오갈 때, 관계의 긴장이 풀리고 함께 문제를 풀어 가는 힘이 생깁니다.",
       fulfilled: ["유쾌한", "편안한", "다정한"],
       fulfilledDesc: "뜻과 마음이 막힘없이 통해 답답함이 씻기고 관계가 한결 부드러워집니다.",
-      unfulfilled: ["좌절한", "언짢은", "답답한"],
+      unfulfilled: ["좌절한", "언짢은", "마음이 불편한"],
       unfulfilledDesc: "말이 겉돌고 벽을 마주한 듯한 답답함과 오해가 쌓여 지칩니다."
     },
     "신뢰": {
@@ -753,50 +842,60 @@
     return found ? found.label : "전체";
   }
 
-  function findMoodEntryInMeter(emotionKo) {
-    if (typeof window.MOOD_DATA === "undefined" || !Array.isArray(window.MOOD_DATA)) {
-      return null;
-    }
-    const clean = String(emotionKo || "").trim();
-    for (let r = 0; r < window.MOOD_DATA.length; r++) {
-      for (let c = 0; c < window.MOOD_DATA[r].length; c++) {
-        const cell = window.MOOD_DATA[r][c];
-        if (cell && cell.ko === clean) {
-          let bg = "#e2e8f0";
-          let color = "#0f172a";
-          if (typeof window.getCellStyle === "function") {
-            const st = window.getCellStyle(r, c);
-            bg = st.bg;
-            color = st.color;
+  function getMoodBadgeStyle(emotionKo, isPleasantFallback = true) {
+    const raw = String(emotionKo || "").trim();
+    const clean = MOOD_ALIASES[raw] || raw;
+
+    if (typeof window.MOOD_DATA !== "undefined" && Array.isArray(window.MOOD_DATA)) {
+      for (let r = 0; r < window.MOOD_DATA.length; r++) {
+        for (let c = 0; c < window.MOOD_DATA[r].length; c++) {
+          const cell = window.MOOD_DATA[r][c];
+          if (cell && cell.ko === clean) {
+            let bg = isPleasantFallback ? "#dcfce7" : "#fecaca";
+            let color = isPleasantFallback ? "#052e16" : "#450a0a";
+            if (typeof window.getCellStyle === "function") {
+              const st = window.getCellStyle(r, c);
+              bg = st.bg;
+              color = st.color;
+            }
+            return { ko: cell.ko, bg, color };
           }
-          return { ko: cell.ko, en: cell.en, bg, color };
         }
       }
     }
-    return null;
+
+    if (FALLBACK_MOOD_COLORS[clean]) {
+      return {
+        ko: clean,
+        bg: FALLBACK_MOOD_COLORS[clean].bg,
+        color: FALLBACK_MOOD_COLORS[clean].color
+      };
+    }
+
+    return {
+      ko: clean,
+      bg: isPleasantFallback ? "#dcfce7" : "#fecaca",
+      color: isPleasantFallback ? "#052e16" : "#450a0a"
+    };
   }
 
-  function resolveMoodList(names = [], fallbackNames = []) {
+  function resolveThreeMoodBadges(names = [], fallbackNames = [], isPleasantFallback = true) {
     const result = [];
     const seen = new Set();
-    const pool = [...names, ...fallbackNames];
+    const safetyPool = isPleasantFallback
+      ? ["평온한", "만족스러운", "기쁜", "안정적인", "여유로운"]
+      : ["지친", "긴장한", "불안한", "좌절한", "쓸쓸한"];
 
-    for (let i = 0; i < pool.length; i++) {
+    const allCandidates = [...names, ...fallbackNames, ...safetyPool];
+    for (let i = 0; i < allCandidates.length; i++) {
       if (result.length >= 3) break;
-      const name = pool[i];
-      if (!name || seen.has(name)) continue;
-      const found = findMoodEntryInMeter(name);
-      if (found) {
-        seen.add(name);
-        result.push(found);
-      }
+      const item = String(allCandidates[i] || "").trim();
+      const normalized = MOOD_ALIASES[item] || item;
+      if (!normalized || seen.has(normalized)) continue;
+      seen.add(normalized);
+      result.push(getMoodBadgeStyle(normalized, isPleasantFallback));
     }
-
-    if (result.length === 0) {
-      const fallback = findMoodEntryInMeter("평온한");
-      if (fallback) result.push(fallback);
-    }
-    return result;
+    return result.slice(0, 3);
   }
 
   function buildNeedFullInfo(item) {
@@ -812,8 +911,8 @@
       ? custom.detail
       : `마크 브래킷의 《감정의 발견》(RULER) 관점에서 ‘${item.label}’은(는) ${catLabel} 영역에서 내면의 감정을 이해(Understanding)하고 조절(Regulating)하는 핵심 나침반입니다.\n\n이 욕구가 충족될 때와 결핍될 때 나타나는 신체 신호와 감정의 결을 세밀하게 인식(Recognizing)하고 명명(Labeling)하면, 감정에 휩쓸리지 않고 지금 나에게 필요한 건설적인 행동을 선택할 수 있습니다.`;
 
-    const fulfilledMoods = resolveMoodList(custom.fulfilled || [], catDefaults.fulfilled);
-    const unfulfilledMoods = resolveMoodList(custom.unfulfilled || [], catDefaults.unfulfilled);
+    const fulfilledMoods = resolveThreeMoodBadges(custom.fulfilled || [], catDefaults.fulfilled, true);
+    const unfulfilledMoods = resolveThreeMoodBadges(custom.unfulfilled || [], catDefaults.unfulfilled, false);
 
     const fulfilledDesc = custom.fulfilledDesc || catDefaults.fulfilledDesc;
     const unfulfilledDesc = custom.unfulfilledDesc || catDefaults.unfulfilledDesc;
