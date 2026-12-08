@@ -1188,6 +1188,10 @@ input[type="text"].auto-expand:focus {
   z-index: 465;
 }
 
+#needDetailModal {
+  z-index: 468;
+}
+
 #glossaryTermModal {
   z-index: 470;
 }
@@ -1394,6 +1398,24 @@ input[type="text"].auto-expand:focus {
   background: #b7e4cc;
   color: #14532d;
   border-color: #86efac;
+}
+
+.need-mood-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.need-mood-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.2;
+  border: 1px solid rgba(15, 23, 42, 0.14);
 }
 
 .glossary-inline-badge {
