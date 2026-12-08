@@ -38,7 +38,7 @@ function renderUNeedsBadges() {
   listEl.innerHTML = "";
 
   if (placeholderEl) {
-    placeholderEl.style.display = items.length === 0 ? "block" : "none";
+    placeholderEl.style.display = items.length === 0 ? "inline-flex" : "none";
   }
 
   items.forEach(needLabel => {
@@ -48,29 +48,11 @@ function renderUNeedsBadges() {
 
     const chip = document.createElement("span");
     chip.className = `u-need-chip ${catClass}`;
-    chip.title = `'${needLabel}' 욕구 설명 보기`;
-
-    const labelSpan = document.createElement("span");
-    labelSpan.textContent = needLabel;
-
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "u-need-chip-remove";
-    removeBtn.textContent = "✕";
-    removeBtn.title = `'${needLabel}' 제거`;
-    removeBtn.setAttribute("aria-label", `'${needLabel}' 제거`);
-    removeBtn.onclick = (e) => {
+    chip.textContent = needLabel;
+    chip.title = `'${needLabel}' 삭제하려면 누르세요`;
+    chip.onclick = (e) => {
       e.stopPropagation();
       removeNeedBadgeFromUnderstanding(needLabel);
-    };
-
-    chip.appendChild(labelSpan);
-    chip.appendChild(removeBtn);
-
-    chip.onclick = () => {
-      if (typeof window.openNeedDetailByName === "function") {
-        window.openNeedDetailByName(needLabel);
-      }
     };
 
     listEl.appendChild(chip);
@@ -92,6 +74,7 @@ function removeNeedBadgeFromUnderstanding(needLabel) {
   const clean = String(needLabel || "").trim();
   selectedUNeeds = getSelectedUNeeds().filter(item => item !== clean);
   renderUNeedsBadges();
+  showToast(`'${clean}' 욕구를 삭제했습니다.`);
 }
 
 function setSelectedUNeeds(list = []) {
