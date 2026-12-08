@@ -15,7 +15,7 @@
   ];
 
   const CATEGORY_MOOD_DEFAULTS = {
-    pink: ["다정한", "감사하는", "소외된", "외로운", "서운한", "실망스러운"],
+    pink: ["다정한", "감사하는", "소외된", "외로운", "실망스러운"],
     blue: ["지친", "피곤한", "기진맥진한", "진이 빠진", "평온한", "여유로운"],
     purple: ["안전한", "불안한", "초조한", "차분한", "슬픈", "시무룩한"],
     peach: ["만족스러운", "자랑스러운", "동기 부여된", "좌절한", "낙담한", "충만한"],
@@ -161,7 +161,7 @@
     "믿음": {
       summary: "상대나 삶의 흐름을 신뢰하며 의지할 수 있는 욕구",
       detail: "의심과 경계 대신 서로의 선의와 약속을 믿고 마음을 놓을 수 있기를 바라는 욕구입니다. 믿음이 깊어지면 관계의 긴장이 낮아집니다.",
-      moods: ["안전한", "다정한", "의심·불안", "소외된"]
+      moods: ["안전한", "다정한", "소외된"]
     },
     "여유": {
       summary: "시간과 마음의 공간에 쫓기지 않고 숨 쉴 틈을 갖는 욕구",
@@ -246,7 +246,7 @@
     "선택": {
       summary: "스스로 대안을 고르고 결정권을 행사하려는 욕구",
       detail: "정해진 답을 떠안기보다 내 상황에 맞는 선택지를 고를 수 있기를 바라는 욕구입니다. 선택권이 있을 때 마음의 주도권이 살아납니다.",
-      moods: ["여유로운", "긍정적인", "의욕 없는", "답답·좌절"]
+      moods: ["여유로운", "긍정적인", "의욕 없는", "좌절한"]
     },
     "혼자만의 시간과 공간": {
       summary: "누구의 시선이나 요구 없이 고요히 머무는 욕구",
@@ -261,12 +261,12 @@
     "자기주도": {
       summary: "타인의 지시를 기다리지 않고 스스로 이끌어 가려는 욕구",
       detail: "내 삶의 방향과 실행을 스스로 기획하고 추진하고자 하는 욕구입니다. 자기주도가 살아날 때 활력과 책임감이 함께 자랍니다.",
-      moods: ["동기 부여된", "긍정적인", "집중하는", "무기력·지루"]
+      moods: ["동기 부여된", "긍정적인", "집중하는", "지루한"]
     },
     "책임감": {
       summary: "내 선택과 역할에 대해 성실하게 응답하려는 욕구",
       detail: "맡은 자리의 무게를 외면하지 않고 성숙하게 감당하고자 하는 욕구입니다. 책임감이 과도한 짐이 되지 않도록 균형을 살피는 것이 중요합니다.",
-      moods: ["안정적인", "집중하는", "스트레스 받는", "무거운 피로"]
+      moods: ["안정적인", "집중하는", "스트레스 받는", "피곤한"]
     },
     "정서적 안정": {
       summary: "감정의 롤러코스터 없이 마음이 흔들리지 않는 욕구",
@@ -281,12 +281,12 @@
     "공동체": {
       summary: "서로 연결되어 함께 살아가는 울타리 속에 속하려는 욕구",
       detail: "혼자가 아니라 뜻과 일상을 나누는 공동체의 일원으로 자리매김하고 싶은 욕구입니다. 공동체 감각은 외로움을 줄이고 연대감을 키웁니다.",
-      moods: ["소속감·다정", "감사하는", "충만한", "소외된"]
+      moods: ["다정한", "감사하는", "충만한", "소외된"]
     },
     "이해": {
       summary: "내 마음과 맥락이 왜곡 없이 제대로 전해지기를 바라는 욕구",
       detail: "단편적인 말투가 아니라 그 안에 담긴 의도와 사정을 헤아림 받고 싶은 욕구입니다. 이해받았다는 느낌은 방어심을 크게 낮춥니다.",
-      moods: ["편안한", "속 편한", "서운·실망", "소외된"]
+      moods: ["편안한", "속 편한", "실망스러운", "소외된"]
     },
     "존중": {
       summary: "한 사람으로서의 인격과 경계가 귀하게 대우받기를 바라는 욕구",
@@ -301,12 +301,12 @@
     "관심": {
       summary: "나와 내 이야기에 따뜻한 시선이 머물기를 바라는 욕구",
       detail: "무관심 속에 방치되지 않고 누군가 내 안부와 마음을 살며시 건네 주기를 원하는 욕구입니다. 적절한 관심은 살아 있음을 느끼게 합니다.",
-      moods: ["기쁜", "감동적인", "쓸쓸한", "외로운"]
+      moods: ["기쁜", "감동적인", "쓸쓸한", "고독한"]
     },
     "소통": {
       summary: "막힘 없이 마음을 주고받으며 뜻이 통하기를 바라는 욕구",
       detail: "오해와 벽을 허물고 서로의 생각과 감정을 투명하게 나누고 싶은 욕구입니다. 소통이 열리면 갈등이 풀리고 관계가 살아납니다.",
-      moods: ["유쾌한", "편안한", "좌절한", "답답·언짢"]
+      moods: ["유쾌한", "편안한", "좌절한", "언짢은"]
     },
     "신뢰": {
       summary: "서로 믿고 기댈 수 있는 단단한 믿음의 관계 욕구",
@@ -321,7 +321,7 @@
     "연결·친밀함": {
       summary: "가까운 마음으로 깊게 이어지고 친밀해지려는 욕구",
       detail: "겉돌지 않고 진심과 온기를 나누며 마음의 거리를 좁히고 싶은 욕구입니다. 친밀함이 채워질 때 깊은 따뜻함과 안심이 생깁니다.",
-      moods: ["다정한", "감동적인", "충만한", "외로운"]
+      moods: ["다정한", "감동적인", "충만한", "고독한"]
     },
     "어울리기": {
       summary: "자연스럽게 섞여 함께 호흡하며 즐기려는 욕구",
@@ -356,7 +356,7 @@
     "마음알아주기": {
       summary: "겉으로 드러난 말 너머의 속마음까지 세심하게 짚어 주는 욕구",
       detail: "말을 다 하지 못해도 내 마음의 결을 알아차리고 헤아려 주기를 바라는 욕구입니다. 마음이 알아차려질 때 고립감이 사라집니다.",
-      moods: ["감동적인", "다정한", "쓸쓸한", "외로운"]
+      moods: ["감동적인", "다정한", "쓸쓸한", "고독한"]
     },
     "소속감": {
       summary: "어딘가에 속해 환영받고 함께 있다는 느낌의 욕구",
@@ -381,7 +381,7 @@
     "정서적 배려": {
       summary: "상대의 감정 상태와 예민함을 섬세하게 돌보는 욕구",
       detail: "말이나 행동이 상대의 감정에 미칠 여파를 세심하게 살피고 배려하는 욕구입니다. 정서적 배려가 있을 때 마음이 안전해집니다.",
-      moods: ["다정한", "평화로운", "마음이 불편한", "서운·언짢"]
+      moods: ["다정한", "평화로운", "마음이 불편한", "언짢은"]
     },
     "보살핌": {
       summary: "세심한 손길로 돌보고 돌봄을 받는 따뜻한 욕구",
@@ -399,6 +399,84 @@
       moods: ["안정적인", "평온한", "안전한", "불안한"]
     }
   };
+
+  const NEEDS_75_ITEMS = [
+    { label: "축하", category: "peach" },
+    { label: "존재감", category: "peach" },
+    { label: "평온함", category: "peach" },
+    { label: "진실", category: "peach" },
+    { label: "솔직함", category: "peach" },
+    { label: "도전", category: "peach" },
+    { label: "배움", category: "peach" },
+    { label: "성취", category: "peach" },
+    { label: "보람", category: "peach" },
+    { label: "기여", category: "peach" },
+    { label: "능력", category: "peach" },
+    { label: "꿈", category: "peach" },
+    { label: "창조성", category: "peach" },
+    { label: "자신감", category: "peach" },
+    { label: "자부심", category: "peach" },
+    { label: "공기", category: "blue" },
+    { label: "음식·주거", category: "blue" },
+    { label: "건강", category: "blue" },
+    { label: "휴식", category: "blue" },
+    { label: "잠", category: "blue" },
+    { label: "재미", category: "blue" },
+    { label: "놀이", category: "blue" },
+    { label: "운동", category: "blue" },
+    { label: "편안함", category: "blue" },
+    { label: "회복", category: "blue" },
+    { label: "예측가능성", category: "purple" },
+    { label: "일관성", category: "purple" },
+    { label: "믿음", category: "purple" },
+    { label: "여유", category: "purple" },
+    { label: "조화", category: "purple" },
+    { label: "감사", category: "purple" },
+    { label: "평등", category: "purple" },
+    { label: "평화", category: "purple" },
+    { label: "안전", category: "purple" },
+    { label: "보호", category: "purple" },
+    { label: "희망", category: "purple" },
+    { label: "애도", category: "purple" },
+    { label: "슬퍼하기", category: "purple" },
+    { label: "효율성", category: "mint" },
+    { label: "효능감", category: "mint" },
+    { label: "유능감", category: "mint" },
+    { label: "자유·자율성", category: "mint" },
+    { label: "공정함", category: "mint" },
+    { label: "명확함", category: "mint" },
+    { label: "선택", category: "mint" },
+    { label: "혼자만의 시간과 공간", category: "mint" },
+    { label: "자기표현", category: "mint" },
+    { label: "자기주도", category: "mint" },
+    { label: "책임감", category: "mint" },
+    { label: "정서적 안정", category: "pink" },
+    { label: "우정", category: "pink" },
+    { label: "공동체", category: "pink" },
+    { label: "이해", category: "pink" },
+    { label: "존중", category: "pink" },
+    { label: "상호존중", category: "pink" },
+    { label: "관심", category: "pink" },
+    { label: "소통", category: "pink" },
+    { label: "신뢰", category: "pink" },
+    { label: "협력", category: "pink" },
+    { label: "연결·친밀함", category: "pink" },
+    { label: "어울리기", category: "pink" },
+    { label: "인정", category: "pink" },
+    { label: "공감", category: "pink" },
+    { label: "포용", category: "pink" },
+    { label: "수용", category: "pink" },
+    { label: "위로", category: "pink" },
+    { label: "마음알아주기", category: "pink" },
+    { label: "소속감", category: "pink" },
+    { label: "도움·지지", category: "pink" },
+    { label: "나눔", category: "pink" },
+    { label: "배려", category: "pink" },
+    { label: "정서적 배려", category: "pink" },
+    { label: "보살핌", category: "pink" },
+    { label: "사랑", category: "pink" },
+    { label: "안정감", category: "pink" }
+  ];
 
   let activeCategory = "all";
   let activeNeedItem = null;
@@ -458,7 +536,7 @@
 
     const detail = (custom && custom.detail)
       ? custom.detail
-      : `'${item.label}'은(는) ${catLabel} 맥락에서 내면의 균형과 만족을 이끄는 핵심 욕구입니다. 이 욕구가 충족되면 마음이 한결 가벼워지고, 채워지지 않을 때는 관련 감정이 신호로 올라옵니다.`;
+      : `'${item.label}'은(는) ${catLabel} 맥락에서 내면의 균형과 만족을 이끄는 핵심 욕구입니다.`;
 
     const candidateMoods = (custom && Array.isArray(custom.moods) && custom.moods.length > 0)
       ? custom.moods
@@ -513,85 +591,14 @@
     }
   }
 
-  function buildNeedDetailModalDOM() {
-    if (document.getElementById(DETAIL_MODAL_ID)) return;
-
-    const backdrop = document.createElement("div");
-    backdrop.className = "modal-backdrop";
-    backdrop.id = DETAIL_MODAL_ID;
-    backdrop.addEventListener("click", (e) => {
-      if (e.target.id === DETAIL_MODAL_ID) {
-        window.closeNeedDetailModal();
-      }
-    });
-
-    backdrop.addEventListener("touchmove", (e) => {
-      const body = e.target.closest(".modal-body");
-      if (!body || body.scrollHeight <= body.clientHeight) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    backdrop.addEventListener("wheel", (e) => {
-      if (!e.target.closest(".modal-body")) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    backdrop.innerHTML = `
-      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="needDetailTitle">
-        <div class="modal-header">
-          <div>
-            <div class="modal-emotion-title" id="needDetailTitle">욕구 제목</div>
-            <div class="modal-emotion-sub" id="needDetailSub">카테고리</div>
-          </div>
-          <button type="button" class="modal-close-btn" onclick="closeNeedDetailModal()" aria-label="닫기">✕</button>
-        </div>
-        <div class="modal-body">
-          <div class="modal-block">
-            <div class="modal-block-title">간략한 설명</div>
-            <div class="modal-paragraph" id="needDetailSummary"></div>
-          </div>
-          <div class="modal-block">
-            <div class="modal-block-title">상세설명</div>
-            <div class="modal-paragraph" id="needDetailBody"></div>
-          </div>
-          <div class="modal-block">
-            <div class="modal-block-title">무드미터 감정 연결점</div>
-            <div class="need-mood-links" id="needDetailMoodLinks"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" onclick="closeNeedDetailModal()">닫기</button>
-          <button type="button" class="primary" id="needDetailApplyBtn">이해하기에 추가</button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(backdrop);
-
-    const headerEl = backdrop.querySelector(".modal-header");
-    const bodyEl = backdrop.querySelector(".modal-body");
-    if (headerEl && bodyEl) {
-      headerEl.addEventListener("click", (e) => {
-        if (e.target.closest(".modal-close-btn")) return;
-        bodyEl.scrollTo({ top: 0, behavior: "smooth" });
-      });
+  window.applyActiveNeedToUNote = function () {
+    if (activeNeedItem) {
+      applyNeedToUNote(activeNeedItem.label);
     }
-
-    const applyBtn = backdrop.querySelector("#needDetailApplyBtn");
-    if (applyBtn) {
-      applyBtn.addEventListener("click", () => {
-        if (activeNeedItem) {
-          applyNeedToUNote(activeNeedItem.label);
-        }
-      });
-    }
-  }
+  };
 
   window.openNeedDetailModal = function (item) {
     if (!item) return;
-    buildNeedDetailModalDOM();
     activeNeedItem = item;
     const info = buildNeedFullInfo(item);
 
@@ -679,70 +686,7 @@
     });
   }
 
-  function buildNeedsModalDOM() {
-    if (document.getElementById(MODAL_ID)) return;
-
-    const backdrop = document.createElement("div");
-    backdrop.className = "modal-backdrop";
-    backdrop.id = MODAL_ID;
-    backdrop.addEventListener("click", (e) => {
-      if (e.target.id === MODAL_ID) {
-        window.closeNeedsCardsModal();
-      }
-    });
-
-    backdrop.addEventListener("touchmove", (e) => {
-      const body = e.target.closest(".modal-body");
-      if (!body || body.scrollHeight <= body.clientHeight) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    backdrop.addEventListener("wheel", (e) => {
-      if (!e.target.closest(".modal-body")) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    backdrop.innerHTML = `
-      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="needsCardsModalTitle">
-        <div class="modal-header">
-          <div>
-            <div class="modal-emotion-title" id="needsCardsModalTitle">욕구카드 (75개)</div>
-            <div class="modal-emotion-sub" id="needsCardsSub">전체 · 75개 욕구</div>
-          </div>
-          <button type="button" class="modal-close-btn" onclick="closeNeedsCardsModal()" aria-label="닫기">✕</button>
-        </div>
-        <div class="modal-body">
-          <div class="modal-block">
-            <div class="modal-block-title">카테고리 필터</div>
-            <div class="needs-filter-bar" id="needsFilterTabs"></div>
-          </div>
-          <div class="modal-block">
-            <div class="modal-block-title">욕구 뱃지 목록</div>
-            <div class="needs-badge-grid" id="needsBadgeGrid"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="primary" onclick="closeNeedsCardsModal()">닫기</button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(backdrop);
-
-    const headerEl = backdrop.querySelector(".modal-header");
-    const bodyEl = backdrop.querySelector(".modal-body");
-    if (headerEl && bodyEl) {
-      headerEl.addEventListener("click", (e) => {
-        if (e.target.closest(".modal-close-btn")) return;
-        bodyEl.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-  }
-
   window.openNeedsCardsModal = function () {
-    buildNeedsModalDOM();
     renderNeedsModalContent();
     const modal = document.getElementById(MODAL_ID);
     if (modal) {
