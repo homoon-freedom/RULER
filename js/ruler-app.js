@@ -19,10 +19,85 @@ let inspectedRegStrategyIndex = -1;
 let returnModalIdOnTermClose = null;
 let guideRawTemplates = null;
 let glossaryExtraFieldsVisible = false;
+let selectedUNeeds = [];
 
 let activePickerTargetId = null;
 let pickerViewYear = 2026;
 let pickerViewMonth = 11;
+
+function getSelectedUNeeds() {
+  return Array.from(new Set((selectedUNeeds || []).map(s => String(s || "").trim()).filter(Boolean)));
+}
+
+function renderUNeedsBadges() {
+  const listEl = document.getElementById("uNeedsBadgeList");
+  const placeholderEl = document.getElementById("uNeedsPlaceholder");
+  if (!listEl) return;
+
+  const items = getSelectedUNeeds();
+  listEl.innerHTML = "";
+
+  if (placeholderEl) {
+    placeholderEl.style.display = items.length === 0 ? "block" : "none";
+  }
+
+  items.forEach(needLabel => {
+    const catClass = typeof window.getNeedCategoryClassByLabel === "function"
+      ? window.getNeedCategoryClassByLabel(needLabel)
+      : "need-cat-mint";
+
+    const chip = document.createElement("span");
+    chip.className = `u-need-chip ${catClass}`;
+    chip.title = `'${needLabel}' 욕구 설명 보기`;
+
+    const labelSpan = document.createElement("span");
+    labelSpan.textContent = needLabel;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "u-need-chip-remove";
+    removeBtn.textContent = "✕";
+    removeBtn.title = `'${needLabel}' 제거`;
+    removeBtn.setAttribute("aria-label", `'${needLabel}' 제거`);
+    removeBtn.onclick = (e) => {
+      e.stopPropagation();
+      removeNeedBadgeFromUnderstanding(needLabel);
+    };
+
+    chip.appendChild(labelSpan);
+    chip.appendChild(removeBtn);
+
+    chip.onclick = () => {
+      if (typeof window.openNeedDetailByName === "function") {
+        window.openNeedDetailByName(needLabel);
+      }
+    };
+
+    listEl.appendChild(chip);
+  });
+}
+
+window.addNeedBadgeToUnderstanding = function (needLabel) {
+  const clean = String(needLabel || "").trim();
+  if (!clean) return;
+  const current = getSelectedUNeeds();
+  if (!current.includes(clean)) {
+    current.push(clean);
+  }
+  selectedUNeeds = current;
+  renderUNeedsBadges();
+};
+
+function removeNeedBadgeFromUnderstanding(needLabel) {
+  const clean = String(needLabel || "").trim();
+  selectedUNeeds = getSelectedUNeeds().filter(item => item !== clean);
+  renderUNeedsBadges();
+}
+
+function setSelectedUNeeds(list = []) {
+  selectedUNeeds = Array.from(new Set((list || []).map(item => String(item || "").trim()).filter(Boolean)));
+  renderUNeedsBadges();
+}
 
 function captureGuideTemplatesOnce() {
   if (guideRawTemplates) return;
@@ -2096,6 +2171,8 @@ function resetFormAfterSave() {
   document.querySelectorAll("#bodySignals .chip").forEach(c => c.classList.remove("active"));
   document.querySelectorAll("#regStrategies .chip").forEach(c => c.classList.remove("active"));
 
+  setSelectedUNeeds([]);
+
   const rEl = document.getElementById("rNote");
   const uEl = document.getElementById("uNote");
   const eEl = document.getElementById("eNote");
@@ -2206,6 +2283,7 @@ function saveEntry() {
 
   const bodyNorm = normalizeUniqueParts(getActiveChips("bodySignals"), document.getElementById("rNote").value);
   const regNorm = normalizeUniqueParts(getActiveChips("regStrategies"), document.getElementById("regNote").value);
+  const uNeedsList = getSelectedUNeeds();
 
   if (editingRecordId !== null) {
     const idx = records.findIndex(item => item.id === editingRecordId);
@@ -2218,6 +2296,7 @@ function saveEntry() {
         bodySignals: bodyNorm.uniqueChips,
         rNote: bodyNorm.cleanNote,
         uNote: document.getElementById("uNote").value.trim(),
+        uNeeds: uNeedsList,
         lNote: lVal,
         eNote: document.getElementById("eNote").value.trim(),
         regStrategies: regNorm.uniqueChips,
@@ -2243,6 +2322,7 @@ function saveEntry() {
     bodySignals: bodyNorm.uniqueChips,
     rNote: bodyNorm.cleanNote,
     uNote: document.getElementById("uNote").value.trim(),
+    uNeeds: uNeedsList,
     lNote: lVal,
     eNote: document.getElementById("eNote").value.trim(),
     regStrategies: regNorm.uniqueChips,
@@ -2309,6 +2389,7 @@ function editEntry(id, e) {
 
   setActiveChips("bodySignals", resolvedBody.activeChips);
   setActiveChips("regStrategies", resolvedReg.activeChips);
+  setSelectedUNeeds(rec.uNeeds || []);
 
   const rEl = document.getElementById("rNote");
   const uEl = document.getElementById("uNote");
@@ -2347,12 +2428,21 @@ function formatDedupedLine(chips = [], noteText = "") {
   return unique.length > 0 ? unique.join(", ") : "-";
 }
 
+function formatUnderstandingLine(uNote = "", uNeeds = []) {
+  const parts = [];
+  if (String(uNote || "").trim()) parts.push(String(uNote).trim());
+  const cleanNeeds = Array.isArray(uNeeds) ? uNeeds.map(s => String(s || "").trim()).filter(Boolean) : [];
+  if (cleanNeeds.length > 0) parts.push(`욕구: ${cleanNeeds.join(", ")}`);
+  return parts.length > 0 ? parts.join(" · ") : "-";
+}
+
 function buildRecordItemElement(rec) {
   const div = document.createElement("div");
   div.className = "history-item";
   div.onclick = (e) => editEntry(rec.id, e);
 
   const bodyTxt = formatDedupedLine(rec.bodySignals || [], rec.rNote || "");
+  const uTxt = formatUnderstandingLine(rec.uNote || "", rec.uNeeds || []);
   const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
   const regTxt = formatDedupedLine(rec.regStrategies || [], rec.regNote || "");
   const eTxt = rec.emotion.energy > 0 ? `+${rec.emotion.energy}` : `${rec.emotion.energy}`;
@@ -2373,7 +2463,7 @@ function buildRecordItemElement(rec) {
     </div>
     <div class="history-body">
       <div><strong>[R]</strong> ${escapeHTML(bodyTxt)}</div>
-      <div><strong>[U]</strong> ${escapeHTML(rec.uNote || "-")}</div>
+      <div><strong>[U]</strong> ${escapeHTML(uTxt)}</div>
       <div><strong>[L]</strong> ${escapeHTML(labelTxt)}</div>
       <div><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
       <div><strong>[R]</strong> ${escapeHTML(regTxt)}</div>
@@ -2646,5 +2736,6 @@ applyGlossaryBadgesToGuideModal();
 initAutoExpandFields();
 initModalHeaderScrollToTop();
 initModalScrollLock();
+renderUNeedsBadges();
 
 requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
