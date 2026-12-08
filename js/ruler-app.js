@@ -1169,8 +1169,11 @@ function autoResizeField(el) {
   if (!el) return;
   if (el.tagName === "TEXTAREA") {
     const minH = el.id === "rNote" ? 40 : 50;
-    el.style.height = "auto";
-    el.style.height = `${Math.max(minH, el.scrollHeight)}px`;
+    const prevH = parseFloat(el.style.height) || 0;
+    const neededH = Math.max(minH, el.scrollHeight);
+    if (neededH > prevH || prevH === 0) {
+      el.style.height = `${neededH}px`;
+    }
   } else if (el.tagName === "INPUT" && el.type === "text") {
     const computed = getComputedStyle(el);
     const padX = (parseFloat(computed.paddingLeft) || 0) + (parseFloat(computed.paddingRight) || 0);
@@ -2101,6 +2104,7 @@ function resetFormAfterSave() {
   [rEl, uEl, eEl, regEl].forEach(el => {
     if (el) {
       el.value = "";
+      el.style.height = "";
       autoResizeField(el);
     }
   });
@@ -2169,6 +2173,7 @@ function updateRecordEditUI() {
 function cancelEditRecord() {
   editingRecordId = null;
   updateRecordEditUI();
+  resetFormAfterSave();
   showToast("기록 수정을 취소했습니다.");
 }
 
@@ -2317,7 +2322,12 @@ function editEntry(id, e) {
   regEl.value = resolvedReg.cleanNote;
 
   updateLabelingBadge(finalLabel, rec.emotion.bg, rec.emotion.color);
-  [rEl, uEl, eEl, regEl].forEach(autoResizeField);
+  [rEl, uEl, eEl, regEl].forEach(el => {
+    if (el) {
+      el.style.height = "";
+      autoResizeField(el);
+    }
+  });
 
   requestAnimationFrame(() => {
     scrollToRulerCardStart();
