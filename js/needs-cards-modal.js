@@ -951,7 +951,7 @@
     window.closeNeedDetailModal();
     window.closeNeedsCardsModal();
     if (typeof window.showToast === "function") {
-      window.showToast(`욕구 '${needLabel}' 뱃지를 이해하기 입력창에 추가했습니다.`);
+      window.showToast(`욕구 '${needLabel}' 뱃지를 추가했습니다.`);
     }
   }
 
@@ -1010,13 +1010,6 @@
       if (modalBody) modalBody.scrollTop = 0;
     }
     syncBodyLock();
-  };
-
-  window.openNeedDetailByName = function (needLabel) {
-    const item = findNeedItemByLabel(needLabel);
-    if (item) {
-      window.openNeedDetailModal(item);
-    }
   };
 
   window.closeNeedDetailModal = function () {
