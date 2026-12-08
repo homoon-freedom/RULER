@@ -2321,6 +2321,9 @@ function editEntry(id, e) {
   eEl.value = rec.eNote || "";
   regEl.value = resolvedReg.cleanNote;
 
+  syncSelectedChipsToNote("bodySignals", "rNote");
+  syncSelectedChipsToNote("regStrategies", "regNote");
+
   updateLabelingBadge(finalLabel, rec.emotion.bg, rec.emotion.color);
   [rEl, uEl, eEl, regEl].forEach(el => {
     if (el) {
