@@ -91,46 +91,28 @@ function buildEmotionProfile(r, c) {
       quadShort: style.quadShort,
       intensityLevel: style.intensityLevel,
       categoryType: specific.type,
-      categoryDesc: `${axisDetail}\n${qBase.groupTitle}에 속하며, 활력(${style.energyScore})과 쾌적함(${style.pleasantScore})의 조합이 ‘${item.ko}’만의 고유한 정서 결을 만듭니다.`,
-      quoteText: specific.quote,
-      quoteCite: specific.cite,
-      meaning: `‘${item.ko}(${item.en})’은(는) ${specific.meaning}`,
-      cognitive: `인지·행동 결과: ${specific.cognitive}`,
+      categoryDesc: `${axisDetail}\n${qBase.groupTitle}에 속하며, 활력 ${eTxt}과 쾌적함 ${pTxt}의 균형이 ‘${item.ko}’의 결을 만듭니다.`,
+      meaning: specific.meaning,
+      cognitive: `인지·행동 특징: ${specific.cognitive}`,
       trapAndTip: `유의점 & 팁: ${specific.trapAndTip}`,
       body5: specific.body5,
       reg5: specific.reg5
     };
   }
 
-  const energyWord = style.energyScore >= 3 ? "높은 각성 에너지"
-    : style.energyScore >= 1 ? "살아 있는 에너지"
-    : style.energyScore <= -3 ? "낮아진 각성 에너지"
-    : "차분한 에너지";
+  const energyWord = style.energyScore >= 3 ? "높은 활력"
+    : style.energyScore >= 1 ? "살아 있는 활력"
+    : style.energyScore <= -3 ? "낮아진 활력"
+    : "차분한 활력";
 
-  const pleasantWord = style.pleasantScore >= 3 ? "뚜렷한 유쾌함·편안함"
-    : style.pleasantScore >= 1 ? "긍정적·안정적 톤"
-    : style.pleasantScore <= -3 ? "짙은 불쾌감·무거움"
-    : "불편함·긴장 톤";
+  const pleasantWord = style.pleasantScore >= 3 ? "뚜렷한 쾌적함"
+    : style.pleasantScore >= 1 ? "긍정적인 쾌적함"
+    : style.pleasantScore <= -3 ? "짙은 불쾌감"
+    : "불편한 기분";
 
-  const meaning = `‘${item.ko}(${item.en})’은(는) ${energyWord}와 ${pleasantWord}가 맞물린 상태로, ${qBase.meaningSuffix} ‘${item.ko}’ 특유의 맥락과 강도를 지닌 세밀한 정서입니다.`;
-  const cognitive = `인지·행동 결과: ${qBase.cognitiveBase} ‘${item.ko}’ 상태에서는 이러한 인지적 기울기가 실제 말투·속도·선택에 반영되기 쉬우므로 한 번 더 점검하는 것이 좋습니다.`;
-  const trapAndTip = `유의점 & 팁: ${qBase.tipBase} ‘${item.ko}’라는 이름을 붙인 것만으로도 감정의 윤곽이 또렷해지니, 지금 상황에 맞는 조절 행동을 차분히 이어가 보세요.`;
-
-  const body5 = [
-    `${item.ko} 감정에 따른 신체 신호 1`,
-    qBase.bodyDefault[0],
-    qBase.bodyDefault[1],
-    qBase.bodyDefault[2],
-    qBase.bodyDefault[3]
-  ];
-
-  const reg5 = [
-    `${item.ko} 상태 맞춤 조절 1`,
-    qBase.regDefault[0],
-    qBase.regDefault[1],
-    qBase.regDefault[2],
-    qBase.regDefault[3]
-  ];
+  const meaning = `‘${item.ko}(${item.en})’은(는) ${energyWord}과 ${pleasantWord}이 함께 나타나는 상태로, ${qBase.meaningSuffix}`;
+  const cognitive = `인지·행동 특징: ${qBase.cognitiveBase}`;
+  const trapAndTip = `유의점 & 팁: ${qBase.tipBase}`;
 
   return {
     ko: item.ko,
@@ -143,14 +125,12 @@ function buildEmotionProfile(r, c) {
     quadShort: style.quadShort,
     intensityLevel: style.intensityLevel,
     categoryType: `${qBase.groupTitle} · ${style.intensityLevel}`,
-    categoryDesc: `${axisDetail}\n${qBase.label} 안에서 ${energyWord}와 ${pleasantWord}가 교차하는 지점입니다.`,
-    quoteText: qBase.quote,
-    quoteCite: qBase.cite,
+    categoryDesc: `${axisDetail}\n${qBase.label} 안에서 ${energyWord}과 ${pleasantWord}이 만나는 자리입니다.`,
     meaning,
     cognitive,
     trapAndTip,
-    body5,
-    reg5
+    body5: qBase.bodyDefault,
+    reg5: qBase.regDefault
   };
 }
 
@@ -162,76 +142,40 @@ function buildEmotionStepExample(stepKey, profile) {
     return SPECIFIC_STEP_EXAMPLES[ko][stepKey];
   }
 
-  const bodySignal = (profile.body5[1] || profile.body5[0] || "호흡과 근육 긴장 변화").replace(/\.$/, "");
-  const regAction = (profile.reg5[1] || profile.reg5[0] || "잠시 호흡을 고르며 한 박자 멈추기").replace(/\.$/, "");
+  const bodySignal = (profile.body5[0] || "호흡과 근육 긴장 변화").replace(/\.$/, "");
+  const regAction = (profile.reg5[0] || "잠시 호흡을 고르며 한 박자 멈추기").replace(/\.$/, "");
 
   if (stepKey === "R1") {
-    if (profile.quadKey === "red") {
-      return {
-        example: `“대화 도중 갑자기 ${bodySignal} 느낌이 올라온 걸 알아차렸다. 지금 내 몸이 ‘${ko}(${en})’ 상태의 긴장 경보를 보내고 있구나.”`,
-        caution: `‘${ko}’ 감정이 올라올 때 몸의 긴장 신호를 무시한 채 곧바로 말로 맞받아치면 후회할 반응이 나오기 쉬우니 신체 감각부터 먼저 살피세요.`
-      };
-    }
-    if (profile.quadKey === "yellow") {
-      return {
-        example: `“새로운 제안을 듣는 순간 ${bodySignal} 반응이 나타나며 활력이 확 올라왔다. 지금 내 몸이 ‘${ko}(${en})’ 에너지로 움직이고 있구나.”`,
-        caution: `‘${ko}’의 높은 에너지가 들뜸이나 과속으로 번져 호흡이 가빠지거나 무리한 일정을 잡게 되지 않도록 페이스를 함께 살피세요.`
-      };
-    }
-    if (profile.quadKey === "blue") {
-      return {
-        example: `“메시지를 확인한 뒤 ${bodySignal} 느낌이 들면서 기운이 훅 가라앉았다. 지금 내 몸이 ‘${ko}(${en})’ 신호로 쉼과 돌봄을 요청하고 있구나.”`,
-        caution: `‘${ko}’ 상태에서 무거워진 몸의 감각을 ‘내가 의지가 약해서’라고 비난하지 말고, 수면 부족이나 누적 피로가 겹쳤는지 먼저 확인하세요.`
-      };
-    }
     return {
-      example: `“잠시 일손을 멈추고 숨을 내쉬자 ${bodySignal} 느낌이 또렷해졌다. 지금 내 몸과 마음이 ‘${ko}(${en})’ 균형에 머물러 있구나.”`,
-      caution: `‘${ko}’의 편안한 상태에 머물 때도 작은 피로나 미뤄 둔 우선순위가 있는지 몸과 마음의 신호를 가볍게 점검해 보세요.`
+      example: `“지금 ‘${bodySignal}’ 반응이 느껴진다. 내 몸과 마음에 ‘${ko}(${en})’ 감정이 올라오고 있음을 알아차렸다.”`,
+      caution: `‘${ko}’ 감정이 나타날 때 몸의 신호를 지나치지 말고 지금의 긴장이나 에너지 상태를 차분히 짚어 보세요.`
     };
   }
 
   if (stepKey === "U") {
-    if (profile.quadKey === "red") {
-      return {
-        example: `“예고 없는 일정 변경 통보에 마음이 급격히 ‘${ko}(${en})’ 상태로 치달았지만, 상대가 나를 배려하지 않으려 했다는 생각은 아직 확인되지 않은 추측일 수 있다.”`,
-        caution: `‘${ko}’ 감정이 강할 때는 귀인편향으로 상대의 의도를 적대적으로 단정하기 쉬우니, 내가 본 사실과 머릿속 해석을 반드시 나누어 적으세요.`
-      };
-    }
-    if (profile.quadKey === "yellow") {
-      return {
-        example: `“준비해 온 기획이 좋은 반응을 얻어 ‘${ko}(${en})’ 감정이 커졌지만, 순조로운 분위기 때문에 일정 리스크나 세부 조건을 놓치고 있지는 않은지 점검해 보자.”`,
-        caution: `‘${ko}’ 상태의 낙관과 기대감에 휩쓸려 상대의 부담이나 현실적인 제약을 과소평가하지 않도록 맥락을 한 번 더 확인하세요.`
-      };
-    }
-    if (profile.quadKey === "blue") {
-      return {
-        example: `“기대했던 결과와 달라 마음이 ‘${ko}(${en})’ 쪽으로 가라앉았지만, 오늘의 피로감이 겹쳐 상황 전체를 실제보다 더 어둡게 해석하고 있는 건 아닌지 돌아보자.”`,
-        caution: `‘${ko}’ 상태에서는 부수적 기분이 자기 비난이나 체념으로 번지기 쉬우니, 지금 사건의 사실 범위와 내면의 욕구를 차분히 구분하세요.`
-      };
-    }
     return {
-      example: `“업무 마무리를 제시간에 끝내고 여유를 확보한 덕분에 ‘${ko}(${en})’ 마음이 유지되고 있으며, 이 안정감이 주변 대화를 부드럽게 이끌고 있다.”`,
-      caution: `‘${ko}’ 상태일 때도 ‘아무 문제 없다’며 중요한 갈등이나 미해결 과제를 덮어 두기만 하지는 않았는지 균형 있게 살피세요.`
+      example: `“최근 겪은 일과 내 컨디션이 맞물려 ‘${ko}(${en})’ 감정이 생겼지만, 단정적인 생각으로 번지지 않도록 실제 사실과 내 해석을 나누어 보자.”`,
+      caution: `‘${ko}’ 감정이 있을 때는 상황의 한쪽 면만 크게 보이기 쉬우니 원인과 배경을 차분히 살펴보세요.`
     };
   }
 
   if (stepKey === "L") {
     return {
-      example: `“그냥 ‘기분이 묘하다’고 뭉뚱그리지 않고, 활력 ${profile.eTxt}·쾌적함 ${profile.pTxt} 자리의 ‘${ko}(${en})’라고 정확히 이름 붙여 보니 마음의 윤곽이 선명해졌다.”`,
-      caution: `‘${ko}’와 비슷한 인접 감정들과 비교해 보며, 지금 내가 겪는 미묘한 결 차이를 가장 잘 담아내는 단어를 선택하세요.`
+      example: `“지금의 느낌을 막연하게 넘기지 않고 활력 ${profile.eTxt}·쾌적함 ${profile.pTxt} 자리의 ‘${ko}(${en})’라고 정확히 이름 붙였다.”`,
+      caution: `‘${ko}’와 비슷한 주변 감정들과 비교해 보며 지금의 결에 가장 알맞은 단어를 선택해 보세요.`
     };
   }
 
   if (stepKey === "E") {
     return {
-      example: `“지금 내가 조금 ‘${ko}(${en})’ 상태라 생각을 정리할 시간이 잠깐 필요해. 10분 뒤에 핵심부터 차분히 이야기해 보자.”`,
-      caution: `‘${ko}’ 감정을 표현할 때 ‘너 때문이야’라는 비난이나 갑작스러운 침묵으로 흐르지 않도록, 내 상태와 바람을 ‘나(I)’ 중심 언어로 전하세요.`
+      example: `“지금 내가 ‘${ko}(${en})’ 상태라 잠시 숨을 고른 뒤, 내 마음과 바라는 점을 차분한 말로 전하고 싶다.”`,
+      caution: `‘${ko}’ 감정을 전할 때 상대에게 상처나 방어를 부르기보다, 내 상태와 원하는 바를 분명히 표현해 보세요.`
     };
   }
 
   return {
-    example: `“‘${ko}(${en})’ 상태가 길어지지 않도록 자리에서 잠시 숨을 고르며 ‘${regAction}’을(를) 실행하고, 오늘 내가 선택할 다음 행동 한 가지를 정했다.”`,
-    caution: `‘${ko}’ 감정을 억지로 누르거나 외면하기만 하지 말고, 지금의 활력과 쾌적함 수준에 맞는 작고 구체적인 조절 행동 하나를 바로 실천해 보세요.`
+    example: `“‘${ko}(${en})’ 상태에서 균형을 잡기 위해 ‘${regAction}’을(를) 해 보며 지금 할 수 있는 작은 행동을 선택했다.”`,
+    caution: `‘${ko}’ 감정을 억지로 누르거나 외면하기보다, 지금의 상태에 맞는 현실적인 조절 행동을 하나씩 해 보세요.`
   };
 }
 
@@ -336,7 +280,7 @@ function openGlossaryTermDetailModal(termId, returnModalId = null) {
   returnModalIdOnTermClose = returnModalId || null;
 
   document.getElementById("glossaryTermModalTitle").textContent = item.term;
-  document.getElementById("glossaryTermModalSub").textContent = item.sub || "《감정의 발견》 용어 노트";
+  document.getElementById("glossaryTermModalSub").textContent = item.sub || "용어 노트";
   document.getElementById("glossaryTermSummaryText").innerHTML = escapeHTML(item.desc || "").replace(/\n/g, "<br>");
 
   const detailStr = (item.detail && item.detail.trim())
@@ -388,7 +332,7 @@ function getRegStrategyDescription(label, emotionKo = "") {
     return DEFAULT_REG_STRATEGY_DESCRIPTIONS[label];
   }
   const emPrefix = emotionKo ? `‘${emotionKo}’ 상태에서 ` : "";
-  return `${emPrefix}‘${label}’ 행동을 선택해 지금 내 몸과 마음의 활력·쾌적함 균형을 조율하는 조절 전략입니다.`;
+  return `${emPrefix}‘${label}’ 행동을 선택해 지금의 활력과 기분의 균형을 조율하는 조절 방법입니다.`;
 }
 
 function setRegStrategyDescription(label, descText, emotionKo = "") {
@@ -1511,7 +1455,7 @@ function importGlossaryJSON(event) {
       incoming.forEach((rawItem, idx) => {
         if (!rawItem || !rawItem.term) return;
         const term = String(rawItem.term).trim();
-        const sub = rawItem.sub ? String(rawItem.sub).trim() : "《감정의 발견》 노트";
+        const sub = rawItem.sub ? String(rawItem.sub).trim() : "용어 노트";
         const desc = rawItem.desc ? String(rawItem.desc).trim() : (rawItem.detail ? String(rawItem.detail).trim() : "");
         const detail = rawItem.detail ? String(rawItem.detail).trim() : "";
 
@@ -1622,7 +1566,7 @@ function saveGlossaryItem() {
     items.unshift({
       id: newId,
       term,
-      sub: sub || "《감정의 발견》 노트",
+      sub: sub || "용어 노트",
       desc: finalDesc,
       detail
     });
@@ -1876,8 +1820,11 @@ function openEmotionModal(r, c) {
   `;
   document.getElementById("modalCategoryDesc").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.categoryDesc, "emotionModal")}</p>`;
 
-  document.getElementById("modalBookQuoteText").innerHTML = linkGlossaryTermsInHTML(info.quoteText, "emotionModal");
-  document.getElementById("modalBookQuoteCite").textContent = info.quoteCite;
+  const quoteBlock = document.querySelector("#emotionModal .book-quote");
+  if (quoteBlock) {
+    quoteBlock.style.display = "none";
+  }
+
   document.getElementById("modalEmotionMeaning").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.meaning, "emotionModal")}</p>`;
   document.getElementById("modalCognitiveEffect").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.cognitive, "emotionModal")}</p>`;
   document.getElementById("modalTrapAndTip").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.trapAndTip, "emotionModal")}</p>`;
