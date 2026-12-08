@@ -2123,6 +2123,31 @@ function setActiveChips(id, vals = []) {
   });
 }
 
+function resolveChipsAndNoteForEdit(chipContainerId, savedChips = [], savedNote = "") {
+  const availableChipLabels = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`))
+    .map(el => getChipLabelText(el));
+  const availableSet = new Set(availableChipLabels);
+
+  const noteParts = String(savedNote || "")
+    .split(",")
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const combinedCandidates = Array.from(new Set([
+    ...(Array.isArray(savedChips) ? savedChips.map(s => String(s).trim()).filter(Boolean) : []),
+    ...noteParts
+  ]));
+
+  const matchedChips = combinedCandidates.filter(item => availableSet.has(item));
+  const matchedSet = new Set(matchedChips);
+  const remainingNoteParts = combinedCandidates.filter(item => !matchedSet.has(item));
+
+  return {
+    activeChips: matchedChips,
+    cleanNote: remainingNoteParts.join(", ")
+  };
+}
+
 function loadRecords() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -2238,6 +2263,29 @@ function deleteEntry(id, e) {
   showToast("기록을 삭제했습니다.");
 }
 
+function scrollToRulerCardStart() {
+  const rulerCard = document.querySelector(".ruler-card");
+  const rightPane = document.getElementById("rightScrollPane");
+
+  if (rightPane && window.innerWidth >= 768) {
+    if (rulerCard) {
+      const targetTop = Math.max(0, rulerCard.offsetTop - rightPane.offsetTop - 4);
+      rightPane.scrollTo({ top: targetTop, behavior: "smooth" });
+    } else {
+      rightPane.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    return;
+  }
+
+  if (rulerCard) {
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 54;
+    const y = rulerCard.getBoundingClientRect().top + window.scrollY - headerH - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
 function editEntry(id, e) {
   if (e) e.stopPropagation();
   const rec = loadRecords().find(item => item.id === id);
@@ -2249,33 +2297,31 @@ function editEntry(id, e) {
 
   syncFixedTodayBadge();
   document.getElementById("entryTimeSlot").value = rec.timeSlot;
-  applyCoordinates(rec.emotion.r, rec.emotion.c, { alignY: true, alignX: true });
-  setActiveChips("bodySignals", rec.bodySignals || []);
+  applyCoordinates(rec.emotion.r, rec.emotion.c, { alignY: false, alignX: false });
+
+  const resolvedBody = resolveChipsAndNoteForEdit("bodySignals", rec.bodySignals || [], rec.rNote || "");
+  const resolvedReg = resolveChipsAndNoteForEdit("regStrategies", rec.regStrategies || [], rec.regNote || "");
+
+  setActiveChips("bodySignals", resolvedBody.activeChips);
+  setActiveChips("regStrategies", resolvedReg.activeChips);
 
   const rEl = document.getElementById("rNote");
   const uEl = document.getElementById("uNote");
   const eEl = document.getElementById("eNote");
   const regEl = document.getElementById("regNote");
 
-  const bodyNorm = normalizeUniqueParts(rec.bodySignals || [], rec.rNote || "");
-  const regNorm = normalizeUniqueParts(rec.regStrategies || [], rec.regNote || "");
-
   const finalLabel = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
-  rEl.value = bodyNorm.cleanNote;
+  rEl.value = resolvedBody.cleanNote;
   uEl.value = rec.uNote || "";
   eEl.value = rec.eNote || "";
-  setActiveChips("regStrategies", rec.regStrategies || []);
-  regEl.value = regNorm.cleanNote;
+  regEl.value = resolvedReg.cleanNote;
 
   updateLabelingBadge(finalLabel, rec.emotion.bg, rec.emotion.color);
   [rEl, uEl, eEl, regEl].forEach(autoResizeField);
 
-  const rightPane = document.getElementById("rightScrollPane");
-  if (rightPane && window.innerWidth >= 768) {
-    rightPane.scrollTo({ top: 0, behavior: "smooth" });
-  } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  requestAnimationFrame(() => {
+    scrollToRulerCardStart();
+  });
   showToast("수정할 기록을 불러왔습니다.");
 }
 
