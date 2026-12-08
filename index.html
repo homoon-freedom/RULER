@@ -1,776 +1,1706 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>무드 미터 & RULER (모바일 · 태블릿)</title>
-  <link rel="stylesheet" href="css/ruler-style.css" />
-</head>
-<body>
-
-  <header>
-    <div class="brand">
-      <div class="brand-dots">
-        <span style="background:#dc2626"></span>
-        <span style="background:#eab308"></span>
-        <span style="background:#2563eb"></span>
-        <span style="background:#16a34a"></span>
-      </div>
-      <span>무드 미터 & RULER</span>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="icon-btn" onclick="openGlossaryModal()" title="감정의 발견 용어 & 설명 노트" aria-label="감정의 발견 용어 노트">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        </svg>
-      </button>
-      <button type="button" class="icon-btn" onclick="openRecordListModal()" title="저장된 RULER 목록 보기" aria-label="저장된 목록 보기">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="8" y1="6" x2="21" y2="6"></line>
-          <line x1="8" y1="12" x2="21" y2="12"></line>
-          <line x1="8" y1="18" x2="21" y2="18"></line>
-          <circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none"></circle>
-          <circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
-          <circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"></circle>
-        </svg>
-      </button>
-      <button type="button" class="icon-btn" onclick="openGuideModal('book')" title="도움말·책 요약·사용법" aria-label="도움말">?</button>
-      <button type="button" class="icon-btn save-icon" onclick="saveEntry()" title="기록 저장" aria-label="저장">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-          <polyline points="17 21 17 13 7 13 7 21"></polyline>
-          <polyline points="7 3 7 8 15 8"></polyline>
-        </svg>
-      </button>
-      <button type="button" class="icon-btn" onclick="openSettingsModal()" title="설정(백업·복원)" aria-label="설정">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <main class="mobile-wrap">
-    <div class="left-scroll-pane" id="leftScrollPane">
-      <section class="card meter-card">
-        <div class="section-title" style="position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <span>무드 미터(활력 · 쾌적함)</span>
-          <span style="position:absolute; left:calc(50% + 72px); top:50%; transform:translate(-50%, -50%); display:inline-flex; align-items:center; padding:4px 12px; border-radius:999px; background:#dcfce7; color:#15803d; border:1px solid #86efac; font-size:0.86rem; font-weight:800; line-height:1.25; white-space:nowrap;">“지금 기분이 어때?”</span>
-        </div>
-
-        <div class="meter-main-row">
-          <div class="y-axis-vertical-caption">
-            <span>높음</span>
-            <span>활력</span>
-            <span>낮음</span>
-          </div>
-
-          <div class="y-score-col" id="yScoreCol"></div>
-
-          <div class="mood-viewport" id="moodViewport">
-            <div class="mood-grid" id="moodGrid"></div>
-          </div>
-        </div>
-
-        <div class="x-bottom-area">
-          <div class="x-score-bar" id="xScoreBar"></div>
-          <div class="x-axis-caption">
-            <span>낮음</span>
-            <span>쾌적함</span>
-            <span>높음</span>
-          </div>
-        </div>
-
-        <div class="selected-banner">
-          <span class="selected-banner-label">선택된 감정 (L: 명명하기)</span>
-          <div class="selected-badge" id="selectedBadge">점수 또는 칸을 선택하세요</div>
-        </div>
-      </section>
-
-      <section class="card history-card">
-        <div class="section-title">
-          <span>저장된 RULER 기록 (<span id="recordCount">0</span>건)</span>
-        </div>
-        <div class="history-filter-row">
-          <div class="date-nav-bar">
-            <button type="button" class="date-nav-btn" onclick="stepDate('filterDate', -1)" title="전날" aria-label="전날">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="14.5 6.5 9 12 14.5 17.5"></polyline>
-              </svg>
-            </button>
-            <input type="hidden" id="filterDate" />
-            <button type="button" class="cal-trigger-btn" id="filterDateBtn" onclick="openCalendarPicker('filterDate')"></button>
-            <button type="button" class="date-nav-btn" onclick="stepDate('filterDate', 1)" title="다음날" aria-label="다음날">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9.5 6.5 15 12 9.5 17.5"></polyline>
-              </svg>
-            </button>
-            <button type="button" class="today-icon-btn" onclick="setTodayDate('filterDate')" title="오늘" aria-label="오늘">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div class="history-list" id="historyList"></div>
-      </section>
-    </div>
-
-    <div class="right-scroll-pane" id="rightScrollPane">
-      <section class="card ruler-card">
-        <div class="section-title">
-          <span>RULER 감정 이해 및 조절</span>
-        </div>
-        <p class="section-sub">감정을 <strong>인식 → 이해 → 명명 → 표현 → 조절</strong> 순서로 정리해 보세요.</p>
-
-        <div class="ruler-form">
-          <div class="date-bar">
-            <div class="date-nav-bar">
-              <input type="hidden" id="entryDate" />
-              <div class="today-fixed-badge" id="entryDateFixedBadge" aria-label="오늘 날짜 고정 표시"></div>
-            </div>
-            <div style="display:flex; gap:5px; align-items:center;">
-              <select id="entryTimeSlot">
-                <option value="아침 체크인">아침 체크인</option>
-                <option value="오후 체크인">오후 체크인</option>
-                <option value="저녁 돌아보기">저녁 돌아보기</option>
-                <option value="감정 흔들릴 때">감정 흔들릴 때</option>
-              </select>
-              <button type="button" id="cancelEditRecordBtn" class="mini-icon-btn" style="display:none;" onclick="cancelEditRecord()" title="수정 취소" aria-label="수정 취소">✕</button>
-            </div>
-          </div>
-
-          <div id="recordEditNotice" class="edit-mode-badge" style="display:none;">
-            <span>선택한 기록을 수정 중입니다. 상단 저장 아이콘을 누르면 반영됩니다.</span>
-          </div>
-
-          <div class="ruler-step">
-            <div class="step-header">
-              <div class="step-title-left">
-                <span class="step-letter">R</span>
-                <span class="step-title">인식하기 (Recognizing)</span>
-              </div>
-              <div class="step-header-actions">
-                <button type="button" class="step-plus-btn" onclick="openChipManagerModal('body')" title="몸의 상태 버튼 추가·수정·삭제" aria-label="몸의 상태 버튼 관리">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
-                    <line x1="12" y1="8" x2="12" y2="16"></line>
-                    <line x1="8" y1="12" x2="16" y2="12"></line>
-                  </svg>
-                </button>
-                <button type="button" class="step-help-btn" onclick="openRulerStepModal('R1')" title="인식하기 상세 설명" aria-label="인식하기 상세 설명">?</button>
-              </div>
-            </div>
-            <p class="step-guide" id="rGuideText"></p>
-            <div class="chip-group" id="bodySignals"></div>
-            <textarea id="rNote" class="auto-expand" rows="1" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)"></textarea>
-          </div>
-
-          <div class="ruler-step">
-            <div class="step-header">
-              <div class="step-title-left">
-                <span class="step-letter">U</span>
-                <span class="step-title">이해하기 (Understanding)</span>
-              </div>
-              <div class="step-header-actions">
-                <button type="button" class="step-list-btn" onclick="openNeedsCardsModal()" title="75개 욕구카드 보기" aria-label="75개 욕구카드 보기">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="8" y1="6" x2="21" y2="6"></line>
-                    <line x1="8" y1="12" x2="21" y2="12"></line>
-                    <line x1="8" y1="18" x2="21" y2="18"></line>
-                    <circle cx="4" cy="6" r="1.6" fill="currentColor" stroke="none"></circle>
-                    <circle cx="4" cy="12" r="1.6" fill="currentColor" stroke="none"></circle>
-                    <circle cx="4" cy="18" r="1.6" fill="currentColor" stroke="none"></circle>
-                  </svg>
-                </button>
-                <button type="button" class="step-help-btn" onclick="openRulerStepModal('U')" title="이해하기 상세 설명" aria-label="이해하기 상세 설명">?</button>
-              </div>
-            </div>
-            <p class="step-guide">원인과 생각·행동 결과를 점검해 보세요.</p>
-            <textarea id="uNote" class="auto-expand" rows="2" placeholder="무엇 때문에 이 감정이 생겼고, 어떤 생각·행동으로 이어지려 하나요?"></textarea>
-          </div>
-
-          <div class="ruler-step">
-            <div class="step-header">
-              <div class="step-title-left">
-                <span class="step-letter">L</span>
-                <span class="step-title">이름 붙이기 (Labeling)</span>
-              </div>
-              <button type="button" class="step-help-btn" onclick="openRulerStepModal('L')" title="이름 붙이기 상세 설명" aria-label="이름 붙이기 상세 설명">?</button>
-            </div>
-            <div class="labeling-badge-row">
-              <span id="lEmotionBadge" class="labeling-emotion-badge" onclick="openLabeledEmotionModal()" title="감정 상세 보기">감정을 선택하세요</span>
-            </div>
-          </div>
-
-          <div class="ruler-step">
-            <div class="step-header">
-              <div class="step-title-left">
-                <span class="step-letter">E</span>
-                <span class="step-title">표현하기 (Expressing)</span>
-              </div>
-              <button type="button" class="step-help-btn" onclick="openRulerStepModal('E')" title="표현하기 상세 설명" aria-label="표현하기 상세 설명">?</button>
-            </div>
-            <p class="step-guide">안전하고 명확하게 전달할 말을 적어 보세요.</p>
-            <textarea id="eNote" class="auto-expand" rows="2" placeholder="예: '지금 마음이 조금 긴장되는데, 핵심부터 차분히 이야기해 보자.'"></textarea>
-          </div>
-
-          <div class="ruler-step">
-            <div class="step-header">
-              <div class="step-title-left">
-                <span class="step-letter">R</span>
-                <span class="step-title">조절하기 (Regulating)</span>
-              </div>
-              <div class="step-header-actions">
-                <button type="button" class="step-plus-btn" onclick="openChipManagerModal('reg')" title="조절하기 버튼 추가·수정·삭제" aria-label="조절하기 버튼 관리">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
-                    <line x1="12" y1="8" x2="12" y2="16"></line>
-                    <line x1="8" y1="12" x2="16" y2="12"></line>
-                  </svg>
-                </button>
-                <button type="button" class="step-help-btn" onclick="openRulerStepModal('R2')" title="조절하기 상세 설명" aria-label="조절하기 상세 설명">?</button>
-              </div>
-            </div>
-            <p class="step-guide" id="regGuideText"></p>
-            <div class="chip-group" id="regStrategies"></div>
-            <textarea id="regNote" class="auto-expand" rows="2" placeholder="목표 감정 또는 조절 행동 메모"></textarea>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <div class="modal-backdrop" id="chipManagerModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="chipManagerModalTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="chipManagerModalTitle">몸의 상태 버튼 관리</div>
-          <div class="modal-emotion-sub" id="chipManagerModalSub">선택한 감정의 버튼을 추가 · 수정 · 삭제합니다</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeChipManagerModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block">
-          <div class="modal-block-title" style="justify-content:space-between;">
-            <span id="chipFormHeading">새 버튼 추가</span>
-            <div id="chipImportActions" style="display:none; gap:5px; align-items:center;">
-              <button type="button" class="mini-icon-btn" onclick="pasteRegStrategyFromClipboard()" title="클립보드에서 JSON 붙여넣기" aria-label="클립보드에서 JSON 붙여넣기">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                </svg>
-              </button>
-              <button type="button" class="mini-icon-btn" onclick="document.getElementById('importRegStrategyFile').click()" title="JSON 파일 불러오기" aria-label="JSON 파일 불러오기">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-              </button>
-              <input type="file" id="importRegStrategyFile" accept=".json" style="display:none" onchange="importRegStrategyJSON(event)" />
-            </div>
-          </div>
-
-          <div style="display:flex; flex-direction:column; gap:7px;">
-            <input type="hidden" id="chipEditIndex" value="-1" />
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="text" id="chipLabelInput" class="auto-expand" placeholder="버튼 문구 또는 JSON 붙여넣기 (예: 호흡을 깊게 쉰다)" style="flex:1;" />
-              <button type="button" class="primary" onclick="saveChipItem()" style="height:36px; flex-shrink:0;">저장</button>
-              <button type="button" id="chipCancelEditBtn" style="display:none; height:36px; flex-shrink:0;" onclick="resetChipForm()">취소</button>
-            </div>
-            <textarea id="chipDescInput" class="auto-expand" rows="2" placeholder="조절하기 버튼에 대한 간략한 설명 (예: 4초 들이쉬고 6초 내쉬며 각성 수준을 낮춥니다.)" style="display:none;"></textarea>
-          </div>
-        </div>
-
-        <div class="modal-block">
-          <div class="modal-block-title" style="justify-content:space-between;">
-            <span>현재 버튼 목록 (<span id="chipManageCount">0</span>개)</span>
-            <button type="button" onclick="resetCurrentEmotionChipsToDefault()" style="padding:3px 8px; font-size:0.71rem;">기본값 복원</button>
-          </div>
-          <div class="chip-manage-list" id="chipManageList"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="primary" onclick="closeChipManagerModal()">완료</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="regStrategyDescModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="regStrategyDescTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="regStrategyDescTitle">조절하기 전략 설명</div>
-          <div class="modal-emotion-sub" id="regStrategyDescSub">선택한 감정의 조절 행동 안내</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeRegStrategyDescModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block">
-          <div class="modal-block-title">버튼 문구</div>
-          <div id="regStrategyDescLabel" class="modal-paragraph" style="font-weight:800; font-size:0.9rem;"></div>
-        </div>
-
-        <div class="modal-block">
-          <div class="modal-block-title">간략한 설명</div>
-          <div id="regStrategyDescBody" class="modal-paragraph"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" id="regStrategyEditFromDescBtn" onclick="editRegStrategyFromDescModal()">설명 · 문구 수정</button>
-        <button type="button" class="primary" onclick="closeRegStrategyDescModal()">확인</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="calendarPickerModal" onclick="handleModalBackdropClick(event)">
-    <div class="picker-dialog" role="dialog" aria-modal="true" aria-label="날짜 선택 달력">
-      <div class="picker-top-header">
-        <div class="picker-selected-title" id="pickerHeaderTitle">Dec 3, 2026</div>
-        <div class="picker-month-nav">
-          <button type="button" class="picker-month-btn" onclick="shiftPickerMonth(-1)" title="이전 달" aria-label="이전 달">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-          <button type="button" class="picker-month-btn" onclick="shiftPickerMonth(1)" title="다음 달" aria-label="다음 달">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="picker-sub-bar">
-        <div style="display:flex; gap:6px; align-items:center;">
-          <select id="pickerYearSelect" class="picker-select" onchange="onPickerYearMonthChange()"></select>
-          <select id="pickerMonthSelect" class="picker-select" onchange="onPickerYearMonthChange()"></select>
-        </div>
-        <button type="button" onclick="jumpPickerToToday()" style="padding:3px 8px; font-size:0.72rem; border-radius:999px; color:#2563eb; border-color:#bfdbfe; background:#eff6ff;">오늘</button>
-      </div>
-
-      <div class="picker-weekdays">
-        <span>SUN</span>
-        <span>MON</span>
-        <span>TUE</span>
-        <span>WED</span>
-        <span>THU</span>
-        <span>FRI</span>
-        <span>SAT</span>
-      </div>
-
-      <div class="picker-days-grid" id="pickerDaysGrid"></div>
-
-      <div class="picker-footer">
-        <button type="button" onclick="resetPickerToToday()" style="border:none; background:transparent; color:#2563eb; padding:4px 6px;">Reset</button>
-        <button type="button" onclick="closeCalendarPicker()" style="border:none; background:transparent; color:#2563eb; font-weight:800; padding:4px 6px;">Done</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="recordListModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="recordListModalTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="recordListModalTitle">저장된 RULER 기록 목록</div>
-          <div class="modal-emotion-sub">날짜별 기록 조회 (<span id="modalRecordCount">0</span>건)</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeRecordListModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block">
-          <div class="modal-block-title" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <span>날짜 선택</span>
-            <div class="date-nav-bar">
-              <button type="button" class="date-nav-btn" onclick="stepDate('modalFilterDate', -1)" title="전날" aria-label="전날">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="14.5 6.5 9 12 14.5 17.5"></polyline>
-                </svg>
-              </button>
-              <input type="hidden" id="modalFilterDate" />
-              <button type="button" class="cal-trigger-btn" id="modalFilterDateBtn" onclick="openCalendarPicker('modalFilterDate')"></button>
-              <button type="button" class="date-nav-btn" onclick="stepDate('modalFilterDate', 1)" title="다음날" aria-label="다음날">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9.5 6.5 15 12 9.5 17.5"></polyline>
-                </svg>
-              </button>
-              <button type="button" class="today-icon-btn" onclick="setTodayDate('modalFilterDate')" title="오늘" aria-label="오늘">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <div class="history-list" id="modalHistoryList"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="primary" onclick="closeRecordListModal()">닫기</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="glossaryModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="glossaryModalTitle">《감정의 발견》 용어 & 설명 노트</div>
-          <div class="modal-emotion-sub">책을 읽으며 발견한 핵심 개념 정리 · 추가 · 수정</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeGlossaryModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block">
-          <div class="modal-block-title" style="justify-content:space-between;">
-            <span id="glossaryFormTitle" class="glossary-form-title-btn is-collapsed" onclick="toggleGlossaryExtraFields()" title="클릭하여 핵심 요약·상세 설명 입력창 보이기/숨기기" role="button" tabindex="0">새 용어 추가</span>
-            <div style="display:flex; gap:5px; align-items:center;">
-              <button type="button" id="glossarySaveIconBtn" class="mini-icon-btn" onclick="saveGlossaryItem()" title="용어 저장" aria-label="용어 저장" style="background:#2563eb; border-color:#2563eb; color:#ffffff;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                  <polyline points="7 3 7 8 15 8"></polyline>
-                </svg>
-              </button>
-              <button type="button" class="mini-icon-btn" onclick="pasteGlossaryFromClipboard()" title="클립보드에서 붙여넣기" aria-label="클립보드에서 붙여넣기">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                </svg>
-              </button>
-              <button type="button" class="mini-icon-btn" onclick="document.getElementById('importGlossaryFile').click()" title="JSON 파일 불러오기" aria-label="JSON 파일 불러오기">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-              </button>
-              <input type="file" id="importGlossaryFile" accept=".json" style="display:none" onchange="importGlossaryJSON(event)" />
-            </div>
-          </div>
-          <div class="glossary-form">
-            <input type="hidden" id="glossaryEditId" value="" />
-            <div class="glossary-form-row">
-              <input type="text" id="glossaryTermInput" class="auto-expand" placeholder="용어 (예: 감정의 입자도)" style="flex:1.2;" />
-              <input type="text" id="glossaryTagInput" class="auto-expand" placeholder="키워드/페이지 (선택)" style="flex:1;" />
-            </div>
-            <div id="glossaryExtraFields" class="glossary-extra-fields">
-              <textarea id="glossaryDescInput" class="auto-expand" rows="2" placeholder="핵심 요약 (한두 줄로 정리)"></textarea>
-              <textarea id="glossaryDetailInput" class="auto-expand" rows="3" placeholder="상세한 설명 (용어 클릭 시 펼쳐지는 책 내용·사례·나의 적용 메모)"></textarea>
-            </div>
-            <div id="glossaryFormFooterActions" style="display:none; gap:6px; justify-content:flex-end;">
-              <button type="button" id="glossaryCancelEditBtn" style="display:none;" onclick="resetGlossaryForm()">취소</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-block">
-          <div class="modal-block-title" style="justify-content:flex-end;">
-            <span id="glossaryCount" style="display:none;">0</span>
-            <input type="text" id="glossarySearchInput" oninput="renderGlossaryList()" placeholder="용어 검색" aria-label="용어 검색" style="width:100%; padding:6px 9px; font-size:0.78rem; border:1px solid var(--border); border-radius:8px; background:#ffffff;" />
-          </div>
-          <div class="glossary-list" id="glossaryList"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="primary" onclick="closeGlossaryModal()">닫기</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="pasteFallbackModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pasteFallbackTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="pasteFallbackTitle">용어 내용 붙여넣기</div>
-          <div class="modal-emotion-sub" id="pasteFallbackSub">복사한 JSON 또는 용어 설명을 아래에 붙여넣으세요</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closePasteFallbackModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block">
-          <div class="modal-block-title">복사된 텍스트 붙여넣기</div>
-          <textarea id="pasteFallbackTextarea" class="auto-expand" rows="6" placeholder="여기에 길게 눌러 '붙여넣기' 후 적용을 누르세요."></textarea>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" onclick="closePasteFallbackModal()">취소</button>
-        <button type="button" class="primary" onclick="applyPasteFallbackText()">입력창에 채우기</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="rulerStepModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rulerStepModalTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="rulerStepModalTitle">R · 인식하기 (Recognizing)</div>
-          <div class="modal-emotion-sub" id="rulerStepModalSub">RULER 5단계 상세 안내</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeRulerStepModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block">
-          <div class="modal-block-title">핵심 의미 및 작동 원리</div>
-          <div id="rulerStepModalDesc"></div>
-        </div>
-
-        <div class="modal-block">
-          <div class="modal-block-title">《감정의 발견》 관점 및 심화 점검 포인트</div>
-          <blockquote class="book-quote">
-            <span id="rulerStepModalQuote"></span>
-            <cite>— 마크 브래킷, 《감정의 발견》</cite>
-          </blockquote>
-          <ul class="guide-list" id="rulerStepModalPoints"></ul>
-        </div>
-
-        <div class="modal-block">
-          <div class="step-emotion-banner" id="rulerStepEmotionBanner"></div>
-          <div class="modal-block-title">실전 적용 예시 및 주의점</div>
-          <div id="rulerStepModalExample"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="primary" onclick="closeRulerStepModal()">닫기</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="emotionModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalEmotionTitle">
-      <div class="modal-header" id="modalHeader">
-        <div>
-          <div class="modal-emotion-title" id="modalEmotionTitle">평온한 (Calm)</div>
-          <div class="modal-emotion-sub" id="modalEmotionCoord">활력 -2 · 쾌적함 +1</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeEmotionModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block">
-          <div class="modal-block-title">1. 감정의 분류 및 좌표 특성</div>
-          <div class="tag-row" id="modalCategoryTags"></div>
-          <div id="modalCategoryDesc"></div>
-        </div>
-
-        <div class="modal-block">
-          <div class="modal-block-title">2. 《감정의 발견》 및 심리학 근거 심층 설명</div>
-          <blockquote class="book-quote">
-            <span id="modalBookQuoteText"></span>
-            <cite id="modalBookQuoteCite">— 마크 브래킷, 《감정의 발견》</cite>
-          </blockquote>
-          <div id="modalEmotionMeaning"></div>
-          <div id="modalCognitiveEffect"></div>
-          <div id="modalTrapAndTip" style="margin-top:6px;"></div>
-        </div>
-
-        <div class="modal-block">
-          <div class="modal-block-title">3. 추천 조절하기 (누르면 조절 메모에 입력)</div>
-          <div class="quick-reg-chips" id="modalStrategyChips"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" onclick="applyModalStrategyToWorkbook()">첫 추천 적용</button>
-        <button type="button" class="primary" onclick="closeEmotionModal()">확인</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="glossaryTermModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryTermModalTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="glossaryTermModalTitle">용어 제목</div>
-          <div class="modal-emotion-sub" id="glossaryTermModalSub">《감정의 발견》 용어 노트</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeGlossaryTermDetailModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block">
-          <div class="modal-block-title">핵심 요약</div>
-          <div id="glossaryTermSummaryText" class="modal-paragraph"></div>
-        </div>
-
-        <div class="modal-block">
-          <div class="modal-block-title">상세 내용</div>
-          <div id="glossaryTermDetailText" class="modal-paragraph"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="primary" onclick="closeGlossaryTermDetailModal()">이전 설명으로 돌아가기</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="guideModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="guideModalTitle">감정의 발견 & RULER 가이드</div>
-          <div class="modal-emotion-sub">책 핵심 요약 · 무드 미터 사용법 · RULER 활용법</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-          <button type="button" class="modal-close-btn" onclick="openPermissionToFeelGuideModal()" title="감정의 발견 & 무드미터 실천 상세 보기" aria-label="감정의 발견 & 무드미터 실천 상세 보기">?</button>
-          <button type="button" class="modal-close-btn" onclick="closeGuideModal()" aria-label="닫기">✕</button>
-        </div>
-      </div>
-
-      <div class="modal-body">
-        <div class="guide-tabs">
-          <button type="button" class="guide-tab-btn active" id="tabBtnBook" onclick="switchGuideTab('book')">감정의 발견 요약</button>
-          <button type="button" class="guide-tab-btn" id="tabBtnMeter" onclick="switchGuideTab('meter')">무드 미터 사용법</button>
-          <button type="button" class="guide-tab-btn" id="tabBtnRuler" onclick="switchGuideTab('ruler')">RULER 활용법</button>
-        </div>
-
-        <div id="guidePaneBook" class="modal-block">
-          <div class="modal-block-title">《감정의 발견》 핵심 요약</div>
-          <blockquote class="book-quote">
-            <span id="guideBookQuoteText">“감정은 우리에게 내려진 명령이 아니라, 지금 내 안에서 무슨 일이 일어나고 있는지 알려 주는 귀중한 정보입니다. 감정을 이해하고 다룰 수 있을 때 우리는 삶의 주인이 됩니다.”</span>
-            <cite>— 마크 브래킷, 《감정의 발견》</cite>
-          </blockquote>
-          <ul class="guide-list" id="guideBookList">
-            <li><strong>감정 과학자 vs. 감정 심판자:</strong> 감정이 올라올 때 ‘이 감정이 옳은가, 그른가’를 판결하거나 곧바로 행동 명령으로 따르는 ‘감정 심판자’ 대신, 호기심을 갖고 원인과 맥락·신체 신호·인지 편향을 검증하는 ‘감정 과학자’의 태도를 취합니다.</li>
-            <li><strong>감정의 입자도(Emotional Granularity):</strong> ‘기분 나쁘다’, ‘짜증 난다’, ‘스트레스 받는다’처럼 뭉뚱그린 표현에서 벗어나 ‘신경이 날카로운’, ‘좌절한’, ‘소외된’, ‘진이 빠진’, ‘고무된’처럼 세밀한 감정 어휘로 구별할수록 상황에 딱 맞는 조절 전략을 선택하기 쉬워집니다.</li>
-            <li><strong>감정의 기만적 측면과 귀인편향·부수적 기분:</strong> 수면 부족, 누적된 피로, 앞선 일정의 여파 같은 ‘부수적 기분(Incidental Mood)’이나, 타인의 모호한 행동·말투를 적대적·무시적 의도로 단정하는 ‘귀인편향(Attribution Bias)’은 감정의 진짜 원인을 가릴 수 있습니다.</li>
-            <li><strong>형태재인과 조망 수용(Perspective Taking):</strong> 한 감정을 고정된 굴레로만 보지 않고 현재 맥락 속에서 다시 형태를 잡아 해석하는 ‘형태재인’과, 상대방의 처지·부담·목표를 헤아리는 ‘조망 수용’은 관계 갈등을 줄이고 더 넓은 선택지를 열어 줍니다.</li>
-          </ul>
-        </div>
-
-        <div id="guidePaneMeter" class="modal-block" style="display:none;">
-          <div class="modal-block-title">무드 미터(10×10) 사용법</div>
-          <ul class="guide-list" id="guideMeterList">
-            <li><strong>2차원 좌표 체계(활력 × 쾌적함):</strong> 세로축(활력 +5 ~ -5)은 신체 각성 및 에너지 수준, 가로축(쾌적함 -5 ~ +5)은 주관적 유쾌함·편안함 수준을 나타냅니다.</li>
-            <li><strong>4개 영역의 정서적 결:</strong> 좌상단(빨강: 높은 활력·낮은 쾌적함), 우상단(노랑: 높은 활력·높은 쾌적함), 좌하단(파랑: 낮은 활력·낮은 쾌적함), 우하단(초록: 낮은 활력·높은 쾌적함)의 정서적 결이 다르게 작동합니다.</li>
-            <li><strong>축 점수 선택 및 라인 중앙 정렬:</strong> 세로축·가로축 점수 버튼을 누르면 해당 라인이 뷰포트 중앙에 맞춰 정렬되고 좌표 감정이 즉시 선택됩니다.</li>
-            <li><strong>상세 해설 모달:</strong> 원하는 감정 칸을 선택하거나 두 번 클릭(더블 탭)하면 해당 감정의 분류·심리학 근거 해설·추천 조절 전략 모달이 열립니다.</li>
-          </ul>
-        </div>
-
-        <div id="guidePaneRuler" class="modal-block" style="display:none;">
-          <div class="modal-block-title">RULER 5단계 실전 활용법</div>
-          <ul class="guide-list" id="guideRulerList">
-            <li><strong>R (인식하기 Recognizing):</strong> 호흡, 심박수, 근육 긴장, 열감, 피로감 등 몸의 감각과 에너지 변화를 먼저 알아차립니다.</li>
-            <li><strong>U (이해하기 Understanding):</strong> 촉발 사건, 내면 욕구, 사실과 추측(귀인편향), 부수적 기분 여부를 점검합니다.</li>
-            <li><strong>L (이름 붙이기 Labeling):</strong> 무드 미터에서 가장 정확한 감정 단어를 선택해 명명합니다.</li>
-            <li><strong>E (표현하기 Expressing):</strong> 상황과 관계에 맞게 안전하고 명확하게 전달할 말을 정리합니다.</li>
-            <li><strong>R (조절하기 Regulating):</strong> 지금 느낀 감정을 건강한 상태나 목표 방향으로 이끌 전략을 선택해 실행합니다.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="primary" onclick="closeGuideModal()">닫기</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="settingsModal" onclick="handleModalBackdropClick(event)">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-      <div class="modal-header">
-        <div>
-          <div class="modal-emotion-title" id="settingsModalTitle">설정 및 데이터 관리</div>
-          <div class="modal-emotion-sub">JSON 백업 · 복원 · 저장소 관리</div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeSettingsModal()" aria-label="닫기">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-block settings-action-box">
-          <div class="settings-row">
-            <div class="settings-row-info">
-              <strong>전체 JSON 백업</strong>
-              <span>감정 기록과 용어·설정 데이터를 모두 JSON 파일로 내려받습니다.</span>
-            </div>
-            <button type="button" class="action-icon-btn primary" onclick="exportJSON('full')" title="전체 백업(JSON 다운로드)" aria-label="전체 백업">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-            </button>
-          </div>
-
-          <div class="settings-row">
-            <div class="settings-row-info">
-              <strong>설정·용어 JSON 백업 (기록 제외)</strong>
-              <span>감정 기록을 빼고 용어 노트·커스텀 버튼·조절 설명만 내려받습니다.</span>
-            </div>
-            <button type="button" class="action-icon-btn" onclick="exportJSON('withoutRecords')" title="감정 기록 제외 백업(JSON 다운로드)" aria-label="감정 기록 제외 백업">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-            </button>
-          </div>
-
-          <div class="settings-row">
-            <div class="settings-row-info">
-              <strong>JSON 파일 복원</strong>
-              <span>백업한 JSON 파일을 선택해 복원합니다. (기록 제외 파일은 기존 기록 유지)</span>
-            </div>
-            <button type="button" class="action-icon-btn" onclick="document.getElementById('importFile').click()" title="복원(JSON 불러오기)" aria-label="복원">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-            </button>
-            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
-          </div>
-
-          <div class="settings-row">
-            <div class="settings-row-info">
-              <strong>전체 기록 삭제</strong>
-              <span>브라우저에 저장된 모든 RULER 감정 기록을 비웁니다.</span>
-            </div>
-            <button type="button" class="action-icon-btn danger" onclick="clearAllRecords()" title="전체 삭제" aria-label="전체 삭제">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6"></path>
-                <path d="M14 11v6"></path>
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="primary" onclick="closeSettingsModal()">확인</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script src="js/ruler-data.js"></script>
-  <script src="js/ruler-app.js"></script>
-  <script src="js/permission-to-feel-guide.js"></script>
-  <script src="js/needs-cards-modal.js"></script>
-</body>
-</html>
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --radius: 14px;
+  --shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+  --header-h: 54px;
+  --cell-w: 88px;
+  --cell-h: 72px;
+  --gap: 6px;
+  --vp-pad: 8px;
+  --meter-h: 392px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  padding-top: var(--header-h);
+  padding-bottom: 36px;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+body.modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+body.modal-open .left-scroll-pane,
+body.modal-open .right-scroll-pane {
+  overflow-y: hidden !important;
+  overscroll-behavior: none;
+}
+
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-h);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-size: 0.96rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-dots {
+  display: grid;
+  grid-template-columns: repeat(2, 7px);
+  gap: 2px;
+}
+
+.brand-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.icon-btn.save-icon {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.icon-btn.save-icon:hover {
+  background: var(--primary-hover);
+}
+
+.action-icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  flex-shrink: 0;
+}
+
+.action-icon-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.action-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.action-icon-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.action-icon-btn.primary:hover {
+  background: var(--primary-hover);
+}
+
+.mini-icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  flex-shrink: 0;
+}
+
+.mini-icon-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.mini-icon-btn.danger {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.mini-icon-btn.danger:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.history-icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  flex-shrink: 0;
+}
+
+.history-icon-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.history-icon-btn.danger {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.history-icon-btn.danger:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: all 0.12s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button.primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+button.primary:hover {
+  background: var(--primary-hover);
+}
+
+button.danger {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.mobile-wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.left-scroll-pane,
+.right-scroll-pane {
+  display: contents;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.section-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+@media (max-width: 767px) {
+  .meter-card {
+    order: 1;
+  }
+
+  .ruler-card {
+    order: 2;
+  }
+
+  .history-card {
+    order: 3;
+  }
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .mobile-wrap {
+    max-width: 1280px;
+    height: calc(100vh - var(--header-h) - 14px);
+    padding: 14px 16px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  .left-scroll-pane,
+  .right-scroll-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+    padding-bottom: 16px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+}
+
+.date-nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.date-nav-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  border: 2px solid #0f172a;
+  background: #ffffff;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition: all 0.12s ease;
+}
+
+.date-nav-btn:hover {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+.date-nav-btn:active {
+  transform: scale(0.95);
+}
+
+.today-icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.today-icon-btn:hover {
+  background: #dbeafe;
+}
+
+.today-fixed-badge {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.cal-trigger-btn {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.cal-trigger-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.picker-dialog {
+  width: 100%;
+  max-width: 360px;
+  background: #f8f7fa;
+  color: #1e1b24;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+  border: 1px solid #e5e2eb;
+  display: flex;
+  flex-direction: column;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+.picker-top-header {
+  padding: 20px 20px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.picker-selected-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #18181b;
+}
+
+.picker-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.picker-month-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker-month-btn:hover {
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.picker-sub-bar {
+  padding: 0 20px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #52525b;
+}
+
+.picker-select {
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.picker-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 6px 14px 4px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #71717a;
+  letter-spacing: 0.04em;
+}
+
+.picker-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+  padding: 4px 14px 18px;
+}
+
+.picker-day-btn {
+  width: 38px;
+  height: 38px;
+  margin: 0 auto;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #18181b;
+  font-size: 0.92rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker-day-btn:hover:not(:disabled) {
+  background: #e4e4e7;
+}
+
+.picker-day-btn.muted {
+  color: #a1a1aa;
+}
+
+.picker-day-btn.today:not(.selected) {
+  color: #2563eb;
+  font-weight: 800;
+}
+
+.picker-day-btn.selected {
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.picker-footer {
+  padding: 10px 18px 14px;
+  border-top: 1px solid #e4e4e7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8f7fa;
+}
+
+.meter-main-row {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  height: var(--meter-h);
+}
+
+.y-axis-vertical-caption {
+  width: 18px;
+  flex-shrink: 0;
+  writing-mode: vertical-rl;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #334155;
+  padding: 6px 0;
+  user-select: none;
+}
+
+.y-score-col {
+  width: 34px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-rows: repeat(10, 1fr);
+  gap: 3px;
+  padding: 1px 0;
+}
+
+.score-btn {
+  padding: 0;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.score-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+}
+
+.mood-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  padding: var(--vp-pad);
+  position: relative;
+  touch-action: pan-x pan-y;
+}
+
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(10, var(--cell-w));
+  grid-auto-rows: var(--cell-h);
+  gap: var(--gap);
+  width: max-content;
+}
+
+.cell {
+  border-radius: 12px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  user-select: none;
+}
+
+.cell.selected {
+  border-color: var(--sel-border, #0f172a);
+  transform: scale(1.03);
+  z-index: 3;
+  box-shadow: 0 0 0 2.5px var(--sel-ring, #ffffff), inset 0 0 0 2px var(--sel-border, #0f172a), 0 5px 14px rgba(15, 23, 42, 0.35);
+}
+
+.cell .ko {
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.18;
+  word-break: keep-all;
+}
+
+.cell .en {
+  font-size: 0.68rem;
+  opacity: 0.9;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+
+.x-bottom-area {
+  margin-top: 8px;
+  padding-left: 57px;
+}
+
+.x-score-bar {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+
+.x-score-bar .score-btn {
+  height: 32px;
+  width: 100%;
+  font-size: 0.7rem;
+}
+
+.x-axis-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #334155;
+  margin-top: 6px;
+  padding: 0 2px;
+}
+
+.selected-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.selected-banner-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.selected-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ruler-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.date-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.date-bar select {
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  background: #fff;
+}
+
+.edit-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+
+.ruler-step {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  background: #fcfdff;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.step-title-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.step-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.step-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-title {
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+.step-plus-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-plus-btn:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.step-list-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-list-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.step-help-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-help-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.step-guide {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  line-height: 1.5;
+}
+
+.inline-emotion-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.76rem;
+  line-height: 1.25;
+  background: #e2e8f0;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.step-emotion-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.labeling-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.labeling-emotion-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  background: #e2e8f0;
+  color: #0f172a;
+  cursor: pointer;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.labeling-emotion-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+}
+
+textarea.auto-expand,
+input[type="text"].auto-expand {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text);
+  background: #fff;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+textarea.auto-expand {
+  resize: none;
+  min-height: 40px;
+}
+
+input[type="text"].auto-expand {
+  min-height: 36px;
+}
+
+textarea.auto-expand:focus,
+input[type="text"].auto-expand:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.chip {
+  font-size: 0.72rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chip.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+
+.chip-q-btn {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.65rem;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chip-q-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.chip.active .chip-q-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.chip-manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.chip-manage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.chip-manage-row:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.chip-manage-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.chip-manage-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chip-manage-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.history-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.history-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.history-item:hover {
+  border-color: #cbd5e1;
+}
+
+.history-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+}
+
+.history-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.history-meta {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.history-emotion-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.history-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.history-body {
+  font-size: 0.78rem;
+  color: #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 300;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+#calendarPickerModal {
+  z-index: 450;
+}
+
+#regStrategyDescModal {
+  z-index: 460;
+}
+
+#needsCardsModal {
+  z-index: 465;
+}
+
+#glossaryTermModal {
+  z-index: 470;
+}
+
+.modal-backdrop.open {
+  display: flex;
+  animation: fadeIn 0.18s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: 86vh;
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+.modal-header {
+  padding: 15px 16px 13px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  background: #0f172a;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.modal-header .modal-close-btn {
+  cursor: pointer;
+}
+
+.modal-emotion-title {
+  font-size: 1.12rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.modal-emotion-sub {
+  font-size: 0.75rem;
+  opacity: 0.88;
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+.modal-close-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: inherit;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.modal-body {
+  padding: 14px 16px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  font-size: 0.82rem;
+  color: #1e293b;
+  line-height: 1.56;
+}
+
+.modal-block {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: #f8fafc;
+}
+
+.modal-block-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.modal-paragraph {
+  font-size: 0.79rem;
+  color: #1e293b;
+  line-height: 1.58;
+  margin-bottom: 8px;
+  white-space: pre-line;
+}
+
+.modal-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.needs-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.needs-filter-tab {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.needs-filter-tab.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.needs-filter-count {
+  font-size: 0.68rem;
+  opacity: 0.8;
+  font-weight: 700;
+}
+
+.needs-badge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.need-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.25;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  user-select: none;
+  word-break: keep-all;
+}
+
+.need-card-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+}
+
+.need-card-badge:active {
+  transform: scale(0.96);
+}
+
+.need-cat-pink {
+  background: #f5a9c8;
+  color: #ffffff;
+  border-color: #e88db4;
+}
+
+.need-cat-blue {
+  background: #bae6fd;
+  color: #0f172a;
+  border-color: #7dd3fc;
+}
+
+.need-cat-purple {
+  background: #cbb6eb;
+  color: #ffffff;
+  border-color: #b79de0;
+}
+
+.need-cat-peach {
+  background: #fed7aa;
+  color: #5c2d0c;
+  border-color: #fdba74;
+}
+
+.need-cat-mint {
+  background: #b7e4cc;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.glossary-inline-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 8px;
+  margin: 0 2px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.35;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: all 0.12s ease;
+}
+
+.glossary-inline-badge:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  transform: translateY(-1px);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.meta-tag {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+.book-quote {
+  border-left: 3px solid #0f172a;
+  background: #ffffff;
+  padding: 9px 11px;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.78rem;
+  color: #334155;
+  margin-bottom: 9px;
+  line-height: 1.56;
+}
+
+.book-quote cite {
+  display: block;
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+.quick-reg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-reg-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  text-align: left;
+}
+
+.quick-reg-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.guide-list {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.79rem;
+  color: #1e293b;
+  line-height: 1.56;
+}
+
+.guide-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.guide-tab-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid var(--border);
+}
+
+.guide-tab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.glossary-form-title-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.14s ease;
+}
+
+.glossary-form-title-btn.is-collapsed {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+}
+
+.glossary-form-title-btn.is-expanded {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.glossary-extra-fields {
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.glossary-extra-fields.open {
+  display: flex;
+}
+
+.glossary-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.glossary-form-row {
+  display: flex;
+  gap: 6px;
+}
+
+.glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.glossary-item {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.glossary-item:hover {
+  border-color: #94a3b8;
+}
+
+.glossary-item.expanded {
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+}
+
+.glossary-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.glossary-term {
+  font-weight: 800;
+  font-size: 0.84rem;
+  color: #0f172a;
+}
+
+.glossary-sub {
+  font-size: 0.71rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.glossary-desc {
+  font-size: 0.78rem;
+  color: #334155;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.glossary-detail-box {
+  margin-top: 4px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border-left: 3px solid var(--primary);
+  font-size: 0.77rem;
+  color: #1e293b;
+  line-height: 1.52;
+}
+
+.glossary-detail-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  margin-bottom: 4px;
+}
+
+.glossary-detail-text {
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
+
+.glossary-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.settings-action-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.settings-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.settings-row-info strong {
+  display: block;
+  font-size: 0.8rem;
+  color: #0f172a;
+}
+
+.settings-row-info span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.modal-footer {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  background: #ffffff;
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #0f172a;
+  color: #fff;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 400;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
