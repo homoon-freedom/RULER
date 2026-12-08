@@ -597,6 +597,65 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="needsCardsModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="needsCardsModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="needsCardsModalTitle">욕구카드 (75개)</div>
+          <div class="modal-emotion-sub" id="needsCardsSub">전체 · 75개 욕구</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeNeedsCardsModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title">카테고리 필터</div>
+          <div class="needs-filter-bar" id="needsFilterTabs"></div>
+        </div>
+        <div class="modal-block">
+          <div class="modal-block-title">욕구 뱃지 목록</div>
+          <div class="needs-badge-grid" id="needsBadgeGrid"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary" onclick="closeNeedsCardsModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="needDetailModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="needDetailTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-emotion-title" id="needDetailTitle">욕구 제목</div>
+          <div class="modal-emotion-sub" id="needDetailSub">카테고리</div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeNeedDetailModal()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title">간략한 설명</div>
+          <div class="modal-paragraph" id="needDetailSummary"></div>
+        </div>
+        <div class="modal-block">
+          <div class="modal-block-title">상세설명</div>
+          <div class="modal-paragraph" id="needDetailBody"></div>
+        </div>
+        <div class="modal-block">
+          <div class="modal-block-title">무드미터 감정 연결점</div>
+          <div class="need-mood-links" id="needDetailMoodLinks"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="closeNeedDetailModal()">닫기</button>
+        <button type="button" class="primary" id="needDetailApplyBtn" onclick="applyActiveNeedToUNote()">이해하기에 추가</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="glossaryTermModal" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glossaryTermModalTitle">
       <div class="modal-header">
