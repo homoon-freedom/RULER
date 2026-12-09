@@ -92,74 +92,6 @@ function setSelectedUNeeds(list = []) {
   renderUNeedsBadges();
 }
 
-/* 인식하기(R): 선택된 칩 + 별도 등록 문구 뱃지 관리 */
-function getBadgeItemsForBodyRecognizing() {
-  const activeChips = getActiveChips("bodySignals");
-  const extras = (manualRBodyItems || []).map(s => String(s || "").trim()).filter(Boolean);
-  return Array.from(new Set([...activeChips, ...extras]));
-}
-
-function removeBodyBadgeItem(badgeText) {
-  const target = String(badgeText || "").trim();
-  if (!target) return;
-
-  document.querySelectorAll("#bodySignals .chip.active").forEach(chipEl => {
-    if (getChipLabelText(chipEl) === target) {
-      chipEl.classList.remove("active");
-    }
-  });
-
-  manualRBodyItems = (manualRBodyItems || []).filter(item => String(item || "").trim() !== target);
-  renderNoteBadges("bodySignals");
-  showToast(`'${target}' 뱃지를 제거했습니다.`);
-}
-
-/* 조절하기(R): 선택된 조절하기 칩 뱃지 관리 (입력창에는 글씨를 절대 넣지 않음) */
-function getBadgeItemsForRegulating() {
-  return getActiveChips("regStrategies");
-}
-
-function removeRegBadgeItem(badgeText) {
-  const target = String(badgeText || "").trim();
-  if (!target) return;
-
-  document.querySelectorAll("#regStrategies .chip.active").forEach(chipEl => {
-    if (getChipLabelText(chipEl) === target) {
-      chipEl.classList.remove("active");
-    }
-  });
-
-  renderNoteBadges("regStrategies");
-  showToast(`'${target}' 조절 뱃지를 제거했습니다.`);
-}
-
-function renderNoteBadges(chipContainerId) {
-  const isBody = chipContainerId === "bodySignals";
-  const boxEl = document.getElementById(isBody ? "rSelectedBadgeBox" : "regSelectedBadgeBox");
-  const listEl = document.getElementById(isBody ? "rSelectedBadgeList" : "regSelectedBadgeList");
-  if (!boxEl || !listEl) return;
-
-  const items = isBody ? getBadgeItemsForBodyRecognizing() : getBadgeItemsForRegulating();
-  listEl.innerHTML = "";
-  boxEl.classList.toggle("has-badges", items.length > 0);
-
-  items.forEach(label => {
-    const badge = document.createElement("span");
-    badge.className = "r-note-badge";
-    badge.textContent = label;
-    badge.title = `'${label}' 뱃지를 지우려면 누르세요`;
-    badge.onclick = (e) => {
-      e.stopPropagation();
-      if (isBody) {
-        removeBodyBadgeItem(label);
-      } else {
-        removeRegBadgeItem(label);
-      }
-    };
-    listEl.appendChild(badge);
-  });
-}
-
 function captureGuideTemplatesOnce() {
   if (guideRawTemplates) return;
   const quoteEl = document.getElementById("guideBookQuoteText");
@@ -531,8 +463,6 @@ function refreshChipsForProfile(profile) {
   renderDynamicRulerChips(profile);
   setActiveChips("bodySignals", prevBody);
   setActiveChips("regStrategies", prevReg);
-  renderNoteBadges("bodySignals");
-  renderNoteBadges("regStrategies");
 }
 
 function openChipManagerModal(category) {
@@ -1250,7 +1180,6 @@ function renderDynamicRulerChips(profile) {
     span.textContent = label;
     span.onclick = () => {
       toggleChip(span);
-      renderNoteBadges("bodySignals");
     };
     bodyGroup.appendChild(span);
   });
@@ -1278,13 +1207,9 @@ function renderDynamicRulerChips(profile) {
 
     span.onclick = () => {
       toggleChip(span);
-      renderNoteBadges("regStrategies");
     };
     regGroup.appendChild(span);
   });
-
-  renderNoteBadges("bodySignals");
-  renderNoteBadges("regStrategies");
 }
 
 function autoResizeField(el) {
@@ -1925,7 +1850,7 @@ function openLabeledEmotionModal() {
   showToast("이름 붙이기에서 무드 미터 감정을 선택해 주세요.");
 }
 
-/* 조절하기 모달에서 선택 시 입력창(#regNote)에는 글씨를 넣지 않고 뱃지만 활성화 */
+/* 조절하기 모달에서 선택 시 입력창(#regNote)에는 글씨를 넣지 않고 칩 뱃지만 선택 */
 function selectQuickRegulation(emotionKo, strategyText) {
   const cleanLabel = String(strategyText || "").trim();
   if (cleanLabel) {
@@ -1934,7 +1859,6 @@ function selectQuickRegulation(emotionKo, strategyText) {
         chipEl.classList.add("active");
       }
     });
-    renderNoteBadges("regStrategies");
   }
   closeEmotionModal();
   const regSection = document.getElementById("regNote") || document.getElementById("regStrategies");
@@ -2258,9 +2182,6 @@ function resetFormAfterSave() {
       autoResizeField(el);
     }
   });
-
-  renderNoteBadges("bodySignals");
-  renderNoteBadges("regStrategies");
 }
 
 function toggleChip(chip) {
@@ -2530,9 +2451,6 @@ function editEntry(id, e) {
   if (eEl) eEl.value = rec.eNote || "";
   if (regEl) regEl.value = resolvedReg.manualText;
 
-  renderNoteBadges("bodySignals");
-  renderNoteBadges("regStrategies");
-
   updateLabelingBadge(finalLabel, rec.emotion.bg, rec.emotion.color);
   [uEl, eEl, regEl].forEach(el => {
     if (el) {
@@ -2553,9 +2471,27 @@ function extractBadgeList(chips = [], noteText = "") {
   return Array.from(new Set([...chipList, ...noteLines]));
 }
 
-function renderBadgesHtml(items = []) {
+/* 기록창 인식하기 뱃지: 감정 뱃지와 동일한 배경색·글씨 색 적용 */
+function renderBodyBadgesHtml(items = [], emotionBg = "#e2e8f0", emotionColor = "#0f172a") {
+  if (!items || items.length === 0) return ` <span>-</span>`;
+  return `<div class="history-badge-row">${items.map(txt =>
+    `<span class="history-chip-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(txt)}</span>`
+  ).join("")}</div>`;
+}
+
+/* 기록창 조절하기 뱃지: 밝은 초록색 배경(#bbf7d0) + 검은색 글씨(#0f172a) */
+function renderRegBadgesHtml(items = []) {
   if (!items || items.length === 0) return "";
-  return `<div class="history-badge-row">${items.map(txt => `<span class="history-chip-badge">${escapeHTML(txt)}</span>`).join("")}</div>`;
+  return `<div class="history-badge-row">${items.map(txt =>
+    `<span class="history-chip-badge reg-badge">${escapeHTML(txt)}</span>`
+  ).join("")}</div>`;
+}
+
+/* 기록창 이름 붙이기(감정) 뱃지: 감정 배경색·글씨 색 적용 */
+function renderLabeledEmotionBadgeHtml(labelTxt = "", emotionBg = "#e2e8f0", emotionColor = "#0f172a") {
+  const clean = String(labelTxt || "").trim() || "-";
+  if (clean === "-") return ` <span>-</span>`;
+  return ` <span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(clean)}</span>`;
 }
 
 function formatUnderstandingLine(uNote = "", uNeeds = []) {
@@ -2572,6 +2508,9 @@ function buildRecordItemElement(rec) {
   div.className = "history-item";
   div.onclick = (e) => editEntry(rec.id, e);
 
+  const emotionBg = (rec.emotion && rec.emotion.bg) ? rec.emotion.bg : "#e2e8f0";
+  const emotionColor = (rec.emotion && rec.emotion.color) ? rec.emotion.color : "#0f172a";
+
   const bodyBadges = extractBadgeList(rec.bodySignals || [], rec.rNote || "");
   const uTxt = formatUnderstandingLine(rec.uNote || "", rec.uNeeds || []);
   const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
@@ -2580,13 +2519,11 @@ function buildRecordItemElement(rec) {
   const eTxt = rec.emotion.energy > 0 ? `+${rec.emotion.energy}` : `${rec.emotion.energy}`;
   const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
 
-  const bodyContentHtml = bodyBadges.length > 0
-    ? renderBadgesHtml(bodyBadges)
-    : ` <span>-</span>`;
-
+  const bodyContentHtml = renderBodyBadgesHtml(bodyBadges, emotionBg, emotionColor);
+  const labelContentHtml = renderLabeledEmotionBadgeHtml(labelTxt, emotionBg, emotionColor);
   const regContentHtml =
     `${regTextOnly ? ` <span>${escapeHTML(regTextOnly)}</span>` : (!regBadges.length ? ` <span>-</span>` : "")}` +
-    `${renderBadgesHtml(regBadges)}`;
+    `${renderRegBadgesHtml(regBadges)}`;
 
   div.innerHTML = `
     <div class="history-top">
@@ -2597,14 +2534,14 @@ function buildRecordItemElement(rec) {
           <button type="button" class="history-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteEntry(${rec.id}, event)">${TRASH_ICON_SVG}</button>
         </div>
       </div>
-      <span class="history-emotion-badge" style="background:${rec.emotion.bg}; color:${rec.emotion.color};">
+      <span class="history-emotion-badge" style="background:${emotionBg}; color:${emotionColor};">
         ${rec.emotion.ko} (${eTxt}, ${pTxt})
       </span>
     </div>
     <div class="history-body">
       <div class="history-line"><strong>[R]</strong>${bodyContentHtml}</div>
       <div class="history-line"><strong>[U]</strong> ${escapeHTML(uTxt)}</div>
-      <div class="history-line"><strong>[L]</strong> ${escapeHTML(labelTxt)}</div>
+      <div class="history-line"><strong>[L]</strong>${labelContentHtml}</div>
       <div class="history-line"><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
       <div class="history-line"><strong>[R]</strong>${regContentHtml}</div>
     </div>
@@ -2877,7 +2814,5 @@ initAutoExpandFields();
 initModalHeaderScrollToTop();
 initModalScrollLock();
 renderUNeedsBadges();
-renderNoteBadges("bodySignals");
-renderNoteBadges("regStrategies");
 
 requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
