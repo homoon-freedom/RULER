@@ -2525,6 +2525,7 @@ function buildRecordItemElement(rec) {
     ? `<span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(labelTxt)}</span>`
     : `<span>-</span>`;
 
+  /* 조절하기 뱃지는 [R] 우측에서부터 시작하고, 직접 적은 메모는 아래줄에 표시 */
   const regHeadHtml = regBadges.length > 0
     ? `<div class="history-badge-row">${regBadges.map(txt =>
         `<span class="history-chip-badge reg-badge">${escapeHTML(txt)}</span>`
