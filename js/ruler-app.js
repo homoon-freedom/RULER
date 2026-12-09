@@ -25,6 +25,15 @@ let activePickerTargetId = null;
 let pickerViewYear = 2026;
 let pickerViewMonth = 11;
 
+/* 수동 줄바꿈(\n)을 그대로 유지하며 줄/문구 단위를 추출 */
+function splitPreservingLineBreaks(text) {
+  return String(text || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map(line => line.trim())
+    .filter(Boolean);
+}
+
 function getSelectedUNeeds() {
   return Array.from(new Set((selectedUNeeds || []).map(s => String(s || "").trim()).filter(Boolean)));
 }
@@ -80,6 +89,67 @@ function removeNeedBadgeFromUnderstanding(needLabel) {
 function setSelectedUNeeds(list = []) {
   selectedUNeeds = Array.from(new Set((list || []).map(item => String(item || "").trim()).filter(Boolean)));
   renderUNeedsBadges();
+}
+
+/* 인식하기 · 조절하기 입력창 아래 뱃지 렌더링 및 상호작용 */
+function getBadgeItemsFromNoteField(chipContainerId, inputId) {
+  const activeChips = getActiveChips(chipContainerId);
+  const inputEl = document.getElementById(inputId);
+  const rawLines = splitPreservingLineBreaks(inputEl ? inputEl.value : "");
+  const allChipLabels = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`))
+    .map(el => getChipLabelText(el));
+  const chipLabelSet = new Set(allChipLabels);
+
+  const manualLines = rawLines.filter(line => !chipLabelSet.has(line));
+  return Array.from(new Set([...activeChips, ...manualLines]));
+}
+
+function removeBadgeFromNoteAndChips(chipContainerId, inputId, badgeText) {
+  const target = String(badgeText || "").trim();
+  if (!target) return;
+
+  document.querySelectorAll(`#${chipContainerId} .chip.active`).forEach(chipEl => {
+    if (getChipLabelText(chipEl) === target) {
+      chipEl.classList.remove("active");
+    }
+  });
+
+  const inputEl = document.getElementById(inputId);
+  if (inputEl) {
+    const remainingLines = String(inputEl.value || "")
+      .replace(/\r\n/g, "\n")
+      .split("\n")
+      .filter(line => line.trim() !== target);
+    inputEl.value = remainingLines.join("\n");
+    inputEl.style.height = "";
+    autoResizeField(inputEl);
+  }
+
+  renderNoteBadges(chipContainerId, inputId);
+  showToast(`'${target}' 문구를 제거했습니다.`);
+}
+
+function renderNoteBadges(chipContainerId, inputId) {
+  const isBody = chipContainerId === "bodySignals";
+  const boxEl = document.getElementById(isBody ? "rSelectedBadgeBox" : "regSelectedBadgeBox");
+  const listEl = document.getElementById(isBody ? "rSelectedBadgeList" : "regSelectedBadgeList");
+  if (!boxEl || !listEl) return;
+
+  const items = getBadgeItemsFromNoteField(chipContainerId, inputId);
+  listEl.innerHTML = "";
+  boxEl.classList.toggle("has-badges", items.length > 0);
+
+  items.forEach(label => {
+    const badge = document.createElement("span");
+    badge.className = "r-note-badge";
+    badge.textContent = label;
+    badge.title = `'${label}' 뱃지를 지우려면 누르세요`;
+    badge.onclick = (e) => {
+      e.stopPropagation();
+      removeBadgeFromNoteAndChips(chipContainerId, inputId, label);
+    };
+    listEl.appendChild(badge);
+  });
 }
 
 function captureGuideTemplatesOnce() {
@@ -1204,23 +1274,40 @@ function renderDynamicRulerChips(profile) {
     };
     regGroup.appendChild(span);
   });
+
+  renderNoteBadges("bodySignals", "rNote");
+  renderNoteBadges("regStrategies", "regNote");
 }
 
+/* 수동 줄바꿈(\n)을 유지하면서 선택된 칩과 직접 입력 문구를 동기화 */
 function syncSelectedChipsToNote(chipContainerId, inputId) {
   const activeList = getActiveChips(chipContainerId);
   const inputEl = document.getElementById(inputId);
   if (!inputEl) return;
 
   const allChipTexts = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`)).map(c => getChipLabelText(c));
-  const existingParts = String(inputEl.value || "")
-    .split(",")
-    .map(s => s.trim())
-    .filter(Boolean);
-  const customParts = existingParts.filter(p => !allChipTexts.includes(p));
+  const chipSet = new Set(allChipTexts);
+  const activeSet = new Set(activeList);
 
-  const merged = Array.from(new Set([...activeList, ...customParts]));
-  inputEl.value = merged.join(", ");
+  const rawLines = String(inputEl.value || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n");
+
+  const keptLines = rawLines.filter(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return true;
+    if (chipSet.has(trimmed)) return activeSet.has(trimmed);
+    return true;
+  });
+
+  const existingTrimmed = new Set(keptLines.map(l => l.trim()).filter(Boolean));
+  const newChipsToAppend = activeList.filter(label => !existingTrimmed.has(label));
+
+  const mergedLines = [...keptLines, ...newChipsToAppend];
+  inputEl.value = mergedLines.join("\n");
+  inputEl.style.height = "";
   autoResizeField(inputEl);
+  renderNoteBadges(chipContainerId, inputId);
 }
 
 function autoResizeField(el) {
@@ -1259,15 +1346,25 @@ function initAutoExpandFields() {
       if (field.id === "chipLabelInput" || field.id === "chipDescInput") {
         handleRegInputPaste(e);
       }
-      requestAnimationFrame(() => autoResizeField(field));
+      requestAnimationFrame(() => {
+        autoResizeField(field);
+        if (field.id === "rNote") renderNoteBadges("bodySignals", "rNote");
+        if (field.id === "regNote") renderNoteBadges("regStrategies", "regNote");
+      });
     });
     field.addEventListener("input", () => {
       autoResizeField(field);
+      if (field.id === "rNote") renderNoteBadges("bodySignals", "rNote");
+      if (field.id === "regNote") renderNoteBadges("regStrategies", "regNote");
       if (field.id === "chipLabelInput" || field.id === "chipDescInput") {
         handleRegInputChange();
       }
     });
-    field.addEventListener("change", () => autoResizeField(field));
+    field.addEventListener("change", () => {
+      autoResizeField(field);
+      if (field.id === "rNote") renderNoteBadges("bodySignals", "rNote");
+      if (field.id === "regNote") renderNoteBadges("regStrategies", "regNote");
+    });
     autoResizeField(field);
   });
   window.addEventListener("resize", () => {
@@ -1859,8 +1956,13 @@ function openLabeledEmotionModal() {
 
 function selectQuickRegulation(emotionKo, strategyText) {
   const regInput = document.getElementById("regNote");
-  regInput.value = strategyText;
+  const prevLines = splitPreservingLineBreaks(regInput.value);
+  if (!prevLines.includes(strategyText)) {
+    regInput.value = [...prevLines, strategyText].join("\n");
+  }
+  regInput.style.height = "";
   autoResizeField(regInput);
+  renderNoteBadges("regStrategies", "regNote");
   closeEmotionModal();
   regInput.scrollIntoView({ behavior: "smooth", block: "center" });
   showToast(`'${strategyText}'를 조절하기에 입력했습니다.`);
@@ -2033,12 +2135,23 @@ function renderGrid() {
   });
 }
 
+function getMeterMetrics() {
+  if (window.innerWidth >= 768 && window.innerWidth > window.innerHeight) {
+    return { cellW: 28, cellH: 58, gap: 2, vpPad: 4 };
+  }
+  if (window.innerWidth >= 768) {
+    return { cellW: 65, cellH: 54, gap: 4, vpPad: 6 };
+  }
+  return { cellW: CELL_W, cellH: CELL_H, gap: GAP, vpPad: VP_PAD };
+}
+
 function centerRowLine(r) {
   const vp = document.getElementById("moodViewport");
   if (!vp || r === null || r === undefined) return;
 
-  const rowStep = CELL_H + GAP;
-  const rowCenterInContent = VP_PAD + r * rowStep + CELL_H / 2;
+  const { cellH, gap, vpPad } = getMeterMetrics();
+  const rowStep = cellH + gap;
+  const rowCenterInContent = vpPad + r * rowStep + cellH / 2;
   const targetTop = Math.round(rowCenterInContent - vp.clientHeight / 2);
   const maxTop = Math.max(0, vp.scrollHeight - vp.clientHeight);
 
@@ -2053,8 +2166,9 @@ function centerColLine(c) {
   const vp = document.getElementById("moodViewport");
   if (!vp || c === null || c === undefined) return;
 
-  const colStep = CELL_W + GAP;
-  const colCenterInContent = VP_PAD + c * colStep + CELL_W / 2;
+  const { cellW, gap, vpPad } = getMeterMetrics();
+  const colStep = cellW + gap;
+  const colCenterInContent = vpPad + c * colStep + cellW / 2;
   const targetLeft = Math.round(colCenterInContent - vp.clientWidth / 2);
   const maxLeft = Math.max(0, vp.scrollWidth - vp.clientWidth);
 
@@ -2168,6 +2282,9 @@ function resetFormAfterSave() {
       autoResizeField(el);
     }
   });
+
+  renderNoteBadges("bodySignals", "rNote");
+  renderNoteBadges("regStrategies", "regNote");
 }
 
 function toggleChip(chip) {
@@ -2192,23 +2309,31 @@ function resolveChipsAndNoteForEdit(chipContainerId, savedChips = [], savedNote 
     .map(el => getChipLabelText(el));
   const availableSet = new Set(availableChipLabels);
 
-  const noteParts = String(savedNote || "")
-    .split(",")
-    .map(s => s.trim())
-    .filter(Boolean);
+  const chipList = Array.isArray(savedChips)
+    ? savedChips.map(s => String(s).trim()).filter(Boolean)
+    : [];
 
-  const combinedCandidates = Array.from(new Set([
-    ...(Array.isArray(savedChips) ? savedChips.map(s => String(s).trim()).filter(Boolean) : []),
-    ...noteParts
-  ]));
+  const rawNote = String(savedNote || "").replace(/\r\n/g, "\n");
+  const noteLines = splitPreservingLineBreaks(rawNote);
 
+  const combinedCandidates = Array.from(new Set([...chipList, ...noteLines]));
   const matchedChips = combinedCandidates.filter(item => availableSet.has(item));
   const matchedSet = new Set(matchedChips);
-  const remainingNoteParts = combinedCandidates.filter(item => !matchedSet.has(item));
+
+  const preservedLines = rawNote
+    .split("\n")
+    .filter(line => !matchedSet.has(line.trim()));
+
+  while (preservedLines.length > 0 && !preservedLines[0].trim()) {
+    preservedLines.shift();
+  }
+  while (preservedLines.length > 0 && !preservedLines[preservedLines.length - 1].trim()) {
+    preservedLines.pop();
+  }
 
   return {
     activeChips: matchedChips,
-    cleanNote: remainingNoteParts.join(", ")
+    cleanNote: preservedLines.join("\n")
   };
 }
 
@@ -2237,17 +2362,31 @@ function cancelEditRecord() {
   showToast("기록 수정을 취소했습니다.");
 }
 
+/* 수동 줄바꿈을 유지하면서 중복 칩 문구만 메모 줄에서 정리 */
 function normalizeUniqueParts(chips = [], noteText = "") {
   const chipSet = new Set((chips || []).map(s => String(s).trim()).filter(Boolean));
-  const noteParts = String(noteText || "")
-    .split(",")
-    .map(s => s.trim())
-    .filter(Boolean);
+  const rawLines = String(noteText || "").replace(/\r\n/g, "\n").split("\n");
+  const seenManualLines = new Set();
 
-  const extraNoteParts = noteParts.filter(part => !chipSet.has(part));
+  const filteredLines = rawLines.filter(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return true;
+    if (chipSet.has(trimmed)) return false;
+    if (seenManualLines.has(trimmed)) return false;
+    seenManualLines.add(trimmed);
+    return true;
+  });
+
+  while (filteredLines.length > 0 && !filteredLines[0].trim()) {
+    filteredLines.shift();
+  }
+  while (filteredLines.length > 0 && !filteredLines[filteredLines.length - 1].trim()) {
+    filteredLines.pop();
+  }
+
   return {
     uniqueChips: Array.from(chipSet),
-    cleanNote: Array.from(new Set(extraNoteParts)).join(", ")
+    cleanNote: filteredLines.join("\n")
   };
 }
 
@@ -2266,6 +2405,8 @@ function saveEntry() {
 
   const bodyNorm = normalizeUniqueParts(getActiveChips("bodySignals"), document.getElementById("rNote").value);
   const regNorm = normalizeUniqueParts(getActiveChips("regStrategies"), document.getElementById("regNote").value);
+  const uNoteVal = String(document.getElementById("uNote").value || "").replace(/\r\n/g, "\n").trim();
+  const eNoteVal = String(document.getElementById("eNote").value || "").replace(/\r\n/g, "\n").trim();
   const uNeedsList = getSelectedUNeeds();
 
   if (editingRecordId !== null) {
@@ -2278,10 +2419,10 @@ function saveEntry() {
         emotion: selectedCell,
         bodySignals: bodyNorm.uniqueChips,
         rNote: bodyNorm.cleanNote,
-        uNote: document.getElementById("uNote").value.trim(),
+        uNote: uNoteVal,
         uNeeds: uNeedsList,
         lNote: lVal,
-        eNote: document.getElementById("eNote").value.trim(),
+        eNote: eNoteVal,
         regStrategies: regNorm.uniqueChips,
         regNote: regNorm.cleanNote
       };
@@ -2304,10 +2445,10 @@ function saveEntry() {
     emotion: selectedCell,
     bodySignals: bodyNorm.uniqueChips,
     rNote: bodyNorm.cleanNote,
-    uNote: document.getElementById("uNote").value.trim(),
+    uNote: uNoteVal,
     uNeeds: uNeedsList,
     lNote: lVal,
-    eNote: document.getElementById("eNote").value.trim(),
+    eNote: eNoteVal,
     regStrategies: regNorm.uniqueChips,
     regNote: regNorm.cleanNote
   };
@@ -2334,8 +2475,9 @@ function deleteEntry(id, e) {
 function scrollToRulerCardStart() {
   const rulerCard = document.querySelector(".ruler-card");
   const rightPane = document.getElementById("rightScrollPane");
+  const isLandscapeSplit = window.innerWidth >= 768 && window.innerWidth > window.innerHeight;
 
-  if (rightPane && window.innerWidth >= 768) {
+  if (rightPane && isLandscapeSplit) {
     if (rulerCard) {
       const targetTop = Math.max(0, rulerCard.offsetTop - rightPane.offsetTop - 4);
       rightPane.scrollTo({ top: targetTop, behavior: "smooth" });
@@ -2402,21 +2544,34 @@ function editEntry(id, e) {
   showToast("수정할 기록을 불러왔습니다.");
 }
 
+/* 수동 줄바꿈(\n)을 유지하며 저장된 문구 조합 */
 function formatDedupedLine(chips = [], noteText = "") {
-  const allParts = [
-    ...(chips || []).map(s => String(s).trim()),
-    ...String(noteText || "").split(",").map(s => s.trim())
-  ].filter(Boolean);
-  const unique = Array.from(new Set(allParts));
-  return unique.length > 0 ? unique.join(", ") : "-";
+  const chipList = (chips || []).map(s => String(s).trim()).filter(Boolean);
+  const chipSet = new Set(chipList);
+  const rawLines = String(noteText || "").replace(/\r\n/g, "\n").split("\n");
+  const seenLines = new Set();
+
+  const cleanedLines = rawLines
+    .map(line => line.trim())
+    .filter(trimmed => {
+      if (!trimmed) return false;
+      if (chipSet.has(trimmed)) return false;
+      if (seenLines.has(trimmed)) return false;
+      seenLines.add(trimmed);
+      return true;
+    });
+
+  const combined = [...chipList, ...cleanedLines];
+  return combined.length > 0 ? combined.join("\n") : "-";
 }
 
 function formatUnderstandingLine(uNote = "", uNeeds = []) {
   const parts = [];
-  if (String(uNote || "").trim()) parts.push(String(uNote).trim());
+  const cleanNote = String(uNote || "").replace(/\r\n/g, "\n").trim();
+  if (cleanNote) parts.push(cleanNote);
   const cleanNeeds = Array.isArray(uNeeds) ? uNeeds.map(s => String(s || "").trim()).filter(Boolean) : [];
   if (cleanNeeds.length > 0) parts.push(`욕구: ${cleanNeeds.join(", ")}`);
-  return parts.length > 0 ? parts.join(" · ") : "-";
+  return parts.length > 0 ? parts.join("\n") : "-";
 }
 
 function buildRecordItemElement(rec) {
@@ -2445,11 +2600,11 @@ function buildRecordItemElement(rec) {
       </span>
     </div>
     <div class="history-body">
-      <div><strong>[R]</strong> ${escapeHTML(bodyTxt)}</div>
-      <div><strong>[U]</strong> ${escapeHTML(uTxt)}</div>
-      <div><strong>[L]</strong> ${escapeHTML(labelTxt)}</div>
-      <div><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
-      <div><strong>[R]</strong> ${escapeHTML(regTxt)}</div>
+      <div class="history-line"><strong>[R]</strong> ${escapeHTML(bodyTxt)}</div>
+      <div class="history-line"><strong>[U]</strong> ${escapeHTML(uTxt)}</div>
+      <div class="history-line"><strong>[L]</strong> ${escapeHTML(labelTxt)}</div>
+      <div class="history-line"><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
+      <div class="history-line"><strong>[R]</strong> ${escapeHTML(regTxt)}</div>
     </div>
   `;
   return div;
@@ -2720,5 +2875,7 @@ initAutoExpandFields();
 initModalHeaderScrollToTop();
 initModalScrollLock();
 renderUNeedsBadges();
+renderNoteBadges("bodySignals", "rNote");
+renderNoteBadges("regStrategies", "regNote");
 
 requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
