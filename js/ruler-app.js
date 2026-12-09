@@ -2494,13 +2494,31 @@ function renderLabeledEmotionBadgeHtml(labelTxt = "", emotionBg = "#e2e8f0", emo
   return ` <span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(clean)}</span>`;
 }
 
-function formatUnderstandingLine(uNote = "", uNeeds = []) {
-  const parts = [];
+/* 기록창 이해하기: 메모 + 선택된 욕구 뱃지 표시 */
+function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
   const cleanNote = String(uNote || "").replace(/\r\n/g, "\n").trim();
-  if (cleanNote) parts.push(cleanNote);
-  const cleanNeeds = Array.isArray(uNeeds) ? uNeeds.map(s => String(s || "").trim()).filter(Boolean) : [];
-  if (cleanNeeds.length > 0) parts.push(`욕구: ${cleanNeeds.join(", ")}`);
-  return parts.length > 0 ? parts.join("\n") : "-";
+  const cleanNeeds = Array.isArray(uNeeds)
+    ? Array.from(new Set(uNeeds.map(s => String(s || "").trim()).filter(Boolean)))
+    : [];
+
+  if (!cleanNote && cleanNeeds.length === 0) {
+    return ` <span>-</span>`;
+  }
+
+  const noteHtml = cleanNote ? ` <span>${escapeHTML(cleanNote)}</span>` : "";
+  const needsHtml = cleanNeeds.length > 0
+    ? `<div class="history-badge-row" style="${cleanNote ? "margin-top:4px;" : "margin-left:4px;"}">` +
+        `<span class="history-need-prefix">욕구:</span>` +
+        cleanNeeds.map(needLabel => {
+          const catClass = typeof window.getNeedCategoryClassByLabel === "function"
+            ? window.getNeedCategoryClassByLabel(needLabel)
+            : "need-cat-mint";
+          return `<span class="history-need-badge ${catClass}">${escapeHTML(needLabel)}</span>`;
+        }).join("") +
+      `</div>`
+    : "";
+
+  return `${noteHtml}${needsHtml}`;
 }
 
 function buildRecordItemElement(rec) {
@@ -2512,7 +2530,7 @@ function buildRecordItemElement(rec) {
   const emotionColor = (rec.emotion && rec.emotion.color) ? rec.emotion.color : "#0f172a";
 
   const bodyBadges = extractBadgeList(rec.bodySignals || [], rec.rNote || "");
-  const uTxt = formatUnderstandingLine(rec.uNote || "", rec.uNeeds || []);
+  const uContentHtml = renderUnderstandingHistoryHtml(rec.uNote || "", rec.uNeeds || []);
   const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
   const regTextOnly = String(rec.regNote || "").replace(/\r\n/g, "\n").trim();
   const regBadges = extractBadgeList(rec.regStrategies || [], "");
@@ -2540,7 +2558,7 @@ function buildRecordItemElement(rec) {
     </div>
     <div class="history-body">
       <div class="history-line"><strong>[R]</strong>${bodyContentHtml}</div>
-      <div class="history-line"><strong>[U]</strong> ${escapeHTML(uTxt)}</div>
+      <div class="history-line"><strong>[U]</strong>${uContentHtml}</div>
       <div class="history-line"><strong>[L]</strong>${labelContentHtml}</div>
       <div class="history-line"><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
       <div class="history-line"><strong>[R]</strong>${regContentHtml}</div>
