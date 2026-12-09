@@ -56,7 +56,7 @@
       <button type="button" class="icon-btn" onclick="openSettingsModal()" title="설정(백업·복원)" aria-label="설정">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
     </div>
@@ -178,7 +178,6 @@
             </div>
             <p class="step-guide" id="rGuideText"></p>
             <div class="chip-group" id="bodySignals"></div>
-            <textarea id="rNote" class="auto-expand" rows="1" placeholder="신체 감각 메모 (예: 호흡이 얕고 빨라짐)"></textarea>
             <div class="r-selected-badge-box" id="rSelectedBadgeBox" aria-label="인식하기 선택·등록 문구 뱃지">
               <div class="r-selected-badge-list" id="rSelectedBadgeList"></div>
             </div>
@@ -256,8 +255,8 @@
             </div>
             <p class="step-guide" id="regGuideText"></p>
             <div class="chip-group" id="regStrategies"></div>
-            <textarea id="regNote" class="auto-expand" rows="2" placeholder="목표 감정 또는 조절 행동 메모"></textarea>
-            <div class="r-selected-badge-box" id="regSelectedBadgeBox" aria-label="조절하기 선택·등록 문구 뱃지">
+            <textarea id="regNote" class="auto-expand" rows="2" placeholder="목표 감정 또는 조절 행동 메모를 직접 정리해 보세요"></textarea>
+            <div class="r-selected-badge-box" id="regSelectedBadgeBox" aria-label="조절하기 선택 뱃지">
               <div class="r-selected-badge-list" id="regSelectedBadgeList"></div>
             </div>
           </div>
