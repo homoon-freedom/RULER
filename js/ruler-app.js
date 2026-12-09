@@ -2471,43 +2471,15 @@ function extractBadgeList(chips = [], noteText = "") {
   return Array.from(new Set([...chipList, ...noteLines]));
 }
 
-/* 기록창 인식하기 뱃지: 감정 뱃지와 동일한 배경색·글씨 색 적용 */
-function renderBodyBadgesHtml(items = [], emotionBg = "#e2e8f0", emotionColor = "#0f172a") {
-  if (!items || items.length === 0) return ` <span>-</span>`;
-  return `<div class="history-badge-row">${items.map(txt =>
-    `<span class="history-chip-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(txt)}</span>`
-  ).join("")}</div>`;
-}
-
-/* 기록창 조절하기 뱃지: 밝은 초록색 배경(#bbf7d0) + 검은색 글씨(#0f172a) */
-function renderRegBadgesHtml(items = []) {
-  if (!items || items.length === 0) return "";
-  return `<div class="history-badge-row">${items.map(txt =>
-    `<span class="history-chip-badge reg-badge">${escapeHTML(txt)}</span>`
-  ).join("")}</div>`;
-}
-
-/* 기록창 이름 붙이기(감정) 뱃지: 감정 배경색·글씨 색 적용 */
-function renderLabeledEmotionBadgeHtml(labelTxt = "", emotionBg = "#e2e8f0", emotionColor = "#0f172a") {
-  const clean = String(labelTxt || "").trim() || "-";
-  if (clean === "-") return ` <span>-</span>`;
-  return ` <span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(clean)}</span>`;
-}
-
-/* 기록창 이해하기: 메모 + 욕구 뱃지만 표시 */
+/* 기록창 이해하기: [U] 우측에 욕구 뱃지, 아래줄에 메모 표시 */
 function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
   const cleanNote = String(uNote || "").replace(/\r\n/g, "\n").trim();
   const cleanNeeds = Array.isArray(uNeeds)
     ? Array.from(new Set(uNeeds.map(s => String(s || "").trim()).filter(Boolean)))
     : [];
 
-  if (!cleanNote && cleanNeeds.length === 0) {
-    return ` <span>-</span>`;
-  }
-
-  const noteHtml = cleanNote ? ` <span>${escapeHTML(cleanNote)}</span>` : "";
-  const needsHtml = cleanNeeds.length > 0
-    ? `<div class="history-badge-row" style="${cleanNote ? "margin-top:4px;" : "margin-left:4px;"}">` +
+  const needsBadgesHtml = cleanNeeds.length > 0
+    ? `<div class="history-badge-row">` +
         cleanNeeds.map(needLabel => {
           const catClass = typeof window.getNeedCategoryClassByLabel === "function"
             ? window.getNeedCategoryClassByLabel(needLabel)
@@ -2517,7 +2489,14 @@ function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
       `</div>`
     : "";
 
-  return `${noteHtml}${needsHtml}`;
+  const belowTextHtml = cleanNote
+    ? `<div class="history-subtext">${escapeHTML(cleanNote)}</div>`
+    : (cleanNeeds.length === 0 ? `<div class="history-subtext">-</div>` : "");
+
+  return {
+    headHtml: needsBadgesHtml,
+    belowHtml: belowTextHtml
+  };
 }
 
 function buildRecordItemElement(rec) {
@@ -2529,18 +2508,32 @@ function buildRecordItemElement(rec) {
   const emotionColor = (rec.emotion && rec.emotion.color) ? rec.emotion.color : "#0f172a";
 
   const bodyBadges = extractBadgeList(rec.bodySignals || [], rec.rNote || "");
-  const uContentHtml = renderUnderstandingHistoryHtml(rec.uNote || "", rec.uNeeds || []);
+  const uParts = renderUnderstandingHistoryHtml(rec.uNote || "", rec.uNeeds || []);
   const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
   const regTextOnly = String(rec.regNote || "").replace(/\r\n/g, "\n").trim();
   const regBadges = extractBadgeList(rec.regStrategies || [], "");
   const eTxt = rec.emotion.energy > 0 ? `+${rec.emotion.energy}` : `${rec.emotion.energy}`;
   const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
 
-  const bodyContentHtml = renderBodyBadgesHtml(bodyBadges, emotionBg, emotionColor);
-  const labelContentHtml = renderLabeledEmotionBadgeHtml(labelTxt, emotionBg, emotionColor);
-  const regContentHtml =
-    `${regTextOnly ? ` <span>${escapeHTML(regTextOnly)}</span>` : (!regBadges.length ? ` <span>-</span>` : "")}` +
-    `${renderRegBadgesHtml(regBadges)}`;
+  const bodyHeadHtml = bodyBadges.length > 0
+    ? `<div class="history-badge-row">${bodyBadges.map(txt =>
+        `<span class="history-chip-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(txt)}</span>`
+      ).join("")}</div>`
+    : `<span>-</span>`;
+
+  const labelHeadHtml = labelTxt
+    ? `<span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(labelTxt)}</span>`
+    : `<span>-</span>`;
+
+  const regHeadHtml = regBadges.length > 0
+    ? `<div class="history-badge-row">${regBadges.map(txt =>
+        `<span class="history-chip-badge reg-badge">${escapeHTML(txt)}</span>`
+      ).join("")}</div>`
+    : (!regTextOnly ? `<span>-</span>` : "");
+
+  const regBelowHtml = regTextOnly
+    ? `<div class="history-subtext">${escapeHTML(regTextOnly)}</div>`
+    : "";
 
   div.innerHTML = `
     <div class="history-top">
@@ -2556,11 +2549,24 @@ function buildRecordItemElement(rec) {
       </span>
     </div>
     <div class="history-body">
-      <div class="history-line"><strong>[R]</strong>${bodyContentHtml}</div>
-      <div class="history-line"><strong>[U]</strong>${uContentHtml}</div>
-      <div class="history-line"><strong>[L]</strong>${labelContentHtml}</div>
-      <div class="history-line"><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
-      <div class="history-line"><strong>[R]</strong>${regContentHtml}</div>
+      <div class="history-line">
+        <div class="history-line-head"><strong>[R]</strong>${bodyHeadHtml}</div>
+      </div>
+      <div class="history-line">
+        <div class="history-line-head"><strong>[U]</strong>${uParts.headHtml}</div>
+        ${uParts.belowHtml}
+      </div>
+      <div class="history-line">
+        <div class="history-line-head"><strong>[L]</strong>${labelHeadHtml}</div>
+      </div>
+      <div class="history-line">
+        <div class="history-line-head"><strong>[E]</strong></div>
+        <div class="history-subtext">${escapeHTML(rec.eNote || "-")}</div>
+      </div>
+      <div class="history-line">
+        <div class="history-line-head"><strong>[R]</strong>${regHeadHtml}</div>
+        ${regBelowHtml}
+      </div>
     </div>
   `;
   return div;
