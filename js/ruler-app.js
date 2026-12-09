@@ -2479,14 +2479,14 @@ function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
     : [];
 
   const needsBadgesHtml = cleanNeeds.length > 0
-    ? `<div class="history-badge-row">` +
+    ? `<span class="history-badge-row">` +
         cleanNeeds.map(needLabel => {
           const catClass = typeof window.getNeedCategoryClassByLabel === "function"
             ? window.getNeedCategoryClassByLabel(needLabel)
             : "need-cat-mint";
           return `<span class="history-need-badge ${catClass}">${escapeHTML(needLabel)}</span>`;
         }).join("") +
-      `</div>`
+      `</span>`
     : "";
 
   const belowTextHtml = cleanNote
@@ -2516,21 +2516,20 @@ function buildRecordItemElement(rec) {
   const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
 
   const bodyHeadHtml = bodyBadges.length > 0
-    ? `<div class="history-badge-row">${bodyBadges.map(txt =>
+    ? ` <span class="history-badge-row">${bodyBadges.map(txt =>
         `<span class="history-chip-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(txt)}</span>`
-      ).join("")}</div>`
-    : `<span>-</span>`;
+      ).join("")}</span>`
+    : ` <span>-</span>`;
 
   const labelHeadHtml = labelTxt
-    ? `<span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(labelTxt)}</span>`
-    : `<span>-</span>`;
+    ? ` <span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(labelTxt)}</span>`
+    : ` <span>-</span>`;
 
-  /* 조절하기 뱃지는 [R] 우측에서부터 시작하고, 직접 적은 메모는 아래줄에 표시 */
   const regHeadHtml = regBadges.length > 0
-    ? `<div class="history-badge-row">${regBadges.map(txt =>
+    ? ` <span class="history-badge-row">${regBadges.map(txt =>
         `<span class="history-chip-badge reg-badge">${escapeHTML(txt)}</span>`
-      ).join("")}</div>`
-    : (!regTextOnly ? `<span>-</span>` : "");
+      ).join("")}</span>`
+    : (!regTextOnly ? ` <span>-</span>` : "");
 
   const regBelowHtml = regTextOnly
     ? `<div class="history-subtext">${escapeHTML(regTextOnly)}</div>`
@@ -2551,21 +2550,21 @@ function buildRecordItemElement(rec) {
     </div>
     <div class="history-body">
       <div class="history-line">
-        <div class="history-line-head"><strong>[R]</strong>${bodyHeadHtml}</div>
+        <span class="history-line-head"><strong>[R]</strong>${bodyHeadHtml}</span>
       </div>
       <div class="history-line">
-        <div class="history-line-head"><strong>[U]</strong>${uParts.headHtml}</div>
+        <span class="history-line-head"><strong>[U]</strong>${uParts.headHtml ? ` ${uParts.headHtml}` : ""}</span>
         ${uParts.belowHtml}
       </div>
       <div class="history-line">
-        <div class="history-line-head"><strong>[L]</strong>${labelHeadHtml}</div>
+        <span class="history-line-head"><strong>[L]</strong>${labelHeadHtml}</span>
       </div>
       <div class="history-line">
-        <div class="history-line-head"><strong>[E]</strong></div>
+        <span class="history-line-head"><strong>[E]</strong></span>
         <div class="history-subtext">${escapeHTML(rec.eNote || "-")}</div>
       </div>
       <div class="history-line">
-        <div class="history-line-head"><strong>[R]</strong>${regHeadHtml}</div>
+        <span class="history-line-head"><strong>[R]</strong>${regHeadHtml}</span>
         ${regBelowHtml}
       </div>
     </div>
