@@ -2494,7 +2494,7 @@ function renderLabeledEmotionBadgeHtml(labelTxt = "", emotionBg = "#e2e8f0", emo
   return ` <span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(clean)}</span>`;
 }
 
-/* 기록창 이해하기: 메모 + 선택된 욕구 뱃지 표시 */
+/* 기록창 이해하기: 메모 + 욕구 뱃지만 표시 */
 function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
   const cleanNote = String(uNote || "").replace(/\r\n/g, "\n").trim();
   const cleanNeeds = Array.isArray(uNeeds)
@@ -2508,7 +2508,6 @@ function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
   const noteHtml = cleanNote ? ` <span>${escapeHTML(cleanNote)}</span>` : "";
   const needsHtml = cleanNeeds.length > 0
     ? `<div class="history-badge-row" style="${cleanNote ? "margin-top:4px;" : "margin-left:4px;"}">` +
-        `<span class="history-need-prefix">욕구:</span>` +
         cleanNeeds.map(needLabel => {
           const catClass = typeof window.getNeedCategoryClassByLabel === "function"
             ? window.getNeedCategoryClassByLabel(needLabel)
