@@ -20,6 +20,7 @@ let returnModalIdOnTermClose = null;
 let guideRawTemplates = null;
 let glossaryExtraFieldsVisible = false;
 let selectedUNeeds = [];
+let manualRBodyItems = [];
 
 let activePickerTargetId = null;
 let pickerViewYear = 2026;
@@ -91,42 +92,45 @@ function setSelectedUNeeds(list = []) {
   renderUNeedsBadges();
 }
 
-/* 인식하기 · 조절하기 입력창 아래 뱃지 렌더링 및 상호작용 */
-function getBadgeItemsFromNoteField(chipContainerId, inputId) {
-  const activeChips = getActiveChips(chipContainerId);
-  const inputEl = document.getElementById(inputId);
-  const rawLines = splitPreservingLineBreaks(inputEl ? inputEl.value : "");
-  const allChipLabels = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`))
-    .map(el => getChipLabelText(el));
-  const chipLabelSet = new Set(allChipLabels);
-
-  const manualLines = rawLines.filter(line => !chipLabelSet.has(line));
-  return Array.from(new Set([...activeChips, ...manualLines]));
+/* 인식하기(R): 선택된 칩 + 별도 등록 문구 뱃지 관리 (입력창 없음) */
+function getBadgeItemsForBodyRecognizing() {
+  const activeChips = getActiveChips("bodySignals");
+  const extras = (manualRBodyItems || []).map(s => String(s || "").trim()).filter(Boolean);
+  return Array.from(new Set([...activeChips, ...extras]));
 }
 
-function removeBadgeFromNoteAndChips(chipContainerId, inputId, badgeText) {
+function removeBodyBadgeItem(badgeText) {
   const target = String(badgeText || "").trim();
   if (!target) return;
 
-  document.querySelectorAll(`#${chipContainerId} .chip.active`).forEach(chipEl => {
+  document.querySelectorAll("#bodySignals .chip.active").forEach(chipEl => {
     if (getChipLabelText(chipEl) === target) {
       chipEl.classList.remove("active");
     }
   });
 
-  const inputEl = document.getElementById(inputId);
-  if (inputEl) {
-    const remainingLines = String(inputEl.value || "")
-      .replace(/\r\n/g, "\n")
-      .split("\n")
-      .filter(line => line.trim() !== target);
-    inputEl.value = remainingLines.join("\n");
-    inputEl.style.height = "";
-    autoResizeField(inputEl);
-  }
+  manualRBodyItems = (manualRBodyItems || []).filter(item => String(item || "").trim() !== target);
+  renderNoteBadges("bodySignals", "rNote");
+  showToast(`'${target}' 뱃지를 제거했습니다.`);
+}
 
-  renderNoteBadges(chipContainerId, inputId);
-  showToast(`'${target}' 문구를 제거했습니다.`);
+/* 조절하기(R): 선택된 조절하기 칩 뱃지 관리 (입력창에는 글씨를 자동 입력하지 않음) */
+function getBadgeItemsForRegulating() {
+  return getActiveChips("regStrategies");
+}
+
+function removeRegBadgeItem(badgeText) {
+  const target = String(badgeText || "").trim();
+  if (!target) return;
+
+  document.querySelectorAll("#regStrategies .chip.active").forEach(chipEl => {
+    if (getChipLabelText(chipEl) === target) {
+      chipEl.classList.remove("active");
+    }
+  });
+
+  renderNoteBadges("regStrategies", "regNote");
+  showToast(`'${target}' 조절 뱃지를 제거했습니다.`);
 }
 
 function renderNoteBadges(chipContainerId, inputId) {
@@ -135,7 +139,7 @@ function renderNoteBadges(chipContainerId, inputId) {
   const listEl = document.getElementById(isBody ? "rSelectedBadgeList" : "regSelectedBadgeList");
   if (!boxEl || !listEl) return;
 
-  const items = getBadgeItemsFromNoteField(chipContainerId, inputId);
+  const items = isBody ? getBadgeItemsForBodyRecognizing() : getBadgeItemsForRegulating();
   listEl.innerHTML = "";
   boxEl.classList.toggle("has-badges", items.length > 0);
 
@@ -146,7 +150,11 @@ function renderNoteBadges(chipContainerId, inputId) {
     badge.title = `'${label}' 뱃지를 지우려면 누르세요`;
     badge.onclick = (e) => {
       e.stopPropagation();
-      removeBadgeFromNoteAndChips(chipContainerId, inputId, label);
+      if (isBody) {
+        removeBodyBadgeItem(label);
+      } else {
+        removeRegBadgeItem(label);
+      }
     };
     listEl.appendChild(badge);
   });
@@ -523,8 +531,8 @@ function refreshChipsForProfile(profile) {
   renderDynamicRulerChips(profile);
   setActiveChips("bodySignals", prevBody);
   setActiveChips("regStrategies", prevReg);
-  syncSelectedChipsToNote("bodySignals", "rNote");
-  syncSelectedChipsToNote("regStrategies", "regNote");
+  renderNoteBadges("bodySignals", "rNote");
+  renderNoteBadges("regStrategies", "regNote");
 }
 
 function openChipManagerModal(category) {
@@ -1279,35 +1287,14 @@ function renderDynamicRulerChips(profile) {
   renderNoteBadges("regStrategies", "regNote");
 }
 
-/* 수동 줄바꿈(\n)을 유지하면서 선택된 칩과 직접 입력 문구를 동기화 */
 function syncSelectedChipsToNote(chipContainerId, inputId) {
-  const activeList = getActiveChips(chipContainerId);
-  const inputEl = document.getElementById(inputId);
-  if (!inputEl) return;
-
-  const allChipTexts = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`)).map(c => getChipLabelText(c));
-  const chipSet = new Set(allChipTexts);
-  const activeSet = new Set(activeList);
-
-  const rawLines = String(inputEl.value || "")
-    .replace(/\r\n/g, "\n")
-    .split("\n");
-
-  const keptLines = rawLines.filter(line => {
-    const trimmed = line.trim();
-    if (!trimmed) return true;
-    if (chipSet.has(trimmed)) return activeSet.has(trimmed);
-    return true;
-  });
-
-  const existingTrimmed = new Set(keptLines.map(l => l.trim()).filter(Boolean));
-  const newChipsToAppend = activeList.filter(label => !existingTrimmed.has(label));
-
-  const mergedLines = [...keptLines, ...newChipsToAppend];
-  inputEl.value = mergedLines.join("\n");
-  inputEl.style.height = "";
-  autoResizeField(inputEl);
-  renderNoteBadges(chipContainerId, inputId);
+  if (chipContainerId === "bodySignals") {
+    renderNoteBadges("bodySignals", "rNote");
+    return;
+  }
+  if (chipContainerId === "regStrategies") {
+    renderNoteBadges("regStrategies", "regNote");
+  }
 }
 
 function autoResizeField(el) {
@@ -1348,22 +1335,16 @@ function initAutoExpandFields() {
       }
       requestAnimationFrame(() => {
         autoResizeField(field);
-        if (field.id === "rNote") renderNoteBadges("bodySignals", "rNote");
-        if (field.id === "regNote") renderNoteBadges("regStrategies", "regNote");
       });
     });
     field.addEventListener("input", () => {
       autoResizeField(field);
-      if (field.id === "rNote") renderNoteBadges("bodySignals", "rNote");
-      if (field.id === "regNote") renderNoteBadges("regStrategies", "regNote");
       if (field.id === "chipLabelInput" || field.id === "chipDescInput") {
         handleRegInputChange();
       }
     });
     field.addEventListener("change", () => {
       autoResizeField(field);
-      if (field.id === "rNote") renderNoteBadges("bodySignals", "rNote");
-      if (field.id === "regNote") renderNoteBadges("regStrategies", "regNote");
     });
     autoResizeField(field);
   });
@@ -1954,18 +1935,23 @@ function openLabeledEmotionModal() {
   showToast("이름 붙이기에서 무드 미터 감정을 선택해 주세요.");
 }
 
+/* 조절하기 모달에서 선택 시 입력창(#regNote)에는 글씨를 넣지 않고 해당 칩 뱃지만 선택 */
 function selectQuickRegulation(emotionKo, strategyText) {
-  const regInput = document.getElementById("regNote");
-  const prevLines = splitPreservingLineBreaks(regInput.value);
-  if (!prevLines.includes(strategyText)) {
-    regInput.value = [...prevLines, strategyText].join("\n");
+  const cleanLabel = String(strategyText || "").trim();
+  if (cleanLabel) {
+    document.querySelectorAll("#regStrategies .chip").forEach(chipEl => {
+      if (getChipLabelText(chipEl) === cleanLabel) {
+        chipEl.classList.add("active");
+      }
+    });
+    renderNoteBadges("regStrategies", "regNote");
   }
-  regInput.style.height = "";
-  autoResizeField(regInput);
-  renderNoteBadges("regStrategies", "regNote");
   closeEmotionModal();
-  regInput.scrollIntoView({ behavior: "smooth", block: "center" });
-  showToast(`'${strategyText}'를 조절하기에 입력했습니다.`);
+  const regSection = document.getElementById("regNote") || document.getElementById("regStrategies");
+  if (regSection) {
+    regSection.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  showToast(cleanLabel ? `'${cleanLabel}' 조절 뱃지를 선택했습니다.` : "조절하기 단계로 이동했습니다.");
 }
 
 function openEmotionModal(r, c) {
@@ -2267,15 +2253,15 @@ function resetFormAfterSave() {
 
   document.querySelectorAll("#bodySignals .chip").forEach(c => c.classList.remove("active"));
   document.querySelectorAll("#regStrategies .chip").forEach(c => c.classList.remove("active"));
+  manualRBodyItems = [];
 
   setSelectedUNeeds([]);
 
-  const rEl = document.getElementById("rNote");
   const uEl = document.getElementById("uNote");
   const eEl = document.getElementById("eNote");
   const regEl = document.getElementById("regNote");
 
-  [rEl, uEl, eEl, regEl].forEach(el => {
+  [uEl, eEl, regEl].forEach(el => {
     if (el) {
       el.value = "";
       el.style.height = "";
@@ -2304,25 +2290,43 @@ function setActiveChips(id, vals = []) {
   });
 }
 
-function resolveChipsAndNoteForEdit(chipContainerId, savedChips = [], savedNote = "") {
-  const availableChipLabels = Array.from(document.querySelectorAll(`#${chipContainerId} .chip`))
+function resolveBodyForEdit(savedChips = [], savedNote = "") {
+  const availableChipLabels = Array.from(document.querySelectorAll("#bodySignals .chip"))
     .map(el => getChipLabelText(el));
   const availableSet = new Set(availableChipLabels);
 
   const chipList = Array.isArray(savedChips)
     ? savedChips.map(s => String(s).trim()).filter(Boolean)
     : [];
+  const noteLines = splitPreservingLineBreaks(savedNote);
 
+  const combined = Array.from(new Set([...chipList, ...noteLines]));
+  const activeChips = combined.filter(item => availableSet.has(item));
+  const activeSet = new Set(activeChips);
+  const extras = combined.filter(item => !activeSet.has(item));
+
+  return { activeChips, extras };
+}
+
+function resolveRegForEdit(savedChips = [], savedNote = "") {
+  const availableChipLabels = Array.from(document.querySelectorAll("#regStrategies .chip"))
+    .map(el => getChipLabelText(el));
+  const availableSet = new Set(availableChipLabels);
+
+  const chipList = Array.isArray(savedChips)
+    ? savedChips.map(s => String(s).trim()).filter(Boolean)
+    : [];
   const rawNote = String(savedNote || "").replace(/\r\n/g, "\n");
   const noteLines = splitPreservingLineBreaks(rawNote);
 
-  const combinedCandidates = Array.from(new Set([...chipList, ...noteLines]));
-  const matchedChips = combinedCandidates.filter(item => availableSet.has(item));
-  const matchedSet = new Set(matchedChips);
+  const combined = Array.from(new Set([...chipList, ...noteLines]));
+  const activeChips = combined.filter(item => availableSet.has(item));
+  const activeSet = new Set(activeChips);
 
+  /* 조절하기 입력창에는 사용자가 직접 적은 텍스트(선택 칩 제외)만 복원 */
   const preservedLines = rawNote
     .split("\n")
-    .filter(line => !matchedSet.has(line.trim()));
+    .filter(line => !activeSet.has(line.trim()));
 
   while (preservedLines.length > 0 && !preservedLines[0].trim()) {
     preservedLines.shift();
@@ -2332,8 +2336,8 @@ function resolveChipsAndNoteForEdit(chipContainerId, savedChips = [], savedNote 
   }
 
   return {
-    activeChips: matchedChips,
-    cleanNote: preservedLines.join("\n")
+    activeChips,
+    manualText: preservedLines.join("\n")
   };
 }
 
@@ -2362,32 +2366,22 @@ function cancelEditRecord() {
   showToast("기록 수정을 취소했습니다.");
 }
 
-/* 수동 줄바꿈을 유지하면서 중복 칩 문구만 메모 줄에서 정리 */
-function normalizeUniqueParts(chips = [], noteText = "") {
-  const chipSet = new Set((chips || []).map(s => String(s).trim()).filter(Boolean));
+function cleanPreservedManualText(noteText = "", excludedSet = new Set()) {
   const rawLines = String(noteText || "").replace(/\r\n/g, "\n").split("\n");
-  const seenManualLines = new Set();
+  const seen = new Set();
 
-  const filteredLines = rawLines.filter(line => {
+  const lines = rawLines.filter(line => {
     const trimmed = line.trim();
     if (!trimmed) return true;
-    if (chipSet.has(trimmed)) return false;
-    if (seenManualLines.has(trimmed)) return false;
-    seenManualLines.add(trimmed);
+    if (excludedSet.has(trimmed)) return false;
+    if (seen.has(trimmed)) return false;
+    seen.add(trimmed);
     return true;
   });
 
-  while (filteredLines.length > 0 && !filteredLines[0].trim()) {
-    filteredLines.shift();
-  }
-  while (filteredLines.length > 0 && !filteredLines[filteredLines.length - 1].trim()) {
-    filteredLines.pop();
-  }
-
-  return {
-    uniqueChips: Array.from(chipSet),
-    cleanNote: filteredLines.join("\n")
-  };
+  while (lines.length > 0 && !lines[0].trim()) lines.shift();
+  while (lines.length > 0 && !lines[lines.length - 1].trim()) lines.pop();
+  return lines.join("\n");
 }
 
 function saveEntry() {
@@ -2403,8 +2397,18 @@ function saveEntry() {
   const lVal = `${selectedCell.ko} (${selectedCell.en})`;
   const records = loadRecords();
 
-  const bodyNorm = normalizeUniqueParts(getActiveChips("bodySignals"), document.getElementById("rNote").value);
-  const regNorm = normalizeUniqueParts(getActiveChips("regStrategies"), document.getElementById("regNote").value);
+  const activeBodyChips = getActiveChips("bodySignals");
+  const bodySet = new Set(activeBodyChips);
+  const extraBodyList = (manualRBodyItems || [])
+    .map(s => String(s || "").trim())
+    .filter(s => s && !bodySet.has(s));
+  const allBodyBadges = Array.from(new Set([...activeBodyChips, ...extraBodyList]));
+
+  const activeRegChips = getActiveChips("regStrategies");
+  const regChipSet = new Set(activeRegChips);
+  const regNoteEl = document.getElementById("regNote");
+  const cleanRegNote = cleanPreservedManualText(regNoteEl ? regNoteEl.value : "", regChipSet);
+
   const uNoteVal = String(document.getElementById("uNote").value || "").replace(/\r\n/g, "\n").trim();
   const eNoteVal = String(document.getElementById("eNote").value || "").replace(/\r\n/g, "\n").trim();
   const uNeedsList = getSelectedUNeeds();
@@ -2417,14 +2421,14 @@ function saveEntry() {
         date: fixedToday,
         timeSlot: document.getElementById("entryTimeSlot").value,
         emotion: selectedCell,
-        bodySignals: bodyNorm.uniqueChips,
-        rNote: bodyNorm.cleanNote,
+        bodySignals: allBodyBadges,
+        rNote: "",
         uNote: uNoteVal,
         uNeeds: uNeedsList,
         lNote: lVal,
         eNote: eNoteVal,
-        regStrategies: regNorm.uniqueChips,
-        regNote: regNorm.cleanNote
+        regStrategies: activeRegChips,
+        regNote: cleanRegNote
       };
       saveRecords(records);
       editingRecordId = null;
@@ -2443,14 +2447,14 @@ function saveEntry() {
     date: fixedToday,
     timeSlot: document.getElementById("entryTimeSlot").value,
     emotion: selectedCell,
-    bodySignals: bodyNorm.uniqueChips,
-    rNote: bodyNorm.cleanNote,
+    bodySignals: allBodyBadges,
+    rNote: "",
     uNote: uNoteVal,
     uNeeds: uNeedsList,
     lNote: lVal,
     eNote: eNoteVal,
-    regStrategies: regNorm.uniqueChips,
-    regNote: regNorm.cleanNote
+    regStrategies: activeRegChips,
+    regNote: cleanRegNote
   };
 
   records.unshift(record);
@@ -2509,29 +2513,29 @@ function editEntry(id, e) {
   document.getElementById("entryTimeSlot").value = rec.timeSlot;
   applyCoordinates(rec.emotion.r, rec.emotion.c, { alignY: false, alignX: false });
 
-  const resolvedBody = resolveChipsAndNoteForEdit("bodySignals", rec.bodySignals || [], rec.rNote || "");
-  const resolvedReg = resolveChipsAndNoteForEdit("regStrategies", rec.regStrategies || [], rec.regNote || "");
+  const resolvedBody = resolveBodyForEdit(rec.bodySignals || [], rec.rNote || "");
+  const resolvedReg = resolveRegForEdit(rec.regStrategies || [], rec.regNote || "");
 
   setActiveChips("bodySignals", resolvedBody.activeChips);
+  manualRBodyItems = resolvedBody.extras;
+
   setActiveChips("regStrategies", resolvedReg.activeChips);
   setSelectedUNeeds(rec.uNeeds || []);
 
-  const rEl = document.getElementById("rNote");
   const uEl = document.getElementById("uNote");
   const eEl = document.getElementById("eNote");
   const regEl = document.getElementById("regNote");
 
   const finalLabel = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
-  rEl.value = resolvedBody.cleanNote;
   uEl.value = rec.uNote || "";
   eEl.value = rec.eNote || "";
-  regEl.value = resolvedReg.cleanNote;
+  regEl.value = resolvedReg.manualText;
 
-  syncSelectedChipsToNote("bodySignals", "rNote");
-  syncSelectedChipsToNote("regStrategies", "regNote");
+  renderNoteBadges("bodySignals", "rNote");
+  renderNoteBadges("regStrategies", "regNote");
 
   updateLabelingBadge(finalLabel, rec.emotion.bg, rec.emotion.color);
-  [rEl, uEl, eEl, regEl].forEach(el => {
+  [uEl, eEl, regEl].forEach(el => {
     if (el) {
       el.style.height = "";
       autoResizeField(el);
@@ -2544,25 +2548,15 @@ function editEntry(id, e) {
   showToast("수정할 기록을 불러왔습니다.");
 }
 
-/* 수동 줄바꿈(\n)을 유지하며 저장된 문구 조합 */
-function formatDedupedLine(chips = [], noteText = "") {
-  const chipList = (chips || []).map(s => String(s).trim()).filter(Boolean);
-  const chipSet = new Set(chipList);
-  const rawLines = String(noteText || "").replace(/\r\n/g, "\n").split("\n");
-  const seenLines = new Set();
+function extractBadgeList(chips = [], noteText = "") {
+  const chipList = (chips || []).map(s => String(s || "").trim()).filter(Boolean);
+  const noteLines = splitPreservingLineBreaks(noteText);
+  return Array.from(new Set([...chipList, ...noteLines]));
+}
 
-  const cleanedLines = rawLines
-    .map(line => line.trim())
-    .filter(trimmed => {
-      if (!trimmed) return false;
-      if (chipSet.has(trimmed)) return false;
-      if (seenLines.has(trimmed)) return false;
-      seenLines.add(trimmed);
-      return true;
-    });
-
-  const combined = [...chipList, ...cleanedLines];
-  return combined.length > 0 ? combined.join("\n") : "-";
+function renderBadgesHtml(items = []) {
+  if (!items || items.length === 0) return "";
+  return `<div class="history-badge-row">${items.map(txt => `<span class="history-chip-badge">${escapeHTML(txt)}</span>`).join("")}</div>`;
 }
 
 function formatUnderstandingLine(uNote = "", uNeeds = []) {
@@ -2579,12 +2573,21 @@ function buildRecordItemElement(rec) {
   div.className = "history-item";
   div.onclick = (e) => editEntry(rec.id, e);
 
-  const bodyTxt = formatDedupedLine(rec.bodySignals || [], rec.rNote || "");
+  const bodyBadges = extractBadgeList(rec.bodySignals || [], rec.rNote || "");
   const uTxt = formatUnderstandingLine(rec.uNote || "", rec.uNeeds || []);
   const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
-  const regTxt = formatDedupedLine(rec.regStrategies || [], rec.regNote || "");
+  const regTextOnly = String(rec.regNote || "").replace(/\r\n/g, "\n").trim();
+  const regBadges = extractBadgeList(rec.regStrategies || [], "");
   const eTxt = rec.emotion.energy > 0 ? `+${rec.emotion.energy}` : `${rec.emotion.energy}`;
   const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
+
+  const bodyContentHtml = bodyBadges.length > 0
+    ? renderBadgesHtml(bodyBadges)
+    : ` <span>-</span>`;
+
+  const regContentHtml =
+    `${regTextOnly ? ` <span>${escapeHTML(regTextOnly)}</span>` : (!regBadges.length ? ` <span>-</span>` : "")}` +
+    `${renderBadgesHtml(regBadges)}`;
 
   div.innerHTML = `
     <div class="history-top">
@@ -2600,11 +2603,11 @@ function buildRecordItemElement(rec) {
       </span>
     </div>
     <div class="history-body">
-      <div class="history-line"><strong>[R]</strong> ${escapeHTML(bodyTxt)}</div>
+      <div class="history-line"><strong>[R]</strong>${bodyContentHtml}</div>
       <div class="history-line"><strong>[U]</strong> ${escapeHTML(uTxt)}</div>
       <div class="history-line"><strong>[L]</strong> ${escapeHTML(labelTxt)}</div>
       <div class="history-line"><strong>[E]</strong> ${escapeHTML(rec.eNote || "-")}</div>
-      <div class="history-line"><strong>[R]</strong> ${escapeHTML(regTxt)}</div>
+      <div class="history-line"><strong>[R]</strong>${regContentHtml}</div>
     </div>
   `;
   return div;
