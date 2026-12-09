@@ -20,7 +20,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -31,6 +31,9 @@ body {
   padding-bottom: 36px;
   line-height: 1.45;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body.modal-open {
@@ -258,12 +261,13 @@ button.danger {
 }
 
 .mobile-wrap {
-  max-width: 540px;
-  margin: 0 auto;
-  padding: 10px 10px 0;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .left-scroll-pane,
@@ -310,24 +314,104 @@ button.danger {
   }
 }
 
-@media (min-width: 768px) {
-  body {
-    padding-bottom: 14px;
-    overflow: hidden;
+@media (max-width: 767px) and (orientation: landscape) {
+  :root {
+    --meter-h: 280px;
   }
 
   .mobile-wrap {
-    max-width: 1280px;
-    height: calc(100vh - var(--header-h) - 14px);
-    padding: 14px 16px 0;
-    display: grid;
-    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
-    gap: 14px;
-    overflow: hidden;
+    padding-top: 6px;
+    gap: 8px;
+  }
+}
+
+/* 태블릿 / 데스크톱 세로모드: 모바일과 동일하게 무드미터 → RULER → 기록 순으로 위에서 아래로 배치 */
+@media (min-width: 768px) and (orientation: portrait) {
+  body {
+    padding-bottom: 36px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    font-size: 15px;
+    letter-spacing: -0.015em;
+  }
+
+  .mobile-wrap {
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    padding: 12px 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: visible;
   }
 
   .left-scroll-pane,
   .right-scroll-pane {
+    display: contents;
+    height: auto;
+    overflow: visible;
+  }
+
+  .meter-card {
+    order: 1;
+  }
+
+  .ruler-card {
+    order: 2;
+  }
+
+  .history-card {
+    order: 3;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .section-title {
+    font-size: 1.02rem;
+    letter-spacing: -0.02em;
+  }
+
+  .step-title {
+    font-size: 0.96rem;
+    letter-spacing: -0.015em;
+  }
+
+  .cell .ko {
+    font-size: 0.86rem;
+    letter-spacing: -0.02em;
+  }
+
+  .cell .en {
+    font-size: 0.68rem;
+    letter-spacing: 0;
+  }
+}
+
+/* 태블릿 / 데스크톱 가로모드: 50:50 좌우 반전 (좌: RULER / 우: 무드미터+기록) */
+@media (min-width: 768px) and (orientation: landscape) {
+  body {
+    padding-bottom: 14px;
+    overflow: hidden;
+    font-size: 15px;
+    letter-spacing: -0.015em;
+  }
+
+  .mobile-wrap {
+    max-width: 100%;
+    width: 100%;
+    height: calc(100vh - var(--header-h) - 14px);
+    padding: 12px 12px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .right-scroll-pane {
+    order: 1;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -335,12 +419,45 @@ button.danger {
     height: 100%;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-right: 4px;
+    padding-right: 2px;
+    padding-bottom: 16px;
+  }
+
+  .left-scroll-pane {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-left: 2px;
     padding-bottom: 16px;
   }
 
   .card {
     padding: 14px;
+  }
+
+  .section-title {
+    font-size: 1.02rem;
+    letter-spacing: -0.02em;
+  }
+
+  .step-title {
+    font-size: 0.96rem;
+    letter-spacing: -0.015em;
+  }
+
+  .cell .ko {
+    font-size: 0.86rem;
+    letter-spacing: -0.02em;
+  }
+
+  .cell .en {
+    font-size: 0.68rem;
+    letter-spacing: 0;
   }
 }
 
@@ -976,7 +1093,6 @@ input[type="text"].auto-expand:focus {
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
 }
 
-/* 이해하기(U) 아래 선택된 욕구 뱃지 입력창 */
 .u-needs-box {
   margin-top: 7px;
   padding: 4px 0;
@@ -1526,7 +1642,6 @@ input[type="text"].auto-expand:focus {
   padding-left: 2px;
 }
 
-/* 감정 분포 통계 모달 스타일 */
 .analytics-pie-wrap {
   display: flex;
   align-items: center;
