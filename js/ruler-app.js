@@ -2971,5 +2971,3 @@ initModalScrollLock();
 renderUNeedsBadges();
 
 requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
-
-네 가지 파일 전체 코드가 모두 완성되었습니다. 테스트해 보시고 추가로 다듬고 싶은 부분이나 다른 기능 요청이 있으면 편하게 말씀해 주세요!
