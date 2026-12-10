@@ -1373,63 +1373,87 @@ input[type="text"].auto-expand:focus {
   display: inline;
 }
 
-.history-chip-badge {
-  display: inline;
-  padding: 2px 9px;
-  margin-right: 4px;
-  border-radius: 999px;
-  font-size: 0.73rem;
-  font-weight: 800;
-  line-height: 1.5;
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+.history-badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
 }
 
-.history-chip-badge.reg-badge {
+.history-badge-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.history-badge-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  line-height: 1.45;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  white-space: pre;
+}
+
+.history-badge-seg.is-single {
+  border-radius: 999px;
+}
+
+.history-badge-seg.is-first {
+  border-radius: 999px 0 0 999px;
+  border-right-width: 0;
+}
+
+.history-badge-seg.is-middle {
+  border-radius: 0;
+  border-left-width: 0;
+  border-right-width: 0;
+}
+
+.history-badge-seg.is-last {
+  border-radius: 0 999px 999px 0;
+  border-left-width: 0;
+}
+
+.history-badge-seg.reg-badge {
   background: #bbf7d0;
   color: #0f172a;
   border-color: #86efac;
 }
 
-.history-chip-badge.exp-badge {
+.history-badge-seg.exp-badge {
   background: #dbeafe;
   color: #1e3a8a;
   border-color: #93c5fd;
 }
 
 .history-need-badge {
-  display: inline;
+  display: inline-flex;
+  align-items: center;
   padding: 2px 9px;
-  margin-right: 4px;
   border-radius: 999px;
   font-size: 0.73rem;
   font-weight: 800;
-  line-height: 1.5;
+  line-height: 1.45;
   border: 1px solid rgba(15, 23, 42, 0.14);
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  white-space: nowrap;
 }
 
 .history-label-badge {
-  display: inline;
+  display: inline-flex;
+  align-items: center;
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 800;
-  line-height: 1.5;
+  line-height: 1.45;
   border: 1px solid rgba(15, 23, 42, 0.14);
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  white-space: nowrap;
 }
 
 .modal-backdrop {
