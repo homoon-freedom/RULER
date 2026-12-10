@@ -1395,6 +1395,12 @@ input[type="text"].auto-expand:focus {
   border-color: #86efac;
 }
 
+.history-chip-badge.exp-badge {
+  background: #dbeafe;
+  color: #1e3a8a;
+  border-color: #93c5fd;
+}
+
 .history-need-badge {
   display: inline;
   padding: 2px 9px;
