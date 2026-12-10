@@ -35,6 +35,52 @@ function splitPreservingLineBreaks(text) {
     .filter(Boolean);
 }
 
+/* 기록창 메모에서 '* 소제목 : 내용'을 블릿포인트 및 '소제목 :'까지 굵은 글씨로 변환 */
+function formatHistorySubtextHtml(rawText = "") {
+  const normalized = String(rawText || "").replace(/\r\n/g, "\n");
+  if (!normalized.trim()) return "";
+
+  const lines = normalized.split("\n");
+  const htmlParts = [];
+  let plainBuffer = [];
+
+  const flushPlainBuffer = () => {
+    if (plainBuffer.length > 0) {
+      htmlParts.push(escapeHTML(plainBuffer.join("\n")));
+      plainBuffer = [];
+    }
+  };
+
+  lines.forEach((line) => {
+    const bulletMatch = line.match(/^\s*\*\s*(.*)$/);
+    if (bulletMatch) {
+      flushPlainBuffer();
+      const rest = bulletMatch[1];
+      const colonIdx = rest.indexOf(":");
+
+      if (colonIdx !== -1) {
+        const titlePart = rest.slice(0, colonIdx).trim();
+        const afterColon = rest.slice(colonIdx + 1);
+        const bodyPart = afterColon.replace(/^\s+/, "");
+        const boldPrefix = titlePart ? `${escapeHTML(titlePart)} :` : ":";
+        const bodyHtml = bodyPart ? ` ${escapeHTML(bodyPart)}` : "";
+        htmlParts.push(
+          `<span class="history-bullet-line">• <strong>${boldPrefix}</strong>${bodyHtml}</span>`
+        );
+      } else {
+        htmlParts.push(
+          `<span class="history-bullet-line">• ${escapeHTML(rest.trim())}</span>`
+        );
+      }
+    } else {
+      plainBuffer.push(line);
+    }
+  });
+
+  flushPlainBuffer();
+  return htmlParts.join("");
+}
+
 function getSelectedUNeeds() {
   return Array.from(new Set((selectedUNeeds || []).map(s => String(s || "").trim()).filter(Boolean)));
 }
@@ -2036,12 +2082,6 @@ function renderGrid() {
 }
 
 function getMeterMetrics() {
-  if (window.innerWidth >= 768 && window.innerWidth > window.innerHeight) {
-    return { cellW: 28, cellH: 58, gap: 2, vpPad: 4 };
-  }
-  if (window.innerWidth >= 768) {
-    return { cellW: 65, cellH: 54, gap: 4, vpPad: 6 };
-  }
   return { cellW: CELL_W, cellH: CELL_H, gap: GAP, vpPad: VP_PAD };
 }
 
@@ -2234,7 +2274,6 @@ function resolveRegForEdit(savedChips = [], savedNote = "") {
   const activeChips = combined.filter(item => availableSet.has(item));
   const activeSet = new Set(activeChips);
 
-  /* 조절하기 입력창에는 사용자가 직접 적은 텍스트만 복원 */
   const preservedLines = rawNote
     .split("\n")
     .filter(line => !activeSet.has(line.trim()));
@@ -2471,7 +2510,6 @@ function extractBadgeList(chips = [], noteText = "") {
   return Array.from(new Set([...chipList, ...noteLines]));
 }
 
-/* 기록창 이해하기: [U] 우측에 욕구 뱃지, 아래줄에 메모 표시 */
 function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
   const cleanNote = String(uNote || "").replace(/\r\n/g, "\n").trim();
   const cleanNeeds = Array.isArray(uNeeds)
@@ -2490,7 +2528,7 @@ function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
     : "";
 
   const belowTextHtml = cleanNote
-    ? `<div class="history-subtext">${escapeHTML(cleanNote)}</div>`
+    ? `<div class="history-subtext">${formatHistorySubtextHtml(cleanNote)}</div>`
     : (cleanNeeds.length === 0 ? `<div class="history-subtext">-</div>` : "");
 
   return {
@@ -2532,7 +2570,7 @@ function buildRecordItemElement(rec) {
     : (!regTextOnly ? ` <span>-</span>` : "");
 
   const regBelowHtml = regTextOnly
-    ? `<div class="history-subtext">${escapeHTML(regTextOnly)}</div>`
+    ? `<div class="history-subtext">${formatHistorySubtextHtml(regTextOnly)}</div>`
     : "";
 
   div.innerHTML = `
@@ -2561,7 +2599,7 @@ function buildRecordItemElement(rec) {
       </div>
       <div class="history-line">
         <span class="history-line-head"><strong>[E]</strong></span>
-        <div class="history-subtext">${escapeHTML(rec.eNote || "-")}</div>
+        <div class="history-subtext">${formatHistorySubtextHtml(rec.eNote || "-")}</div>
       </div>
       <div class="history-line">
         <span class="history-line-head"><strong>[R]</strong>${regHeadHtml}</span>
@@ -2605,15 +2643,7 @@ function mergeRecordsKeepExisting(existingRecords = [], incomingRecords = []) {
 
   const seenIds = new Set(base.map(r => String(r && r.id)));
   const seenSignatures = new Set(
-    base.map(r => [
-      r && r.date ? r.date : "",
-      r && r.timeSlot ? r.timeSlot : "",
-      r && r.emotion ? r.emotion.ko : "",
-      r && r.rNote ? r.rNote : "",
-      r && r.uNote ? r.uNote : "",
-      r && r.eNote ? r.eNote : "",
-      r && r.regNote ? r.regNote : ""
-    ].join("||"))
+    base.map(r => [      r && r.date ? r.date : "",      r && r.timeSlot ? r.timeSlot : "",      r && r.emotion ? r.emotion.ko : "",      r && r.rNote ? r.rNote : "",      r && r.uNote ? r.uNote : "",      r && r.eNote ? r.eNote : "",      r && r.regNote ? r.regNote : ""    ].join("||"))
   );
 
   const merged = [...base];
@@ -2621,15 +2651,7 @@ function mergeRecordsKeepExisting(existingRecords = [], incomingRecords = []) {
   incoming.forEach((rec, idx) => {
     if (!rec || typeof rec !== "object") return;
 
-    const sig = [
-      rec.date || "",
-      rec.timeSlot || "",
-      rec.emotion ? rec.emotion.ko : "",
-      rec.rNote || "",
-      rec.uNote || "",
-      rec.eNote || "",
-      rec.regNote || ""
-    ].join("||");
+    const sig = [      rec.date || "",      rec.timeSlot || "",      rec.emotion ? rec.emotion.ko : "",      rec.rNote || "",      rec.uNote || "",      rec.eNote || "",      rec.regNote || ""    ].join("||");
 
     if (seenSignatures.has(sig)) return;
 
