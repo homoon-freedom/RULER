@@ -81,6 +81,101 @@ function formatHistorySubtextHtml(rawText = "") {
   return htmlParts.join("");
 }
 
+/* 저장 기록의 뱃지 자동 줄바꿈 시 잘리는 우측은 라운드 없이, 이어지는 좌측은 라운드 없이 처리 */
+function applyWrappedBadgeRounding() {
+  const wraps = document.querySelectorAll(".history-badge-wrap[data-badge-text]");
+  wraps.forEach((wrap) => {
+    const rawText = wrap.dataset.badgeText || "";
+    const extraClass = wrap.dataset.extraClass || "";
+    const customBg = wrap.dataset.bg || "";
+    const customColor = wrap.dataset.color || "";
+
+    if (!rawText) return;
+
+    wrap.innerHTML = "";
+    const measureEl = document.createElement("span");
+    measureEl.className = `history-badge-seg is-single ${extraClass}`.trim();
+    if (customBg) measureEl.style.backgroundColor = customBg;
+    if (customColor) measureEl.style.color = customColor;
+    measureEl.textContent = rawText;
+    wrap.appendChild(measureEl);
+
+    const parentRow = wrap.closest(".history-line");
+    const availWidth = parentRow
+      ? Math.max(80, parentRow.clientWidth - 28)
+      : Math.max(80, wrap.parentElement ? wrap.parentElement.clientWidth : 240);
+
+    if (measureEl.scrollWidth <= availWidth && rawText.length > 0) {
+      return;
+    }
+
+    const segments = [];
+    let currentLine = "";
+
+    const probe = document.createElement("span");
+    probe.className = `history-badge-seg is-single ${extraClass}`.trim();
+    probe.style.position = "absolute";
+    probe.style.visibility = "hidden";
+    probe.style.pointerEvents = "none";
+    if (customBg) probe.style.backgroundColor = customBg;
+    if (customColor) probe.style.color = customColor;
+    document.body.appendChild(probe);
+
+    for (let i = 0; i < rawText.length; i++) {
+      const ch = rawText[i];
+      const candidate = currentLine + ch;
+      probe.textContent = candidate;
+      if (probe.scrollWidth > availWidth && currentLine.length > 0) {
+        segments.push(currentLine);
+        currentLine = ch;
+      } else {
+        currentLine = candidate;
+      }
+    }
+    if (currentLine.length > 0) {
+      segments.push(currentLine);
+    }
+
+    document.body.removeChild(probe);
+    wrap.innerHTML = "";
+
+    if (segments.length <= 1) {
+      const single = document.createElement("span");
+      single.className = `history-badge-seg is-single ${extraClass}`.trim();
+      if (customBg) single.style.backgroundColor = customBg;
+      if (customColor) single.style.color = customColor;
+      single.textContent = rawText;
+      wrap.appendChild(single);
+      return;
+    }
+
+    segments.forEach((segText, idx) => {
+      const segEl = document.createElement("span");
+      let posClass = "is-middle";
+      if (idx === 0) posClass = "is-first";
+      else if (idx === segments.length - 1) posClass = "is-last";
+
+      segEl.className = `history-badge-seg ${posClass} ${extraClass}`.trim();
+      if (customBg) segEl.style.backgroundColor = customBg;
+      if (customColor) segEl.style.color = customColor;
+      segEl.textContent = segText;
+      wrap.appendChild(segEl);
+    });
+  });
+}
+
+function buildWrappedBadgePlaceholder(txt, options = {}) {
+  const extraClass = options.extraClass || "";
+  const bg = options.bg || "";
+  const color = options.color || "";
+  const styleAttr = [
+    bg ? `background:${escapeHTML(bg)};` : "",
+    color ? `color:${escapeHTML(color)};` : ""
+  ].join("");
+
+  return `<span class="history-badge-wrap" data-badge-text="${escapeHTML(txt)}" data-extra-class="${escapeHTML(extraClass)}" data-bg="${escapeHTML(bg)}" data-color="${escapeHTML(color)}"><span class="history-badge-seg is-single ${escapeHTML(extraClass)}"${styleAttr ? ` style="${styleAttr}"` : ""}>${escapeHTML(txt)}</span></span>`;
+}
+
 function getSelectedUNeeds() {
   return Array.from(new Set((selectedUNeeds || []).map(s => String(s || "").trim()).filter(Boolean)));
 }
@@ -2589,6 +2684,7 @@ function extractBadgeList(chips = [], noteText = "") {
   return Array.from(new Set([...chipList, ...noteLines]));
 }
 
+/* 기록창 이해하기: [U] 우측에 욕구 뱃지, 아래줄에 메모 표시 */
 function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
   const cleanNote = String(uNote || "").replace(/\r\n/g, "\n").trim();
   const cleanNeeds = Array.isArray(uNeeds)
@@ -2596,12 +2692,12 @@ function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
     : [];
 
   const needsBadgesHtml = cleanNeeds.length > 0
-    ? `<span class="history-badge-row">` +
+    ? ` <span class="history-badge-group">` +
         cleanNeeds.map(needLabel => {
           const catClass = typeof window.getNeedCategoryClassByLabel === "function"
             ? window.getNeedCategoryClassByLabel(needLabel)
             : "need-cat-mint";
-          return `<span class="history-need-badge ${catClass}">${escapeHTML(needLabel)}</span>`;
+          return buildWrappedBadgePlaceholder(needLabel, { extraClass: catClass });
         }).join("") +
       `</span>`
     : "";
@@ -2638,8 +2734,8 @@ function buildRecordItemElement(rec) {
   const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
 
   const bodyHeadHtml = bodyBadges.length > 0
-    ? ` <span class="history-badge-row">${bodyBadges.map(txt =>
-        `<span class="history-chip-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(txt)}</span>`
+    ? ` <span class="history-badge-group">${bodyBadges.map(txt =>
+        buildWrappedBadgePlaceholder(txt, { bg: emotionBg, color: emotionColor })
       ).join("")}</span>`
     : ` <span>-</span>`;
 
@@ -2648,8 +2744,8 @@ function buildRecordItemElement(rec) {
     : ` <span>-</span>`;
 
   const expHeadHtml = expBadges.length > 0
-    ? ` <span class="history-badge-row">${expBadges.map(txt =>
-        `<span class="history-chip-badge exp-badge">${escapeHTML(txt)}</span>`
+    ? ` <span class="history-badge-group">${expBadges.map(txt =>
+        buildWrappedBadgePlaceholder(txt, { extraClass: "exp-badge" })
       ).join("")}</span>`
     : (!expTextOnly ? ` <span>-</span>` : "");
 
@@ -2658,8 +2754,8 @@ function buildRecordItemElement(rec) {
     : "";
 
   const regHeadHtml = regBadges.length > 0
-    ? ` <span class="history-badge-row">${regBadges.map(txt =>
-        `<span class="history-chip-badge reg-badge">${escapeHTML(txt)}</span>`
+    ? ` <span class="history-badge-group">${regBadges.map(txt =>
+        buildWrappedBadgePlaceholder(txt, { extraClass: "reg-badge" })
       ).join("")}</span>`
     : (!regTextOnly ? ` <span>-</span>` : "");
 
@@ -2685,7 +2781,7 @@ function buildRecordItemElement(rec) {
         <span class="history-line-head"><strong>[R]</strong>${bodyHeadHtml}</span>
       </div>
       <div class="history-line">
-        <span class="history-line-head"><strong>[U]</strong>${uParts.headHtml ? ` ${uParts.headHtml}` : ""}</span>
+        <span class="history-line-head"><strong>[U]</strong>${uParts.headHtml}</span>
         ${uParts.belowHtml}
       </div>
       <div class="history-line">
@@ -2729,7 +2825,13 @@ function renderHistory() {
     list.appendChild(buildRecordItemElement(rec));
     if (modalList) modalList.appendChild(buildRecordItemElement(rec));
   });
+
+  requestAnimationFrame(applyWrappedBadgeRounding);
 }
+
+window.addEventListener("resize", () => {
+  requestAnimationFrame(applyWrappedBadgeRounding);
+});
 
 function mergeRecordsKeepExisting(existingRecords = [], incomingRecords = []) {
   const base = Array.isArray(existingRecords) ? existingRecords : [];
