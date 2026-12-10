@@ -1328,7 +1328,7 @@ input[type="text"].auto-expand:focus {
   color: #334155;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .history-line {
@@ -1344,54 +1344,14 @@ input[type="text"].auto-expand:focus {
 }
 
 .history-subtext {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-top: 5px;
+  display: block;
+  margin-top: 4px;
   padding-left: 2px;
   color: #334155;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  line-height: 1.56;
-}
-
-.history-plain-line {
-  display: block;
   white-space: pre-line;
   word-break: break-word;
   overflow-wrap: anywhere;
-  line-height: 1.56;
-}
-
-/* 소제목 블렛 포인트 + 자동 줄바꿈 좌측 정렬(Hanging Indent) */
-.history-bullet-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding-left: 4px;
-  line-height: 1.56;
-}
-
-.history-bullet-dot {
-  flex-shrink: 0;
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.56;
-  user-select: none;
-}
-
-.history-bullet-content {
-  flex: 1;
-  min-width: 0;
-  white-space: pre-line;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  line-height: 1.56;
-}
-
-.history-bullet-heading {
-  font-weight: 800;
-  color: #0f172a;
+  line-height: 1.52;
 }
 
 .history-badge-row {
@@ -2292,79 +2252,6 @@ function splitPreservingLineBreaks(text) {
     .split("\n")
     .map(line => line.trim())
     .filter(Boolean);
-}
-
-/* '소제목 : 내용' 패턴을 파싱하여 블렛 + 굵은 소제목 + 좌측 정렬 항목으로 변환 */
-function formatSubheadingBulletsHtml(rawText, fallbackText = "") {
-  const normalized = String(rawText || "").replace(/\r\n/g, "\n").trim();
-  if (!normalized) {
-    return fallbackText ? `<div class="history-plain-line">${escapeHTML(fallbackText)}</div>` : "";
-  }
-
-  const rawLines = normalized.split("\n");
-  const blocks = [];
-  let currentBullet = null;
-  let plainBuffer = [];
-
-  const flushPlainBuffer = () => {
-    if (plainBuffer.length > 0) {
-      blocks.push({
-        type: "plain",
-        text: plainBuffer.join("\n")
-      });
-      plainBuffer = [];
-    }
-  };
-
-  const flushCurrentBullet = () => {
-    if (currentBullet) {
-      blocks.push(currentBullet);
-      currentBullet = null;
-    }
-  };
-
-  rawLines.forEach(line => {
-    const trimmedLine = line.trim();
-    const bulletMatch = trimmedLine.match(/^(?:[•●▪▸\-*]\s*)?([^:\n]{1,30}?)\s*:\s*(.*)$/);
-
-    if (bulletMatch) {
-      flushPlainBuffer();
-      flushCurrentBullet();
-      const subTitle = bulletMatch[1].trim();
-      const restContent = (bulletMatch[2] || "").trim();
-      currentBullet = {
-        type: "bullet",
-        heading: subTitle,
-        bodyLines: restContent ? [restContent] : []
-      };
-      return;
-    }
-
-    if (currentBullet) {
-      if (trimmedLine) {
-        currentBullet.bodyLines.push(trimmedLine);
-      }
-      return;
-    }
-
-    plainBuffer.push(line);
-  });
-
-  flushCurrentBullet();
-  flushPlainBuffer();
-
-  return blocks.map(blk => {
-    if (blk.type === "bullet") {
-      const bodyStr = blk.bodyLines.join("\n");
-      return `
-        <div class="history-bullet-item">
-          <span class="history-bullet-dot">•</span>
-          <div class="history-bullet-content"><strong class="history-bullet-heading">${escapeHTML(blk.heading)}:</strong>${bodyStr ? ` ${escapeHTML(bodyStr)}` : ""}</div>
-        </div>
-      `;
-    }
-    return `<div class="history-plain-line">${escapeHTML(blk.text)}</div>`;
-  }).join("");
 }
 
 function getSelectedUNeeds() {
@@ -4368,12 +4255,6 @@ function renderGrid() {
 }
 
 function getMeterMetrics() {
-  if (window.innerWidth >= 768 && window.innerWidth > window.innerHeight) {
-    return { cellW: 28, cellH: 58, gap: 2, vpPad: 4 };
-  }
-  if (window.innerWidth >= 768) {
-    return { cellW: 65, cellH: 54, gap: 4, vpPad: 6 };
-  }
   return { cellW: CELL_W, cellH: CELL_H, gap: GAP, vpPad: VP_PAD };
 }
 
@@ -4566,7 +4447,6 @@ function resolveRegForEdit(savedChips = [], savedNote = "") {
   const activeChips = combined.filter(item => availableSet.has(item));
   const activeSet = new Set(activeChips);
 
-  /* 조절하기 입력창에는 사용자가 직접 적은 텍스트만 복원 */
   const preservedLines = rawNote
     .split("\n")
     .filter(line => !activeSet.has(line.trim()));
@@ -4803,7 +4683,6 @@ function extractBadgeList(chips = [], noteText = "") {
   return Array.from(new Set([...chipList, ...noteLines]));
 }
 
-/* 기록창 이해하기: [U] 우측에 욕구 뱃지, 아래줄에 소제목 블렛/메모 표시 */
 function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
   const cleanNote = String(uNote || "").replace(/\r\n/g, "\n").trim();
   const cleanNeeds = Array.isArray(uNeeds)
@@ -4822,8 +4701,8 @@ function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
     : "";
 
   const belowTextHtml = cleanNote
-    ? `<div class="history-subtext">${formatSubheadingBulletsHtml(cleanNote)}</div>`
-    : (cleanNeeds.length === 0 ? `<div class="history-subtext"><div class="history-plain-line">-</div></div>` : "");
+    ? `<div class="history-subtext">${escapeHTML(cleanNote)}</div>`
+    : (cleanNeeds.length === 0 ? `<div class="history-subtext">-</div>` : "");
 
   return {
     headHtml: needsBadgesHtml,
@@ -4864,10 +4743,8 @@ function buildRecordItemElement(rec) {
     : (!regTextOnly ? ` <span>-</span>` : "");
 
   const regBelowHtml = regTextOnly
-    ? `<div class="history-subtext">${formatSubheadingBulletsHtml(regTextOnly)}</div>`
+    ? `<div class="history-subtext">${escapeHTML(regTextOnly)}</div>`
     : "";
-
-  const eBelowHtml = `<div class="history-subtext">${formatSubheadingBulletsHtml(rec.eNote || "", "-")}</div>`;
 
   div.innerHTML = `
     <div class="history-top">
@@ -4895,7 +4772,7 @@ function buildRecordItemElement(rec) {
       </div>
       <div class="history-line">
         <span class="history-line-head"><strong>[E]</strong></span>
-        ${eBelowHtml}
+        <div class="history-subtext">${escapeHTML(rec.eNote || "-")}</div>
       </div>
       <div class="history-line">
         <span class="history-line-head"><strong>[R]</strong>${regHeadHtml}</span>
@@ -5157,5 +5034,3 @@ initModalScrollLock();
 renderUNeedsBadges();
 
 requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
-
-적용 후 실제 화면에서 소제목 간격이나 들여쓰기 깊이를 더 미세하게 조정하고 싶은 부분이 있으신가요?
