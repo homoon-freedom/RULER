@@ -227,9 +227,19 @@
                 <span class="step-letter">E</span>
                 <span class="step-title">표현하기 (Expressing)</span>
               </div>
-              <button type="button" class="step-help-btn" onclick="openRulerStepModal('E')" title="표현하기 상세 설명" aria-label="표현하기 상세 설명">?</button>
+              <div class="step-header-actions">
+                <button type="button" class="step-plus-btn" onclick="openChipManagerModal('exp')" title="표현하기 버튼 추가·수정·삭제" aria-label="표현하기 버튼 관리">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                  </svg>
+                </button>
+                <button type="button" class="step-help-btn" onclick="openRulerStepModal('E')" title="표현하기 상세 설명" aria-label="표현하기 상세 설명">?</button>
+              </div>
             </div>
-            <p class="step-guide">안전하고 명확하게 전달할 말을 적어 보세요.</p>
+            <p class="step-guide" id="eGuideText">안전하고 명확하게 전달할 말을 적어 보세요.</p>
+            <div class="chip-group" id="expStrategies"></div>
             <textarea id="eNote" class="auto-expand" rows="2" placeholder="예: '지금 마음이 조금 긴장되는데, 핵심부터 차분히 이야기해 보자.'"></textarea>
           </div>
 
