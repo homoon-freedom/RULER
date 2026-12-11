@@ -81,7 +81,7 @@ function formatHistorySubtextHtml(rawText = "") {
   return htmlParts.join("");
 }
 
-/* 저장 기록의 뱃지 자동 줄바꿈 시 잘리는 우측은 라운드 없이, 이어지는 좌측은 라운드 없이 처리 */
+/* 저장 기록의 뱃지 자동 줄바꿈 시 필요한 뱃지만 다음 줄로 넘기고, 길어서 줄바꿈된 경우 잘리는 우측/이어지는 좌측 라운드 제거 */
 function applyWrappedBadgeRounding() {
   const wraps = document.querySelectorAll(".history-badge-wrap[data-badge-text]");
   wraps.forEach((wrap) => {
@@ -93,19 +93,19 @@ function applyWrappedBadgeRounding() {
     if (!rawText) return;
 
     wrap.innerHTML = "";
-    const measureEl = document.createElement("span");
-    measureEl.className = `history-badge-seg is-single ${extraClass}`.trim();
-    if (customBg) measureEl.style.backgroundColor = customBg;
-    if (customColor) measureEl.style.color = customColor;
-    measureEl.textContent = rawText;
-    wrap.appendChild(measureEl);
+    const singleEl = document.createElement("span");
+    singleEl.className = `history-badge-seg is-single is-wrapped-line ${extraClass}`.trim();
+    if (customBg) singleEl.style.backgroundColor = customBg;
+    if (customColor) singleEl.style.color = customColor;
+    singleEl.textContent = rawText;
+    wrap.appendChild(singleEl);
 
-    const parentRow = wrap.closest(".history-line");
-    const availWidth = parentRow
-      ? Math.max(80, parentRow.clientWidth - 28)
+    const parentGroup = wrap.closest(".history-badge-group");
+    const availWidth = parentGroup
+      ? Math.max(80, parentGroup.clientWidth - 4)
       : Math.max(80, wrap.parentElement ? wrap.parentElement.clientWidth : 240);
 
-    if (measureEl.scrollWidth <= availWidth && rawText.length > 0) {
+    if (singleEl.scrollWidth <= availWidth) {
       return;
     }
 
@@ -140,12 +140,7 @@ function applyWrappedBadgeRounding() {
     wrap.innerHTML = "";
 
     if (segments.length <= 1) {
-      const single = document.createElement("span");
-      single.className = `history-badge-seg is-single ${extraClass}`.trim();
-      if (customBg) single.style.backgroundColor = customBg;
-      if (customColor) single.style.color = customColor;
-      single.textContent = rawText;
-      wrap.appendChild(single);
+      wrap.appendChild(singleEl);
       return;
     }
 
@@ -2692,7 +2687,7 @@ function renderUnderstandingHistoryHtml(uNote = "", uNeeds = []) {
     : [];
 
   const needsBadgesHtml = cleanNeeds.length > 0
-    ? ` <span class="history-badge-group">` +
+    ? `<span class="history-badge-group">` +
         cleanNeeds.map(needLabel => {
           const catClass = typeof window.getNeedCategoryClassByLabel === "function"
             ? window.getNeedCategoryClassByLabel(needLabel)
@@ -2734,30 +2729,30 @@ function buildRecordItemElement(rec) {
   const pTxt = rec.emotion.pleasant > 0 ? `+${rec.emotion.pleasant}` : `${rec.emotion.pleasant}`;
 
   const bodyHeadHtml = bodyBadges.length > 0
-    ? ` <span class="history-badge-group">${bodyBadges.map(txt =>
+    ? `<span class="history-badge-group">${bodyBadges.map(txt =>
         buildWrappedBadgePlaceholder(txt, { bg: emotionBg, color: emotionColor })
       ).join("")}</span>`
-    : ` <span>-</span>`;
+    : `<span>-</span>`;
 
   const labelHeadHtml = labelTxt
-    ? ` <span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(labelTxt)}</span>`
-    : ` <span>-</span>`;
+    ? `<span class="history-label-badge" style="background:${escapeHTML(emotionBg)}; color:${escapeHTML(emotionColor)};">${escapeHTML(labelTxt)}</span>`
+    : `<span>-</span>`;
 
   const expHeadHtml = expBadges.length > 0
-    ? ` <span class="history-badge-group">${expBadges.map(txt =>
+    ? `<span class="history-badge-group">${expBadges.map(txt =>
         buildWrappedBadgePlaceholder(txt, { extraClass: "exp-badge" })
       ).join("")}</span>`
-    : (!expTextOnly ? ` <span>-</span>` : "");
+    : (!expTextOnly ? `<span>-</span>` : "");
 
   const expBelowHtml = expTextOnly
     ? `<div class="history-subtext">${formatHistorySubtextHtml(expTextOnly)}</div>`
     : "";
 
   const regHeadHtml = regBadges.length > 0
-    ? ` <span class="history-badge-group">${regBadges.map(txt =>
+    ? `<span class="history-badge-group">${regBadges.map(txt =>
         buildWrappedBadgePlaceholder(txt, { extraClass: "reg-badge" })
       ).join("")}</span>`
-    : (!regTextOnly ? ` <span>-</span>` : "");
+    : (!regTextOnly ? `<span>-</span>` : "");
 
   const regBelowHtml = regTextOnly
     ? `<div class="history-subtext">${formatHistorySubtextHtml(regTextOnly)}</div>`
@@ -2778,21 +2773,26 @@ function buildRecordItemElement(rec) {
     </div>
     <div class="history-body">
       <div class="history-line">
-        <span class="history-line-head"><strong>[R]</strong>${bodyHeadHtml}</span>
+        <span class="history-line-head"><strong>[R]</strong></span>
+        ${bodyHeadHtml}
       </div>
       <div class="history-line">
-        <span class="history-line-head"><strong>[U]</strong>${uParts.headHtml}</span>
+        <span class="history-line-head"><strong>[U]</strong></span>
+        ${uParts.headHtml}
         ${uParts.belowHtml}
       </div>
       <div class="history-line">
-        <span class="history-line-head"><strong>[L]</strong>${labelHeadHtml}</span>
+        <span class="history-line-head"><strong>[L]</strong></span>
+        ${labelHeadHtml}
       </div>
       <div class="history-line">
-        <span class="history-line-head"><strong>[E]</strong>${expHeadHtml}</span>
+        <span class="history-line-head"><strong>[E]</strong></span>
+        ${expHeadHtml}
         ${expBelowHtml}
       </div>
       <div class="history-line">
-        <span class="history-line-head"><strong>[R]</strong>${regHeadHtml}</span>
+        <span class="history-line-head"><strong>[R]</strong></span>
+        ${regHeadHtml}
         ${regBelowHtml}
       </div>
     </div>
