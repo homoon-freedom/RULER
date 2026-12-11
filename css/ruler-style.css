@@ -1331,12 +1331,12 @@ input[type="text"].auto-expand:focus {
   gap: 6px;
 }
 
-/* [R], [U], [L], [E] 라벨 바로 오른쪽에서 뱃지들이 이어지도록 flex-basis 조정 */
+/* 두 줄 이상 뱃지 정렬 시 라벨([R], [U], [L], [E])이 첫 뱃지 줄과 정확히 맞도록 상단/라인 기준 정렬 */
 .history-line {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  row-gap: 4px;
+  align-items: flex-start;
+  row-gap: 5px;
   column-gap: 6px;
   word-break: break-word;
   overflow-wrap: anywhere;
@@ -1346,8 +1346,10 @@ input[type="text"].auto-expand:focus {
 .history-line-head {
   display: inline-flex;
   align-items: center;
+  min-height: 23px;
   flex-shrink: 0;
-  line-height: 1.5;
+  line-height: 1.45;
+  padding-top: 1px;
 }
 
 .history-subtext {
@@ -1388,7 +1390,6 @@ input[type="text"].auto-expand:focus {
   gap: 5px;
   flex: 1 1 120px;
   min-width: 0;
-  vertical-align: middle;
 }
 
 .history-badge-wrap {
@@ -1402,6 +1403,7 @@ input[type="text"].auto-expand:focus {
 .history-badge-seg {
   display: inline-flex;
   align-items: center;
+  min-height: 23px;
   padding: 2px 9px;
   font-size: 0.73rem;
   font-weight: 800;
@@ -1451,6 +1453,7 @@ input[type="text"].auto-expand:focus {
 .history-need-badge {
   display: inline-flex;
   align-items: center;
+  min-height: 23px;
   padding: 2px 9px;
   border-radius: 999px;
   font-size: 0.73rem;
@@ -1463,6 +1466,7 @@ input[type="text"].auto-expand:focus {
 .history-label-badge {
   display: inline-flex;
   align-items: center;
+  min-height: 23px;
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
