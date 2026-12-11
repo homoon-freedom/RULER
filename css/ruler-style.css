@@ -1331,12 +1331,13 @@ input[type="text"].auto-expand:focus {
   gap: 6px;
 }
 
+/* [R], [U], [L], [E] 라벨 바로 오른쪽에서 뱃지들이 이어지도록 flex-basis 조정 */
 .history-line {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   row-gap: 4px;
-  column-gap: 5px;
+  column-gap: 6px;
   word-break: break-word;
   overflow-wrap: anywhere;
   line-height: 1.55;
@@ -1385,7 +1386,7 @@ input[type="text"].auto-expand:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: 5px;
-  flex: 1 1 auto;
+  flex: 1 1 120px;
   min-width: 0;
   vertical-align: middle;
 }
