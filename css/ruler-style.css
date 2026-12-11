@@ -1328,24 +1328,31 @@ input[type="text"].auto-expand:focus {
   color: #334155;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .history-line {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 4px;
+  column-gap: 5px;
   word-break: break-word;
   overflow-wrap: anywhere;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
 .history-line-head {
-  display: inline;
-  line-height: 1.65;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 1.5;
 }
 
 .history-subtext {
+  flex: 1 1 100%;
   display: block;
-  margin-top: 4px;
+  margin-top: 2px;
   padding-left: 2px;
   color: #334155;
   white-space: pre-line;
@@ -1377,7 +1384,9 @@ input[type="text"].auto-expand:focus {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
   vertical-align: middle;
 }
 
@@ -1397,7 +1406,13 @@ input[type="text"].auto-expand:focus {
   font-weight: 800;
   line-height: 1.45;
   border: 1px solid rgba(15, 23, 42, 0.14);
-  white-space: pre;
+  white-space: nowrap;
+}
+
+.history-badge-seg.is-wrapped-line {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .history-badge-seg.is-single {
