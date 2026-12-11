@@ -35,7 +35,31 @@ function splitPreservingLineBreaks(text) {
     .filter(Boolean);
 }
 
-/* 기록창 메모에서 '* 소제목 : 내용'을 블릿포인트 및 '소제목 :'까지 굵은 글씨로 변환 */
+/* '소제목 :' 또는 '• 소제목 :' 형태에서 콜론(:) 앞 소제목까지만 굵은 글씨로 포맷팅 */
+function formatSubheadingColonLineHtml(lineText = "", isBullet = false) {
+  const raw = String(lineText || "");
+  const colonIdx = raw.indexOf(":");
+
+  if (colonIdx !== -1) {
+    const titlePart = raw.slice(0, colonIdx).trim();
+    const afterColon = raw.slice(colonIdx + 1);
+    const bodyPart = afterColon.replace(/^\s+/, "");
+    const boldLabel = titlePart ? `${escapeHTML(titlePart)} :` : ":";
+    const bodyHtml = bodyPart ? ` ${escapeHTML(bodyPart)}` : "";
+
+    if (isBullet) {
+      return `<span class="history-bullet-line"><strong>• ${boldLabel}</strong>${bodyHtml}</span>`;
+    }
+    return `<strong>${boldLabel}</strong>${bodyHtml}`;
+  }
+
+  if (isBullet) {
+    return `<span class="history-bullet-line"><strong>•</strong> ${escapeHTML(raw.trim())}</span>`;
+  }
+  return escapeHTML(raw);
+}
+
+/* 기록창 메모 및 용어 노트에서 '* 소제목 : 내용' / '소제목 : 내용' 포맷 변환 */
 function formatHistorySubtextHtml(rawText = "") {
   const normalized = String(rawText || "").replace(/\r\n/g, "\n");
   if (!normalized.trim()) return "";
@@ -52,26 +76,21 @@ function formatHistorySubtextHtml(rawText = "") {
   };
 
   lines.forEach((line) => {
-    const bulletMatch = line.match(/^\s*\*\s*(.*)$/);
-    if (bulletMatch) {
-      flushPlainBuffer();
-      const rest = bulletMatch[1];
-      const colonIdx = rest.indexOf(":");
+    const starBulletMatch = line.match(/^\s*\*\s*(.*)$/);
+    const dotBulletMatch = line.match(/^\s*•\s*(.*)$/);
 
-      if (colonIdx !== -1) {
-        const titlePart = rest.slice(0, colonIdx).trim();
-        const afterColon = rest.slice(colonIdx + 1);
-        const bodyPart = afterColon.replace(/^\s+/, "");
-        const boldPrefix = titlePart ? `${escapeHTML(titlePart)} :` : ":";
-        const bodyHtml = bodyPart ? ` ${escapeHTML(bodyPart)}` : "";
-        htmlParts.push(
-          `<span class="history-bullet-line">• <strong>${boldPrefix}</strong>${bodyHtml}</span>`
-        );
-      } else {
-        htmlParts.push(
-          `<span class="history-bullet-line">• ${escapeHTML(rest.trim())}</span>`
-        );
-      }
+    if (starBulletMatch) {
+      flushPlainBuffer();
+      htmlParts.push(formatSubheadingColonLineHtml(starBulletMatch[1], true));
+    } else if (dotBulletMatch) {
+      flushPlainBuffer();
+      htmlParts.push(formatSubheadingColonLineHtml(dotBulletMatch[1], true));
+    } else if (/^[^:\n]{1,32}:/.test(line.trim())) {
+      flushPlainBuffer();
+      const formatted = formatSubheadingColonLineHtml(line.trim(), false);
+      htmlParts.push(
+        htmlParts.length > 0 ? `<br>${formatted}` : formatted
+      );
     } else {
       plainBuffer.push(line);
     }
@@ -487,6 +506,11 @@ function linkGlossaryTermsInMarkup(markupText, returnModalId = "rulerStepModal",
   }).join("");
 }
 
+function formatRichTextWithGlossary(rawText = "", returnModalId = "glossaryModal", excludeItemId = null) {
+  const formattedSub = formatHistorySubtextHtml(rawText);
+  return linkGlossaryTermsInMarkup(formattedSub, returnModalId, excludeItemId);
+}
+
 function openGlossaryTermDetailModal(termId, returnModalId = null) {
   const items = loadGlossary();
   const item = items.find(x => String(x.id) === String(termId));
@@ -499,12 +523,12 @@ function openGlossaryTermDetailModal(termId, returnModalId = null) {
 
   document.getElementById("glossaryTermModalTitle").textContent = item.term;
   document.getElementById("glossaryTermModalSub").textContent = item.sub || "용어 노트";
-  document.getElementById("glossaryTermSummaryText").innerHTML = escapeHTML(item.desc || "").replace(/\n/g, "<br>");
+  document.getElementById("glossaryTermSummaryText").innerHTML = formatRichTextWithGlossary(item.desc || "", "glossaryTermModal", item.id);
 
   const detailStr = (item.detail && item.detail.trim())
     ? item.detail.trim()
     : "등록된 상세 설명이 없습니다.";
-  document.getElementById("glossaryTermDetailText").innerHTML = escapeHTML(detailStr).replace(/\n/g, "<br>");
+  document.getElementById("glossaryTermDetailText").innerHTML = formatRichTextWithGlossary(detailStr, "glossaryTermModal", item.id);
 
   document.getElementById("glossaryTermModal").classList.add("open");
 }
@@ -1885,7 +1909,7 @@ function renderGlossaryList() {
     div.onclick = () => toggleGlossaryDetail(item.id);
 
     const detailHtml = isExpanded
-      ? `<div class="glossary-detail-box"><span class="glossary-detail-label">상세 설명</span><div class="glossary-detail-text">${linkGlossaryTermsInHTML(detailText, "glossaryModal", item.id)}</div></div>`
+      ? `<div class="glossary-detail-box"><span class="glossary-detail-label">상세 설명</span><div class="glossary-detail-text">${formatRichTextWithGlossary(detailText, "glossaryModal", item.id)}</div></div>`
       : "";
 
     div.innerHTML =
@@ -1899,7 +1923,7 @@ function renderGlossaryList() {
           `<button type="button" class="mini-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteGlossaryItem(${item.id}, event)">${TRASH_ICON_SVG}</button>` +
         `</div>` +
       `</div>` +
-      `<div class="glossary-desc">${linkGlossaryTermsInHTML(item.desc, "glossaryModal", item.id)}</div>` +
+      `<div class="glossary-desc">${formatRichTextWithGlossary(item.desc, "glossaryModal", item.id)}</div>` +
       detailHtml;
     listEl.appendChild(div);
   });
