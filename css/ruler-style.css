@@ -883,6 +883,11 @@ button.danger {
   border-radius: 8px;
 }
 
+.event-title-box {
+  display: flex;
+  flex-direction: column;
+}
+
 .ruler-step {
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -1302,6 +1307,15 @@ input[type="text"].auto-expand:focus {
   color: var(--muted);
   font-weight: 700;
   white-space: nowrap;
+}
+
+.history-event-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.4;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .history-emotion-badge {
