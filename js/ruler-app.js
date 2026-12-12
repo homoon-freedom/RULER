@@ -26,6 +26,24 @@ let activePickerTargetId = null;
 let pickerViewYear = 2026;
 let pickerViewMonth = 11;
 
+/* 인식하기 위에 사건 제목 입력창(#eventTitle) 자동 삽입 */
+function ensureEventTitleInput() {
+  let el = document.getElementById("eventTitle");
+  if (el) return el;
+
+  const rStep = document.getElementById("rGuideText")
+    ? document.getElementById("rGuideText").closest(".ruler-step")
+    : document.querySelector(".ruler-card .ruler-step");
+
+  if (!rStep || !rStep.parentNode) return null;
+
+  const box = document.createElement("div");
+  box.className = "event-title-box";
+  box.innerHTML = `<input type="text" id="eventTitle" class="auto-expand" placeholder="감정이 올라온 사건의 제목을 간략히 적어 보세요" />`;
+  rStep.parentNode.insertBefore(box, rStep);
+  return document.getElementById("eventTitle");
+}
+
 /* 수동 줄바꿈(\n)을 그대로 유지하며 줄/문구 단위를 추출 */
 function splitPreservingLineBreaks(text) {
   return String(text || "")
@@ -1441,8 +1459,15 @@ function autoResizeField(el) {
 }
 
 function initAutoExpandFields() {
+  ensureEventTitleInput();
   const fields = document.querySelectorAll("textarea.auto-expand, input[type='text'].auto-expand");
   fields.forEach(field => {
+    if (field.dataset.autoExpandBound === "true") {
+      autoResizeField(field);
+      return;
+    }
+    field.dataset.autoExpandBound = "true";
+
     field.addEventListener("paste", (e) => {
       if (field.id === "chipLabelInput" || field.id === "chipDescInput") {
         handleRegInputPaste(e);
@@ -1462,9 +1487,13 @@ function initAutoExpandFields() {
     });
     autoResizeField(field);
   });
-  window.addEventListener("resize", () => {
-    fields.forEach(field => autoResizeField(field));
-  });
+
+  if (!window.__rulerAutoExpandResizeBound) {
+    window.__rulerAutoExpandResizeBound = true;
+    window.addEventListener("resize", () => {
+      document.querySelectorAll("textarea.auto-expand, input[type='text'].auto-expand").forEach(field => autoResizeField(field));
+    });
+  }
 }
 
 function loadGlossary() {
@@ -2365,11 +2394,12 @@ function resetFormAfterSave() {
 
   setSelectedUNeeds([]);
 
+  const eventTitleEl = ensureEventTitleInput();
   const uEl = document.getElementById("uNote");
   const eEl = document.getElementById("eNote");
   const regEl = document.getElementById("regNote");
 
-  [uEl, eEl, regEl].forEach(el => {
+  [eventTitleEl, uEl, eEl, regEl].forEach(el => {
     if (el) {
       el.value = "";
       el.style.height = "";
@@ -2553,9 +2583,11 @@ function saveEntry() {
   const regNoteEl = document.getElementById("regNote");
   const cleanRegNote = cleanPreservedManualText(regNoteEl ? regNoteEl.value : "", regChipSet);
 
+  const eventTitleEl = ensureEventTitleInput();
   const uNoteEl = document.getElementById("uNote");
   const timeSlotEl = document.getElementById("entryTimeSlot");
 
+  const eventTitleVal = eventTitleEl ? String(eventTitleEl.value || "").replace(/\r\n/g, " ").trim() : "";
   const uNoteVal = uNoteEl ? String(uNoteEl.value || "").replace(/\r\n/g, "\n").trim() : "";
   const timeSlotVal = timeSlotEl ? timeSlotEl.value : "아침 체크인";
   const uNeedsList = getSelectedUNeeds();
@@ -2567,6 +2599,7 @@ function saveEntry() {
         ...records[idx],
         date: fixedToday,
         timeSlot: timeSlotVal,
+        eventTitle: eventTitleVal,
         emotion: selectedCell,
         bodySignals: allBodyBadges,
         rNote: "",
@@ -2594,6 +2627,7 @@ function saveEntry() {
     id: Date.now(),
     date: fixedToday,
     timeSlot: timeSlotVal,
+    eventTitle: eventTitleVal,
     emotion: selectedCell,
     bodySignals: allBodyBadges,
     rNote: "",
@@ -2674,17 +2708,19 @@ function editEntry(id, e) {
   setActiveChips("regStrategies", resolvedReg.activeChips);
   setSelectedUNeeds(rec.uNeeds || []);
 
+  const eventTitleEl = ensureEventTitleInput();
   const uEl = document.getElementById("uNote");
   const eEl = document.getElementById("eNote");
   const regEl = document.getElementById("regNote");
 
   const finalLabel = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
+  if (eventTitleEl) eventTitleEl.value = rec.eventTitle || "";
   if (uEl) uEl.value = rec.uNote || "";
   if (eEl) eEl.value = resolvedExp.manualText;
   if (regEl) regEl.value = resolvedReg.manualText;
 
   updateLabelingBadge(finalLabel, rec.emotion.bg, rec.emotion.color);
-  [uEl, eEl, regEl].forEach(el => {
+  [eventTitleEl, uEl, eEl, regEl].forEach(el => {
     if (el) {
       el.style.height = "";
       autoResizeField(el);
@@ -2739,6 +2775,11 @@ function buildRecordItemElement(rec) {
   const emotionBg = (rec.emotion && rec.emotion.bg) ? rec.emotion.bg : "#e2e8f0";
   const emotionColor = (rec.emotion && rec.emotion.color) ? rec.emotion.color : "#0f172a";
 
+  const eventTitleTxt = String(rec.eventTitle || "").replace(/\r\n/g, " ").trim();
+  const eventTitleHtml = eventTitleTxt
+    ? `<div class="history-event-title"><strong>${escapeHTML(eventTitleTxt)}</strong></div>`
+    : "";
+
   const bodyBadges = extractBadgeList(rec.bodySignals || [], rec.rNote || "");
   const uParts = renderUnderstandingHistoryHtml(rec.uNote || "", rec.uNeeds || []);
   const labelTxt = rec.lNote || `${rec.emotion.ko} (${rec.emotion.en})`;
@@ -2791,6 +2832,7 @@ function buildRecordItemElement(rec) {
           <button type="button" class="history-icon-btn danger" title="삭제" aria-label="삭제" onclick="deleteEntry(${rec.id}, event)">${TRASH_ICON_SVG}</button>
         </div>
       </div>
+      ${eventTitleHtml}
       <span class="history-emotion-badge" style="background:${emotionBg}; color:${emotionColor};">
         ${rec.emotion.ko} (${eTxt}, ${pTxt})
       </span>
@@ -2866,6 +2908,7 @@ function mergeRecordsKeepExisting(existingRecords = [], incomingRecords = []) {
     base.map(r => [
       r && r.date ? r.date : "",
       r && r.timeSlot ? r.timeSlot : "",
+      r && r.eventTitle ? r.eventTitle : "",
       r && r.emotion ? r.emotion.ko : "",
       r && r.rNote ? r.rNote : "",
       r && r.uNote ? r.uNote : "",
@@ -2882,6 +2925,7 @@ function mergeRecordsKeepExisting(existingRecords = [], incomingRecords = []) {
     const sig = [
       rec.date || "",
       rec.timeSlot || "",
+      rec.eventTitle || "",
       rec.emotion ? rec.emotion.ko : "",
       rec.rNote || "",
       rec.uNote || "",
