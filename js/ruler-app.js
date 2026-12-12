@@ -330,29 +330,52 @@ function applyGlossaryBadgesToGuideModal() {
   renderList("guideRulerList", guideRawTemplates.rulerItems);
 }
 
-/* 100개 모든 감정에 대한 일반 감정 설명 생성 */
+/* 100개 모든 감정에 '거슬리는' 설명 스타일(역할·4대 대표 욕구 연결·조치 선택 흐름)을 적용한 감정 설명 생성 */
 function buildGeneralEmotionExplanation(ko, en, style, qBase, specific) {
-  const energyDesc = style.energyScore >= 3
-    ? "몸과 마음의 에너지가 높게 올라온 상태"
-    : style.energyScore >= 1
-      ? "활력이 살아 움직이는 상태"
-      : style.energyScore <= -3
-        ? "에너지가 가라앉고 소진되기 쉬운 상태"
-        : "차분하거나 잔잔한 에너지 상태";
+  if (ko === "거슬리는") {
+    return `감정 설명 : ‘거슬리는’ 감정은 분노나 폭발로 커지기 전에 내 편안함·집중·경계선이 침해되고 있음을 일찍 알려 주는 조기 경보 신호입니다. 사소한 자극이나 기대 어긋남을 초기에 알아차리게 해 주어, 억지로 참거나 크게 다투기 전에 원인을 짚고 호흡을 고르며 필요한 경계나 환경 조정을 차분하게 선택하도록 돕는 긍정적인 역할을 합니다. 특히 존중, 자율, 평온, 집중 같은 대표적인 욕구가 충족되지 않았을 때 ‘거슬리는’ 감정이 들기 쉽습니다. 내 의견이나 노력이 가볍게 다뤄져 존중 욕구가 흔들리거나, 흐름과 선택지가 막혀 자율·집중 욕구가 채워지지 않을 때, 또는 소음이나 변수로 평온 욕구가 깨질 때 마음 한구석에 먼저 신호가 옵니다. 이때 어떤 욕구가 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
+  }
 
-  const pleasantDesc = style.pleasantScore >= 3
-    ? "쾌적함과 호의·안정감이 분명한 상태"
-    : style.pleasantScore >= 1
-      ? "기분이 비교적 편안하고 긍정적인 상태"
-      : style.pleasantScore <= -3
-        ? "불쾌감이나 심리적 부담이 크게 느껴지는 상태"
-        : "다소 불편하거나 미묘한 긴장·어색함이 스치는 상태";
+  const isPleasant = style.pleasantScore > 0;
+  const isHighEnergy = style.energyScore > 0;
 
-  const focusLead = specific && specific.meaning
+  const rolePhrase = isPleasant
+    ? (isHighEnergy
+      ? "살아 있는 활력과 긍정적 에너지를 실어 주어, 내 마음과 상황의 좋은 신호를 선명하게 포착하고 추진력을 이어 가도록 돕는"
+      : "마음의 호흡과 결을 고르게 다독여 주어, 지금 누리는 안정과 온기를 놓치지 않고 차분히 음미하도록 돕는")
+    : (isHighEnergy
+      ? "감정이 크게 치닫거나 소모로 번지기 전에 내 편안함·집중·경계선이 흔들리고 있음을 일찍 알려 주는 조기 경보 신호이자"
+      : "마음의 에너지가 가라앉거나 벅차오를 때 내 속도와 부담을 알아차리게 해 주어, 무리한 소모를 줄이고 회복의 방향을 찾도록 돕는");
+
+  const actionPhrase = isPleasant
+    ? "지금 나에게 무엇이 잘 맞고 어떤 가치를 소중히 여기는지 짚어 보며, 감사와 표현, 다음 행동을 차분하게 선택하도록 돕는"
+    : "사소한 자극이나 기대 어긋남, 부담을 초기에 알아차리게 해 주어, 억지로 참거나 성급히 반응하기 전에 원인을 짚고 호흡을 고르며 필요한 경계나 환경 조정을 차분하게 선택하도록 돕는";
+
+  const quadNeedMap = {
+    red: {
+      leadNeeds: "존중, 자율, 평온, 집중",
+      detailNeeds: "내 의견이나 노력이 가볍게 다뤄져 존중 욕구가 흔들리거나, 흐름과 선택지가 막혀 자율·집중 욕구가 채워지지 않을 때, 또는 소음이나 변수로 평온 욕구가 깨질 때"
+    },
+    yellow: {
+      leadNeeds: "존중, 연결, 자율, 집중",
+      detailNeeds: "함께하는 사람과 마음이 통하고 존중 욕구가 채워질 때나, 스스로 선택하고 몰입할 수 있는 자율·집중 욕구가 살아날 때"
+    },
+    blue: {
+      leadNeeds: "존중, 연결, 자율, 평온",
+      detailNeeds: "마음이 닿고 이해받아야 할 연결 욕구가 비어 있을 때나, 존중·자율 욕구가 약해지고 평온 욕구가 흔들릴 때"
+    },
+    green: {
+      leadNeeds: "존중, 연결, 자율, 평온",
+      detailNeeds: "과도한 긴장 없이 평온 욕구가 지켜질 때나, 편안한 연결과 존중, 스스로 속도를 정하는 자율 욕구가 조화를 이룰 때"
+    }
+  };
+
+  const needInfo = quadNeedMap[style.quadKey] || quadNeedMap.red;
+  const coreMeaning = (specific && specific.meaning)
     ? String(specific.meaning).replace(/^‘[^’]+’은\(는\)\s*/, "")
-    : `${qBase.meaningSuffix}`;
+    : qBase.meaningSuffix;
 
-  return `감정 설명 : ‘${ko}(${en})’은(는) 일상에서 ${energyDesc}와 ${pleasantDesc}이 맞물려 나타나는 정서 경험입니다. ${focusLead} 이 감정을 단순한 기분 변화로만 넘기지 않고 지금의 상황·욕구·경계 신호와 함께 읽어 내면, 내 상태를 더 정확히 돌보고 상황에 맞는 선택을 하는 데 도움이 됩니다.`;
+  return `감정 설명 : ‘${ko}(${en})’ 감정은 ${rolePhrase} 상태입니다. ${coreMeaning} ${actionPhrase} 긍정적인 역할을 합니다. 특히 ${needInfo.leadNeeds} 같은 대표적인 욕구와 깊이 맞물려 나타나며, ${needInfo.detailNeeds} 이 감정의 결이 더 뚜렷하게 느껴집니다. 이때 어떤 욕구가 충족되고 있는지 혹은 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
 }
 
 function buildEmotionProfile(r, c) {
@@ -384,7 +407,13 @@ function buildEmotionProfile(r, c) {
     ? String(rawPositive || "").trim()
     : `이 감정이 말하고자 하는 긍정적 요소 : ${String(rawPositive || "").trim()}`;
 
-  const generalExplanation = buildGeneralEmotionExplanation(item.ko, item.en, style, qBase, specific);
+  const generalExplanation = buildGeneralEmotionExplanation(
+    item.ko,
+    item.en,
+    { ...style, quadKey },
+    qBase,
+    specific
+  );
 
   if (specific) {
     return {
