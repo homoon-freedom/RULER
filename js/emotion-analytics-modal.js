@@ -39,11 +39,7 @@
     if (typeof window.loadRecords === "function") {
       return window.loadRecords() || [];
     }
-    try {
-      return JSON.parse(localStorage.getItem("ruler_mood_meter_mobile_v1")) || [];
-    } catch {
-      return [];
-    }
+    return [];
   }
 
   function getWeekdayLabel(dateStr) {
