@@ -77,6 +77,31 @@ function formatSubheadingColonLineHtml(lineText = "", isBullet = false) {
   return escapeHTML(raw);
 }
 
+/* 감정 상세 모달 문단에서 '소제목 : 내용' 형태를 찾아 소제목 : 부분을 굵은 글씨로 포맷팅 */
+function formatEmotionModalColonLineHtml(lineText = "") {
+  const raw = String(lineText || "").trim();
+  if (!raw) return "";
+
+  const colonIdx = raw.indexOf(":");
+  if (colonIdx !== -1 && colonIdx <= 48) {
+    const titlePart = raw.slice(0, colonIdx).trim();
+    const bodyPart = raw.slice(colonIdx + 1).replace(/^\s+/, "");
+    const boldPart = titlePart ? `<strong>${escapeHTML(titlePart)} :</strong>` : "<strong>:</strong>";
+    return bodyPart ? `${boldPart} ${escapeHTML(bodyPart)}` : boldPart;
+  }
+  return escapeHTML(raw);
+}
+
+/* 감정 상세 모달용 HTML 렌더링(소제목 : 굵은 글씨 + 용어 배지 연결) */
+function renderEmotionModalParagraphHtml(rawText = "", returnModalId = "emotionModal") {
+  const normalized = String(rawText || "").replace(/\r\n/g, "\n");
+  if (!normalized.trim()) return "";
+
+  const lines = normalized.split("\n");
+  const formattedLines = lines.map(line => formatEmotionModalColonLineHtml(line));
+  return `<p class="modal-paragraph">${linkGlossaryTermsInMarkup(formattedLines.join("<br>"), returnModalId)}</p>`;
+}
+
 /* 기록창 메모 및 용어 노트에서 '* 소제목 : 내용' / '소제목 : 내용' 포맷 변환 */
 function formatHistorySubtextHtml(rawText = "") {
   const normalized = String(rawText || "").replace(/\r\n/g, "\n");
@@ -305,6 +330,31 @@ function applyGlossaryBadgesToGuideModal() {
   renderList("guideRulerList", guideRawTemplates.rulerItems);
 }
 
+/* 100개 모든 감정에 대한 일반 감정 설명 생성 */
+function buildGeneralEmotionExplanation(ko, en, style, qBase, specific) {
+  const energyDesc = style.energyScore >= 3
+    ? "몸과 마음의 에너지가 높게 올라온 상태"
+    : style.energyScore >= 1
+      ? "활력이 살아 움직이는 상태"
+      : style.energyScore <= -3
+        ? "에너지가 가라앉고 소진되기 쉬운 상태"
+        : "차분하거나 잔잔한 에너지 상태";
+
+  const pleasantDesc = style.pleasantScore >= 3
+    ? "쾌적함과 호의·안정감이 분명한 상태"
+    : style.pleasantScore >= 1
+      ? "기분이 비교적 편안하고 긍정적인 상태"
+      : style.pleasantScore <= -3
+        ? "불쾌감이나 심리적 부담이 크게 느껴지는 상태"
+        : "다소 불편하거나 미묘한 긴장·어색함이 스치는 상태";
+
+  const focusLead = specific && specific.meaning
+    ? String(specific.meaning).replace(/^‘[^’]+’은\(는\)\s*/, "")
+    : `${qBase.meaningSuffix}`;
+
+  return `감정 설명 : ‘${ko}(${en})’은(는) 일상에서 ${energyDesc}와 ${pleasantDesc}이 맞물려 나타나는 정서 경험입니다. ${focusLead} 이 감정을 단순한 기분 변화로만 넘기지 않고 지금의 상황·욕구·경계 신호와 함께 읽어 내면, 내 상태를 더 정확히 돌보고 상황에 맞는 선택을 하는 데 도움이 됩니다.`;
+}
+
 function buildEmotionProfile(r, c) {
   const item = MOOD_DATA[r][c];
   const style = getCellStyle(r, c);
@@ -329,6 +379,13 @@ function buildEmotionProfile(r, c) {
         "잠시 숨을 고른 뒤 핵심 문장부터 전달하기"
       ];
 
+  const rawPositive = (specific && specific.positiveMsg) ? specific.positiveMsg : qBase.positiveBase;
+  const formattedPositive = /^이 감정이 말하고자 하는 긍정적 요소\s*:/.test(String(rawPositive || "").trim())
+    ? String(rawPositive || "").trim()
+    : `이 감정이 말하고자 하는 긍정적 요소 : ${String(rawPositive || "").trim()}`;
+
+  const generalExplanation = buildGeneralEmotionExplanation(item.ko, item.en, style, qBase, specific);
+
   if (specific) {
     return {
       ko: item.ko,
@@ -343,9 +400,10 @@ function buildEmotionProfile(r, c) {
       categoryType: specific.type,
       categoryDesc: `${axisDetail}\n${qBase.groupTitle}에 속하며, 활력 ${eTxt}과 쾌적함 ${pTxt}의 균형이 ‘${item.ko}’의 결을 만듭니다.`,
       meaning: specific.meaning,
-      cognitive: `특징: ${specific.cognitive}`,
-      trapAndTip: `유의점 & 팁: ${specific.trapAndTip}`,
-      positiveMsg: specific.positiveMsg || qBase.positiveBase,
+      cognitive: `특징 : ${specific.cognitive}`,
+      trapAndTip: `유의점 & 팁 : ${specific.trapAndTip}`,
+      positiveMsg: formattedPositive,
+      generalExplanation,
       body5: specific.body5,
       exp5: specific.exp5 || defaultExp5,
       reg5: specific.reg5
@@ -363,9 +421,8 @@ function buildEmotionProfile(r, c) {
     : "불편한 기분";
 
   const meaning = `‘${item.ko}(${item.en})’은(는) ${energyWord}과 ${pleasantWord}이 함께 나타나는 상태로, ${qBase.meaningSuffix}`;
-  const cognitive = `특징: ${qBase.cognitiveBase}`;
-  const trapAndTip = `유의점 & 팁: ${qBase.tipBase}`;
-  const positiveMsg = qBase.positiveBase;
+  const cognitive = `특징 : ${qBase.cognitiveBase}`;
+  const trapAndTip = `유의점 & 팁 : ${qBase.tipBase}`;
 
   return {
     ko: item.ko,
@@ -382,7 +439,8 @@ function buildEmotionProfile(r, c) {
     meaning,
     cognitive,
     trapAndTip,
-    positiveMsg,
+    positiveMsg: formattedPositive,
+    generalExplanation,
     body5: qBase.bodyDefault,
     exp5: defaultExp5,
     reg5: qBase.regDefault
@@ -1978,8 +2036,8 @@ function openRulerStepModal(stepKey) {
   }
 
   document.getElementById("rulerStepModalExample").innerHTML =
-    `<p class="modal-paragraph"><strong>적용 예시:</strong> ${linkGlossaryTermsInHTML(customPair.example, "rulerStepModal")}</p>` +
-    `<p class="modal-paragraph"><strong>주의할 점:</strong> ${linkGlossaryTermsInHTML(customPair.caution, "rulerStepModal")}</p>`;
+    `<p class="modal-paragraph"><strong>적용 예시 :</strong> ${linkGlossaryTermsInHTML(customPair.example, "rulerStepModal")}</p>` +
+    `<p class="modal-paragraph"><strong>주의할 점 :</strong> ${linkGlossaryTermsInHTML(customPair.caution, "rulerStepModal")}</p>`;
 
   const pointsEl = document.getElementById("rulerStepModalPoints");
   pointsEl.innerHTML = "";
@@ -2112,20 +2170,30 @@ function openEmotionModal(r, c) {
     <span class="meta-tag">${info.quadShort}</span>
     <span class="meta-tag">${info.categoryType}</span>
   `;
-  document.getElementById("modalCategoryDesc").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.categoryDesc, "emotionModal")}</p>`;
+  document.getElementById("modalCategoryDesc").innerHTML = renderEmotionModalParagraphHtml(info.categoryDesc, "emotionModal");
 
   const quoteBlock = document.querySelector("#emotionModal .book-quote");
   if (quoteBlock) {
     quoteBlock.style.display = "none";
   }
 
-  document.getElementById("modalEmotionMeaning").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.meaning, "emotionModal")}</p>`;
-  document.getElementById("modalCognitiveEffect").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.cognitive, "emotionModal")}</p>`;
-  document.getElementById("modalTrapAndTip").innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.trapAndTip, "emotionModal")}</p>`;
+  document.getElementById("modalEmotionMeaning").innerHTML = renderEmotionModalParagraphHtml(info.meaning, "emotionModal");
+  document.getElementById("modalCognitiveEffect").innerHTML = renderEmotionModalParagraphHtml(info.cognitive, "emotionModal");
+  document.getElementById("modalTrapAndTip").innerHTML = renderEmotionModalParagraphHtml(info.trapAndTip, "emotionModal");
 
   const posEl = document.getElementById("modalPositiveMessage");
   if (posEl) {
-    posEl.innerHTML = `<p class="modal-paragraph">${linkGlossaryTermsInHTML(info.positiveMsg, "emotionModal")}</p>`;
+    posEl.innerHTML = renderEmotionModalParagraphHtml(info.positiveMsg, "emotionModal");
+
+    let genEl = document.getElementById("modalGeneralExplanation");
+    if (!genEl && posEl.parentNode) {
+      genEl = document.createElement("div");
+      genEl.id = "modalGeneralExplanation";
+      posEl.parentNode.insertBefore(genEl, posEl.nextSibling);
+    }
+    if (genEl) {
+      genEl.innerHTML = renderEmotionModalParagraphHtml(info.generalExplanation, "emotionModal");
+    }
   }
 
   const regList = getEmotionChips(info.ko, "reg", info.reg5);
