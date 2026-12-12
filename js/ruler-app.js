@@ -2,6 +2,15 @@ const STORAGE_KEY = "ruler_mood_meter_mobile_v1";
 const GLOSSARY_STORAGE_KEY = "ruler_book_glossary_v1";
 const CUSTOM_CHIPS_KEY = "ruler_custom_chips_v1";
 const REG_DESC_STORAGE_KEY = "ruler_reg_strategy_desc_v1";
+
+const IDB_NAME = "RulerAppDB";
+const IDB_VERSION = 1;
+const STORE_RECORDS = "records";
+const STORE_GLOSSARY = "glossary";
+const STORE_CUSTOM_CHIPS = "customChips";
+const STORE_REG_DESC = "regStrategyDesc";
+const STORE_META = "meta";
+
 const CELL_W = 88;
 const CELL_H = 72;
 const GAP = 6;
@@ -25,6 +34,209 @@ let manualRBodyItems = [];
 let activePickerTargetId = null;
 let pickerViewYear = 2026;
 let pickerViewMonth = 11;
+
+/* IndexedDB 인메모리 캐시 */
+let idbInstance = null;
+const idbCache = {
+  records: [],
+  glossary: [...DEFAULT_GLOSSARY],
+  customChips: {},
+  regStrategyDesc: {}
+};
+
+function openRulerIndexedDB() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB not supported"));
+      return;
+    }
+
+    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+
+    req.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(STORE_RECORDS)) {
+        const recStore = db.createObjectStore(STORE_RECORDS, { keyPath: "id" });
+        recStore.createIndex("date", "date", { unique: false });
+      }
+      if (!db.objectStoreNames.contains(STORE_GLOSSARY)) {
+        db.createObjectStore(STORE_GLOSSARY, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(STORE_CUSTOM_CHIPS)) {
+        db.createObjectStore(STORE_CUSTOM_CHIPS, { keyPath: "key" });
+      }
+      if (!db.objectStoreNames.contains(STORE_REG_DESC)) {
+        db.createObjectStore(STORE_REG_DESC, { keyPath: "key" });
+      }
+      if (!db.objectStoreNames.contains(STORE_META)) {
+        db.createObjectStore(STORE_META, { keyPath: "key" });
+      }
+    };
+
+    req.onsuccess = (event) => {
+      idbInstance = event.target.result;
+      resolve(idbInstance);
+    };
+
+    req.onerror = (event) => {
+      reject(event.target.error || new Error("IndexedDB open error"));
+    };
+  });
+}
+
+function idbGetAll(storeName) {
+  return new Promise((resolve, reject) => {
+    if (!idbInstance) {
+      resolve([]);
+      return;
+    }
+    const tx = idbInstance.transaction(storeName, "readonly");
+    const store = tx.objectStore(storeName);
+    const req = store.getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbReplaceAllRecords(records) {
+  if (!idbInstance) return;
+  const list = Array.isArray(records) ? records : [];
+  const tx = idbInstance.transaction(STORE_RECORDS, "readwrite");
+  const store = tx.objectStore(STORE_RECORDS);
+  store.clear();
+  list.forEach((rec, idx) => {
+    if (rec && typeof rec === "object") {
+      const normalizedId = rec.id !== undefined && rec.id !== null ? rec.id : (Date.now() + idx);
+      store.put({ ...rec, id: normalizedId });
+    }
+  });
+  tx.onerror = (e) => console.error("IDB records write error:", e.target.error);
+}
+
+function idbReplaceAllGlossary(items) {
+  if (!idbInstance) return;
+  const list = Array.isArray(items) ? items : [];
+  const tx = idbInstance.transaction(STORE_GLOSSARY, "readwrite");
+  const store = tx.objectStore(STORE_GLOSSARY);
+  store.clear();
+  list.forEach((item, idx) => {
+    if (item && typeof item === "object") {
+      const normalizedId = item.id !== undefined && item.id !== null ? item.id : (Date.now() + idx);
+      store.put({ ...item, id: normalizedId });
+    }
+  });
+  tx.onerror = (e) => console.error("IDB glossary write error:", e.target.error);
+}
+
+function idbReplaceMapStore(storeName, objMap) {
+  if (!idbInstance) return;
+  const mapObj = (objMap && typeof objMap === "object") ? objMap : {};
+  const tx = idbInstance.transaction(storeName, "readwrite");
+  const store = tx.objectStore(storeName);
+  store.clear();
+  Object.entries(mapObj).forEach(([key, value]) => {
+    store.put({ key: String(key), value });
+  });
+  tx.onerror = (e) => console.error(`IDB ${storeName} write error:`, e.target.error);
+}
+
+function readLegacyLocalStorageSnapshot() {
+  let records = [];
+  let glossary = null;
+  let customChips = {};
+  let regStrategyDesc = {};
+
+  try {
+    records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    records = [];
+  }
+
+  try {
+    const rawGlossary = localStorage.getItem(GLOSSARY_STORAGE_KEY);
+    if (rawGlossary) {
+      glossary = JSON.parse(rawGlossary) || [];
+    }
+  } catch {
+    glossary = null;
+  }
+
+  try {
+    customChips = JSON.parse(localStorage.getItem(CUSTOM_CHIPS_KEY)) || {};
+  } catch {
+    customChips = {};
+  }
+
+  try {
+    regStrategyDesc = JSON.parse(localStorage.getItem(REG_DESC_STORAGE_KEY)) || {};
+  } catch {
+    regStrategyDesc = {};
+  }
+
+  return { records, glossary, customChips, regStrategyDesc };
+}
+
+async function hydrateFromIndexedDB() {
+  await openRulerIndexedDB();
+
+  const [dbRecords, dbGlossary, dbCustomChips, dbRegDesc] = await Promise.all([
+    idbGetAll(STORE_RECORDS),
+    idbGetAll(STORE_GLOSSARY),
+    idbGetAll(STORE_CUSTOM_CHIPS),
+    idbGetAll(STORE_REG_DESC)
+  ]);
+
+  const legacy = readLegacyLocalStorageSnapshot();
+
+  if (dbRecords.length > 0) {
+    idbCache.records = [...dbRecords].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+  } else if (Array.isArray(legacy.records) && legacy.records.length > 0) {
+    idbCache.records = [...legacy.records].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+    idbReplaceAllRecords(idbCache.records);
+  } else {
+    idbCache.records = [];
+  }
+
+  if (dbGlossary.length > 0) {
+    idbCache.glossary = dbGlossary;
+  } else if (Array.isArray(legacy.glossary) && legacy.glossary.length > 0) {
+    idbCache.glossary = legacy.glossary;
+    idbReplaceAllGlossary(idbCache.glossary);
+  } else {
+    idbCache.glossary = [...DEFAULT_GLOSSARY];
+    idbReplaceAllGlossary(idbCache.glossary);
+  }
+
+  if (dbCustomChips.length > 0) {
+    const map = {};
+    dbCustomChips.forEach(entry => {
+      if (entry && entry.key !== undefined) {
+        map[entry.key] = entry.value;
+      }
+    });
+    idbCache.customChips = map;
+  } else if (legacy.customChips && Object.keys(legacy.customChips).length > 0) {
+    idbCache.customChips = legacy.customChips;
+    idbReplaceMapStore(STORE_CUSTOM_CHIPS, idbCache.customChips);
+  } else {
+    idbCache.customChips = {};
+  }
+
+  if (dbRegDesc.length > 0) {
+    const map = {};
+    dbRegDesc.forEach(entry => {
+      if (entry && entry.key !== undefined) {
+        map[entry.key] = entry.value;
+      }
+    });
+    idbCache.regStrategyDesc = map;
+  } else if (legacy.regStrategyDesc && Object.keys(legacy.regStrategyDesc).length > 0) {
+    idbCache.regStrategyDesc = legacy.regStrategyDesc;
+    idbReplaceMapStore(STORE_REG_DESC, idbCache.regStrategyDesc);
+  } else {
+    idbCache.regStrategyDesc = {};
+  }
+}
 
 /* 인식하기 위에 사건 제목 입력창(#eventTitle) 자동 삽입 */
 function ensureEventTitleInput() {
@@ -655,15 +867,13 @@ function closeGlossaryTermDetailModal() {
 }
 
 function loadRegStrategyDescMap() {
-  try {
-    return JSON.parse(localStorage.getItem(REG_DESC_STORAGE_KEY)) || {};
-  } catch {
-    return {};
-  }
+  return { ...(idbCache.regStrategyDesc || {}) };
 }
 
 function saveRegStrategyDescMap(map) {
-  localStorage.setItem(REG_DESC_STORAGE_KEY, JSON.stringify(map));
+  const nextMap = (map && typeof map === "object") ? { ...map } : {};
+  idbCache.regStrategyDesc = nextMap;
+  idbReplaceMapStore(STORE_REG_DESC, nextMap);
 }
 
 function getRegStrategyDescription(label, emotionKo = "") {
@@ -698,15 +908,13 @@ function setRegStrategyDescription(label, descText, emotionKo = "") {
 }
 
 function loadCustomChipsMap() {
-  try {
-    return JSON.parse(localStorage.getItem(CUSTOM_CHIPS_KEY)) || {};
-  } catch {
-    return {};
-  }
+  return { ...(idbCache.customChips || {}) };
 }
 
 function saveCustomChipsMap(map) {
-  localStorage.setItem(CUSTOM_CHIPS_KEY, JSON.stringify(map));
+  const nextMap = (map && typeof map === "object") ? { ...map } : {};
+  idbCache.customChips = nextMap;
+  idbReplaceMapStore(STORE_CUSTOM_CHIPS, nextMap);
 }
 
 function getEmotionChips(emotionKo, category, fallbackList = []) {
@@ -1584,35 +1792,33 @@ function initAutoExpandFields() {
 }
 
 function loadGlossary() {
-  try {
-    const raw = localStorage.getItem(GLOSSARY_STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(GLOSSARY_STORAGE_KEY, JSON.stringify(DEFAULT_GLOSSARY));
-      return [...DEFAULT_GLOSSARY];
-    }
-    const parsed = JSON.parse(raw) || [];
-    let updated = false;
-    const merged = parsed.map(item => {
-      if (!item.detail) {
-        const def = DEFAULT_GLOSSARY.find(d => d.term === item.term || String(d.id) === String(item.id));
-        if (def && def.detail) {
-          updated = true;
-          return { ...item, detail: def.detail };
-        }
+  const list = Array.isArray(idbCache.glossary) && idbCache.glossary.length > 0
+    ? idbCache.glossary
+    : [...DEFAULT_GLOSSARY];
+
+  let updated = false;
+  const merged = list.map(item => {
+    if (!item.detail) {
+      const def = DEFAULT_GLOSSARY.find(d => d.term === item.term || String(d.id) === String(item.id));
+      if (def && def.detail) {
+        updated = true;
+        return { ...item, detail: def.detail };
       }
-      return item;
-    });
-    if (updated) {
-      localStorage.setItem(GLOSSARY_STORAGE_KEY, JSON.stringify(merged));
     }
-    return merged;
-  } catch {
-    return [...DEFAULT_GLOSSARY];
+    return item;
+  });
+
+  idbCache.glossary = merged;
+  if (updated) {
+    idbReplaceAllGlossary(merged);
   }
+  return [...merged];
 }
 
 function saveGlossary(items) {
-  localStorage.setItem(GLOSSARY_STORAGE_KEY, JSON.stringify(items));
+  const nextList = Array.isArray(items) ? [...items] : [];
+  idbCache.glossary = nextList;
+  idbReplaceAllGlossary(nextList);
   applyGlossaryBadgesToGuideModal();
 }
 
@@ -2605,15 +2811,15 @@ function resolveRegForEdit(savedChips = [], savedNote = "") {
 }
 
 function loadRecords() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch {
-    return [];
-  }
+  return Array.isArray(idbCache.records) ? [...idbCache.records] : [];
 }
 
 function saveRecords(records) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  const nextRecords = Array.isArray(records)
+    ? [...records].sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
+    : [];
+  idbCache.records = nextRecords;
+  idbReplaceAllRecords(nextRecords);
 }
 
 function updateRecordEditUI() {
@@ -3221,20 +3427,37 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-const todayStr = getTodayString();
-document.getElementById("entryDate").value = todayStr;
-document.getElementById("filterDate").value = todayStr;
-document.getElementById("modalFilterDate").value = todayStr;
-initPickerYearMonthOptions();
-syncDateButtonsDisplay();
-renderAxisSelectors();
-renderGrid();
-renderHistory();
-renderGlossaryList();
-applyGlossaryBadgesToGuideModal();
-initAutoExpandFields();
-initModalHeaderScrollToTop();
-initModalScrollLock();
-renderUNeedsBadges();
+async function bootstrapRulerApp() {
+  try {
+    await hydrateFromIndexedDB();
+  } catch (err) {
+    console.warn("IndexedDB fallback to memory/legacy:", err);
+    const legacy = readLegacyLocalStorageSnapshot();
+    idbCache.records = Array.isArray(legacy.records) ? legacy.records : [];
+    idbCache.glossary = Array.isArray(legacy.glossary) && legacy.glossary.length > 0
+      ? legacy.glossary
+      : [...DEFAULT_GLOSSARY];
+    idbCache.customChips = legacy.customChips || {};
+    idbCache.regStrategyDesc = legacy.regStrategyDesc || {};
+  }
 
-requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
+  const todayStr = getTodayString();
+  document.getElementById("entryDate").value = todayStr;
+  document.getElementById("filterDate").value = todayStr;
+  document.getElementById("modalFilterDate").value = todayStr;
+  initPickerYearMonthOptions();
+  syncDateButtonsDisplay();
+  renderAxisSelectors();
+  renderGrid();
+  renderHistory();
+  renderGlossaryList();
+  applyGlossaryBadgesToGuideModal();
+  initAutoExpandFields();
+  initModalHeaderScrollToTop();
+  initModalScrollLock();
+  renderUNeedsBadges();
+
+  requestAnimationFrame(() => applyCoordinates(6, 5, { alignY: true, alignX: true }));
+}
+
+bootstrapRulerApp();
