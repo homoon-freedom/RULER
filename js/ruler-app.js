@@ -44,6 +44,24 @@ const idbCache = {
   regStrategyDesc: {}
 };
 
+function getGlossarySortTimestamp(item) {
+  if (!item || typeof item !== "object") return 0;
+  const updated = Number(item.updatedAt);
+  if (Number.isFinite(updated) && updated > 0) return updated;
+  const idNum = Number(item.id);
+  if (Number.isFinite(idNum) && idNum > 0) return idNum;
+  return 0;
+}
+
+function sortGlossaryNewestFirst(items = []) {
+  const list = Array.isArray(items) ? [...items] : [];
+  return list.sort((a, b) => {
+    const tsDiff = getGlossarySortTimestamp(b) - getGlossarySortTimestamp(a);
+    if (tsDiff !== 0) return tsDiff;
+    return Number(b && b.id ? b.id : 0) - Number(a && a.id ? a.id : 0);
+  });
+}
+
 function openRulerIndexedDB() {
   return new Promise((resolve, reject) => {
     if (!("indexedDB" in window)) {
@@ -115,14 +133,15 @@ function idbReplaceAllRecords(records) {
 
 function idbReplaceAllGlossary(items) {
   if (!idbInstance) return;
-  const list = Array.isArray(items) ? items : [];
+  const list = sortGlossaryNewestFirst(items);
   const tx = idbInstance.transaction(STORE_GLOSSARY, "readwrite");
   const store = tx.objectStore(STORE_GLOSSARY);
   store.clear();
   list.forEach((item, idx) => {
     if (item && typeof item === "object") {
       const normalizedId = item.id !== undefined && item.id !== null ? item.id : (Date.now() + idx);
-      store.put({ ...item, id: normalizedId });
+      const updatedAt = getGlossarySortTimestamp(item) || (Date.now() + idx);
+      store.put({ ...item, id: normalizedId, updatedAt });
     }
   });
   tx.onerror = (e) => console.error("IDB glossary write error:", e.target.error);
@@ -198,12 +217,12 @@ async function hydrateFromIndexedDB() {
   }
 
   if (dbGlossary.length > 0) {
-    idbCache.glossary = dbGlossary;
+    idbCache.glossary = sortGlossaryNewestFirst(dbGlossary);
   } else if (Array.isArray(legacy.glossary) && legacy.glossary.length > 0) {
-    idbCache.glossary = legacy.glossary;
+    idbCache.glossary = sortGlossaryNewestFirst(legacy.glossary);
     idbReplaceAllGlossary(idbCache.glossary);
   } else {
-    idbCache.glossary = [...DEFAULT_GLOSSARY];
+    idbCache.glossary = sortGlossaryNewestFirst(DEFAULT_GLOSSARY);
     idbReplaceAllGlossary(idbCache.glossary);
   }
 
@@ -1797,26 +1816,32 @@ function loadGlossary() {
     : [...DEFAULT_GLOSSARY];
 
   let updated = false;
-  const merged = list.map(item => {
-    if (!item.detail) {
-      const def = DEFAULT_GLOSSARY.find(d => d.term === item.term || String(d.id) === String(item.id));
+  const merged = list.map((item, idx) => {
+    let nextItem = item;
+    if (!nextItem.detail) {
+      const def = DEFAULT_GLOSSARY.find(d => d.term === nextItem.term || String(d.id) === String(nextItem.id));
       if (def && def.detail) {
         updated = true;
-        return { ...item, detail: def.detail };
+        nextItem = { ...nextItem, detail: def.detail };
       }
     }
-    return item;
+    if (!nextItem.updatedAt) {
+      const fallbackTs = getGlossarySortTimestamp(nextItem) || (Date.now() - idx * 1000);
+      nextItem = { ...nextItem, updatedAt: fallbackTs };
+    }
+    return nextItem;
   });
 
-  idbCache.glossary = merged;
+  const sorted = sortGlossaryNewestFirst(merged);
+  idbCache.glossary = sorted;
   if (updated) {
-    idbReplaceAllGlossary(merged);
+    idbReplaceAllGlossary(sorted);
   }
-  return [...merged];
+  return [...sorted];
 }
 
 function saveGlossary(items) {
-  const nextList = Array.isArray(items) ? [...items] : [];
+  const nextList = sortGlossaryNewestFirst(Array.isArray(items) ? items : []);
   idbCache.glossary = nextList;
   idbReplaceAllGlossary(nextList);
   applyGlossaryBadgesToGuideModal();
@@ -2029,15 +2054,21 @@ function importGlossaryJSON(event) {
       const current = loadGlossary();
       let addedCount = 0;
       let updatedCount = 0;
+      const baseTs = Date.now();
 
-      incoming.forEach((rawItem, idx) => {
-        if (!rawItem || !rawItem.term) return;
+      /* 배열 뒤에서부터 처리해 앞쪽 항목이 더 최근 타임스탬프를 갖도록 반영 */
+      for (let i = incoming.length - 1; i >= 0; i--) {
+        const rawItem = incoming[i];
+        if (!rawItem || !rawItem.term) continue;
         const term = String(rawItem.term).trim();
         const sub = rawItem.sub ? String(rawItem.sub).trim() : "용어 노트";
         const desc = rawItem.desc ? String(rawItem.desc).trim() : (rawItem.detail ? String(rawItem.detail).trim() : "");
         const detail = rawItem.detail ? String(rawItem.detail).trim() : "";
 
-        if (!term || (!desc && !detail)) return;
+        if (!term || (!desc && !detail)) continue;
+
+        const orderOffset = incoming.length - 1 - i;
+        const itemTs = Number(rawItem.updatedAt) || (baseTs + orderOffset);
 
         const existIdx = current.findIndex(x => x.term.trim() === term);
         if (existIdx !== -1) {
@@ -2045,21 +2076,23 @@ function importGlossaryJSON(event) {
             ...current[existIdx],
             sub: sub || current[existIdx].sub,
             desc: desc || current[existIdx].desc,
-            detail: detail || current[existIdx].detail
+            detail: detail || current[existIdx].detail,
+            updatedAt: itemTs
           };
           updatedCount++;
         } else {
-          const newId = Date.now() + idx;
+          const newId = baseTs + orderOffset;
           current.unshift({
             id: newId,
             term,
             sub,
             desc: desc || detail,
-            detail
+            detail,
+            updatedAt: itemTs
           });
           addedCount++;
         }
-      });
+      }
 
       expandedGlossaryIds.clear();
       saveGlossary(current);
@@ -2131,27 +2164,29 @@ function saveGlossaryItem() {
   }
 
   const finalDesc = desc || detail;
+  const nowTs = Date.now();
   const items = loadGlossary();
   if (editId) {
     const idx = items.findIndex(x => String(x.id) === String(editId));
     if (idx !== -1) {
-      items[idx] = { ...items[idx], term, sub, desc: finalDesc, detail };
+      items[idx] = { ...items[idx], term, sub, desc: finalDesc, detail, updatedAt: nowTs };
       expandedGlossaryIds.add(String(items[idx].id));
     }
-    showToast("용어 설명을 수정했습니다.");
+    showToast("용어 설명을 수정하고 최상단으로 정렬했습니다.");
   } else {
-    const newId = Date.now();
+    const newId = nowTs;
     items.unshift({
       id: newId,
       term,
       sub: sub || "용어 노트",
       desc: finalDesc,
-      detail
+      detail,
+      updatedAt: nowTs
     });
     if (detail) {
       expandedGlossaryIds.add(String(newId));
     }
-    showToast("새 용어를 저장했습니다.");
+    showToast("새 용어를 저장하고 최상단으로 정렬했습니다.");
   }
 
   saveGlossary(items);
@@ -2202,7 +2237,7 @@ function deleteGlossaryItem(id, e) {
 function renderGlossaryList() {
   const listEl = document.getElementById("glossaryList");
   const keyword = (document.getElementById("glossarySearchInput").value || "").trim().toLowerCase();
-  let items = loadGlossary();
+  let items = sortGlossaryNewestFirst(loadGlossary());
 
   if (keyword) {
     items = items.filter(it =>
@@ -3434,9 +3469,11 @@ async function bootstrapRulerApp() {
     console.warn("IndexedDB fallback to memory/legacy:", err);
     const legacy = readLegacyLocalStorageSnapshot();
     idbCache.records = Array.isArray(legacy.records) ? legacy.records : [];
-    idbCache.glossary = Array.isArray(legacy.glossary) && legacy.glossary.length > 0
-      ? legacy.glossary
-      : [...DEFAULT_GLOSSARY];
+    idbCache.glossary = sortGlossaryNewestFirst(
+      Array.isArray(legacy.glossary) && legacy.glossary.length > 0
+        ? legacy.glossary
+        : [...DEFAULT_GLOSSARY]
+    );
     idbCache.customChips = legacy.customChips || {};
     idbCache.regStrategyDesc = legacy.regStrategyDesc || {};
   }
