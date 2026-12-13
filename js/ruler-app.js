@@ -257,6 +257,77 @@ async function hydrateFromIndexedDB() {
   }
 }
 
+/* 모든 입력창(input[type="text"], textarea) 우측에 전체 내용 삭제(x) 버튼 부착 */
+function syncInputClearState(field) {
+  if (!field || !field.parentElement) return;
+  const wrap = field.parentElement.closest(".input-clear-wrap");
+  if (!wrap) return;
+  const hasVal = String(field.value || "").length > 0;
+  wrap.classList.toggle("has-value", hasVal);
+}
+
+function attachClearButtonToField(field) {
+  if (!field || field.type === "hidden") return;
+  const tag = field.tagName;
+  const isTextInput = tag === "TEXTAREA" || (tag === "INPUT" && field.type === "text");
+  if (!isTextInput) return;
+
+  if (field.dataset.clearBtnAttached === "true") {
+    syncInputClearState(field);
+    return;
+  }
+  field.dataset.clearBtnAttached = "true";
+
+  const parent = field.parentNode;
+  if (!parent) return;
+
+  const wrap = document.createElement("div");
+  wrap.className = `input-clear-wrap${tag === "TEXTAREA" ? " is-textarea" : ""}`;
+
+  parent.insertBefore(wrap, field);
+  wrap.appendChild(field);
+
+  const clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "input-clear-btn";
+  clearBtn.textContent = "✕";
+  clearBtn.title = "입력 내용 전체 지우기";
+  clearBtn.setAttribute("aria-label", "입력 내용 전체 지우기");
+
+  clearBtn.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+  });
+
+  clearBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    field.value = "";
+    field.style.height = "";
+    autoResizeField(field);
+    syncInputClearState(field);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    field.focus();
+  });
+
+  wrap.appendChild(clearBtn);
+
+  field.addEventListener("input", () => syncInputClearState(field));
+  field.addEventListener("change", () => syncInputClearState(field));
+  syncInputClearState(field);
+}
+
+function initInputClearButtons() {
+  const fields = document.querySelectorAll("input[type='text'], textarea");
+  fields.forEach(field => attachClearButtonToField(field));
+  requestAnimationFrame(() => {
+    document.querySelectorAll("input[type='text'], textarea").forEach(field => {
+      syncInputClearState(field);
+      autoResizeField(field);
+    });
+  });
+}
+
 /* 인식하기 위에 사건 제목 입력창(#eventTitle) 자동 삽입 */
 function ensureEventTitleInput() {
   let el = document.getElementById("eventTitle");
@@ -272,7 +343,9 @@ function ensureEventTitleInput() {
   box.className = "event-title-box";
   box.innerHTML = `<input type="text" id="eventTitle" class="auto-expand" placeholder="감정이 올라온 사건의 제목을 간략히 적어 보세요" />`;
   rStep.parentNode.insertBefore(box, rStep);
-  return document.getElementById("eventTitle");
+  el = document.getElementById("eventTitle");
+  attachClearButtonToField(el);
+  return el;
 }
 
 /* 수동 줄바꿈(\n)을 그대로 유지하며 줄/문구 단위를 추출 */
@@ -1000,6 +1073,8 @@ function openChipManagerModal(category) {
   requestAnimationFrame(() => {
     autoResizeField(document.getElementById("chipLabelInput"));
     if (isReg) autoResizeField(descInput);
+    syncInputClearState(document.getElementById("chipLabelInput"));
+    syncInputClearState(descInput);
     document.getElementById("chipLabelInput").focus();
   });
 }
@@ -1016,8 +1091,12 @@ function resetChipForm() {
   const descInp = document.getElementById("chipDescInput");
   inp.value = "";
   descInp.value = "";
+  inp.style.height = "";
+  descInp.style.height = "";
   autoResizeField(inp);
   autoResizeField(descInp);
+  syncInputClearState(inp);
+  syncInputClearState(descInp);
 }
 
 function getActiveEmotionProfile() {
@@ -1099,8 +1178,12 @@ function editChipItem(idx, e) {
     descInp.value = "";
   }
 
+  inp.style.height = "";
+  descInp.style.height = "";
   autoResizeField(inp);
   autoResizeField(descInp);
+  syncInputClearState(inp);
+  syncInputClearState(descInp);
   inp.focus();
 }
 
@@ -1271,6 +1354,8 @@ function fillRegStrategyInputsFromText(rawText, autoSaveIfSingle = false) {
   }
   autoResizeField(inp);
   autoResizeField(descInp);
+  syncInputClearState(inp);
+  syncInputClearState(descInp);
 
   if (entries.length > 1) {
     const profile = getActiveEmotionProfile();
@@ -1329,6 +1414,7 @@ async function pasteRegStrategyFromClipboard() {
         if (!fillRegStrategyInputsFromText(text, false)) {
           inp.value = text.trim();
           autoResizeField(inp);
+          syncInputClearState(inp);
           showToast("붙여넣은 내용을 입력창에 채웠습니다.");
         }
         return;
@@ -1776,8 +1862,10 @@ function initAutoExpandFields() {
   ensureEventTitleInput();
   const fields = document.querySelectorAll("textarea.auto-expand, input[type='text'].auto-expand");
   fields.forEach(field => {
+    attachClearButtonToField(field);
     if (field.dataset.autoExpandBound === "true") {
       autoResizeField(field);
+      syncInputClearState(field);
       return;
     }
     field.dataset.autoExpandBound = "true";
@@ -1788,18 +1876,22 @@ function initAutoExpandFields() {
       }
       requestAnimationFrame(() => {
         autoResizeField(field);
+        syncInputClearState(field);
       });
     });
     field.addEventListener("input", () => {
       autoResizeField(field);
+      syncInputClearState(field);
       if (field.id === "chipLabelInput" || field.id === "chipDescInput") {
         handleRegInputChange();
       }
     });
     field.addEventListener("change", () => {
       autoResizeField(field);
+      syncInputClearState(field);
     });
     autoResizeField(field);
+    syncInputClearState(field);
   });
 
   if (!window.__rulerAutoExpandResizeBound) {
@@ -1868,6 +1960,8 @@ function syncGlossaryExtraFieldsUI() {
     requestAnimationFrame(() => {
       autoResizeField(document.getElementById("glossaryDescInput"));
       autoResizeField(document.getElementById("glossaryDetailInput"));
+      syncInputClearState(document.getElementById("glossaryDescInput"));
+      syncInputClearState(document.getElementById("glossaryDetailInput"));
     });
   }
 }
@@ -1892,7 +1986,10 @@ function fillGlossaryFormFields({ term = "", sub = "", desc = "", detail = "" })
   descEl.value = desc;
   detailEl.value = detail;
 
-  [termEl, tagEl, descEl, detailEl].forEach(autoResizeField);
+  [termEl, tagEl, descEl, detailEl].forEach(el => {
+    autoResizeField(el);
+    syncInputClearState(el);
+  });
 }
 
 function parseAndPopulateGlossaryText(rawText) {
@@ -2018,9 +2115,11 @@ function openPasteFallbackModal() {
   document.getElementById("pasteFallbackSub").textContent = "복사한 JSON 또는 용어 설명을 아래에 붙여넣으세요";
   const ta = document.getElementById("pasteFallbackTextarea");
   ta.value = "";
+  ta.style.height = "";
   document.getElementById("pasteFallbackModal").classList.add("open");
   requestAnimationFrame(() => {
     autoResizeField(ta);
+    syncInputClearState(ta);
     ta.focus();
   });
 }
@@ -2056,7 +2155,6 @@ function importGlossaryJSON(event) {
       let updatedCount = 0;
       const baseTs = Date.now();
 
-      /* 배열 뒤에서부터 처리해 앞쪽 항목이 더 최근 타임스탬프를 갖도록 반영 */
       for (let i = incoming.length - 1; i >= 0; i--) {
         const rawItem = incoming[i];
         if (!rawItem || !rawItem.term) continue;
@@ -2109,15 +2207,23 @@ function importGlossaryJSON(event) {
 function openGlossaryModal() {
   expandedGlossaryIds.clear();
   resetGlossaryForm();
+  const searchEl = document.getElementById("glossarySearchInput");
+  if (searchEl) {
+    searchEl.value = "";
+    syncInputClearState(searchEl);
+  }
   renderGlossaryList();
   document.getElementById("glossaryModal").classList.add("open");
   const glossaryBody = document.querySelector("#glossaryModal .modal-body");
   if (glossaryBody) glossaryBody.scrollTop = 0;
   requestAnimationFrame(() => {
-    autoResizeField(document.getElementById("glossaryTermInput"));
-    autoResizeField(document.getElementById("glossaryTagInput"));
-    autoResizeField(document.getElementById("glossaryDescInput"));
-    autoResizeField(document.getElementById("glossaryDetailInput"));
+    ["glossaryTermInput", "glossaryTagInput", "glossaryDescInput", "glossaryDetailInput", "glossarySearchInput"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        autoResizeField(el);
+        syncInputClearState(el);
+      }
+    });
   });
 }
 
@@ -2742,6 +2848,7 @@ function resetFormAfterSave() {
       el.value = "";
       el.style.height = "";
       autoResizeField(el);
+      syncInputClearState(el);
     }
   });
 }
@@ -3062,6 +3169,7 @@ function editEntry(id, e) {
     if (el) {
       el.style.height = "";
       autoResizeField(el);
+      syncInputClearState(el);
     }
   });
 
@@ -3490,6 +3598,7 @@ async function bootstrapRulerApp() {
   renderGlossaryList();
   applyGlossaryBadgesToGuideModal();
   initAutoExpandFields();
+  initInputClearButtons();
   initModalHeaderScrollToTop();
   initModalScrollLock();
   renderUNeedsBadges();
