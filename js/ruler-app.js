@@ -16,6 +16,44 @@ const CELL_H = 72;
 const GAP = 6;
 const VP_PAD = 8;
 
+/* 첨부 감정 카드 기반 유사 감정 매핑 */
+const ATTACHED_EMOTION_CARDS = [
+  "기쁘다", "감사하다", "행복하다", "감동하다", "감격스럽다", "만족하다", "든든하다", "자랑스럽다", "편안하다",
+  "뿌듯하다", "기대하다", "반갑다", "신나다", "재미있다", "당당하다", "평온하다", "사랑스럽다", "설레다",
+  "미안하다", "따뜻하다", "애틋하다", "안도하다", "불안하다", "걱정하다", "혼란스럽다", "긴장하다", "조마조마하다",
+  "놀라다", "당황하다", "두렵다", "무섭다", "초조하다", "당혹스럽다", "무안하다", "부담스럽다", "막막하다",
+  "위축되다", "꺼림칙하다", "찜찜하다", "답답하다", "억울하다", "짜증나다", "불쾌하다", "거슬린다", "언짢다",
+  "화나다", "분하다", "증오하다", "격노하다", "괘씸하다", "밉다", "원망스럽다", "질투하다", "불편하다",
+  "어색하다", "황당하다", "어이없다", "속상하다", "서운하다", "외롭다", "슬프다", "쓸쓸하다", "우울하다",
+  "무기력하다", "무력하다", "후회하다", "좌절하다", "지루하다", "피곤하다", "지친다", "의욕이 없다", "침울하다",
+  "부럽다", "괴롭다", "그리워하다", "실망하다", "자괴감이 든다", "서럽다", "안타깝다", "아쉽다", "허탈하다"
+];
+
+const SPECIFIC_SIMILAR_CARD_MAP = {
+  "거슬리는": ["거슬린다", "짜증나다", "언짢다", "불쾌하다", "불편하다"],
+  "격분한": ["격노하다", "화나다", "분하다", "억울하다", "원망스럽다"],
+  "공황에 빠진": ["두렵다", "무섭다", "긴장하다", "조마조마하다", "당황하다"],
+  "스트레스 받는": ["부담스럽다", "초조하다", "긴장하다", "답답하다", "피곤하다"],
+  "초조한": ["초조하다", "조마조마하다", "불안하다", "긴장하다", "부담스럽다"],
+  "충격받은": ["당혹스럽다", "당황하다", "놀라다", "황당하다", "어이없다"],
+  "놀란": ["놀라다", "당황하다", "당혹스럽다", "황당하다"],
+  "긍정적인": ["기대하다", "든든하다", "만족하다", "편안하다", "기쁘다"],
+  "흥겨운": ["신나다", "재미있다", "반갑다", "기쁘다", "행복하다"],
+  "아주 신나는": ["신나다", "설레다", "기대하다", "기쁘다", "감격스럽다"],
+  "황홀한": ["감격스럽다", "감동하다", "행복하다", "설레다", "만족하다"],
+  "좌절한": ["좌절하다", "허탈하다", "실망하다", "답답하다", "무력하다"],
+  "불안한": ["불안하다", "걱정하다", "조마조마하다", "긴장하다", "막막하다"],
+  "평온한": ["평온하다", "편안하다", "만족하다", "든든하다", "안도하다"],
+  "지친": ["지친다", "피곤하다", "무기력하다", "무력하다", "의욕이 없다"]
+};
+
+const QUADRANT_SIMILAR_CARD_MAP = {
+  red: ["화나다", "분하다", "짜증나다", "억울하다", "불쾌하다", "거슬린다", "언짢다", "불편하다", "답답하다", "불안하다", "긴장하다", "초조하다", "당황하다", "황당하다", "어이없다", "원망스럽다", "괘씸하다"],
+  yellow: ["기쁘다", "행복하다", "신나다", "재미있다", "기대하다", "반갑다", "설레다", "자랑스럽다", "당당하다", "감격스럽다", "감동하다", "만족하다", "든든하다", "놀라다"],
+  blue: ["슬프다", "우울하다", "외롭다", "쓸쓸하다", "서운하다", "속상하다", "실망하다", "좌절하다", "허탈하다", "무기력하다", "무력하다", "지친다", "피곤하다", "의욕이 없다", "침울하다", "막막하다", "위축되다", "미안하다", "후회하다", "자괴감이 든다", "서럽다", "안타깝다", "아쉽다", "그리워하다", "괴롭다"],
+  green: ["평온하다", "편안하다", "만족하다", "든든하다", "감사하다", "따뜻하다", "사랑스럽다", "애틋하다", "안도하다", "부럽다"]
+};
+
 let currentRow = null;
 let currentCol = null;
 let selectedCell = null;
@@ -634,10 +672,47 @@ function applyGlossaryBadgesToGuideModal() {
   renderList("guideRulerList", guideRawTemplates.rulerItems);
 }
 
-/* 100개 모든 감정에 '거슬리는' 설명 스타일(역할·4대 대표 욕구 연결·조치 선택 흐름)을 적용한 감정 설명 생성 */
+/* 첨부 감정 카드 중 선택한 감정과 유사한 감정 목록 반환 */
+function getSimilarAttachedCards(ko, style, specific) {
+  const allowedSet = new Set(ATTACHED_EMOTION_CARDS);
+
+  if (SPECIFIC_SIMILAR_CARD_MAP[ko]) {
+    return SPECIFIC_SIMILAR_CARD_MAP[ko].filter(card => allowedSet.has(card)).slice(0, 5);
+  }
+
+  const pool = QUADRANT_SIMILAR_CARD_MAP[style.quadKey] || QUADRANT_SIMILAR_CARD_MAP.red;
+  const koStem = String(ko || "").replace(/(한|은|는|이|가|된|진|빠진|찬|로운|스러운)$/g, "");
+  const matchedByWord = [];
+  const restPool = [];
+
+  pool.forEach(card => {
+    if (!allowedSet.has(card)) return;
+    const cardStem = card.replace(/(하다|되다|스럽다|롭다|답다|없다|지다|다)$/g, "");
+    if (
+      (koStem.length >= 2 && (card.includes(koStem) || ko.includes(cardStem))) ||
+      (specific && specific.type && specific.type.includes(cardStem))
+    ) {
+      matchedByWord.push(card);
+    } else {
+      restPool.push(card);
+    }
+  });
+
+  const ordered = Array.from(new Set([...matchedByWord, ...restPool]));
+  const offset = (Math.abs(ko.charCodeAt(0) || 0) + Math.abs(style.energyScore * 3 + style.pleasantScore)) % Math.max(1, ordered.length);
+  const rotated = ordered.slice(offset).concat(ordered.slice(0, offset));
+  return rotated.slice(0, 4);
+}
+
+/* 100개 모든 감정에 '거슬리는' 설명 스타일 + 첨부 감정 카드의 유사 감정 반영 */
 function buildGeneralEmotionExplanation(ko, en, style, qBase, specific) {
+  const similarCards = getSimilarAttachedCards(ko, style, specific);
+  const similarText = similarCards.length > 0
+    ? `내 감정 카드 중 이 감정과 결이 비슷한 감정으로는 ‘${similarCards.join(", ")}’ 등이 있습니다.`
+    : "";
+
   if (ko === "거슬리는") {
-    return `감정 설명 : ‘거슬리는’ 감정은 분노나 폭발로 커지기 전에 내 편안함·집중·경계선이 침해되고 있음을 일찍 알려 주는 조기 경보 신호입니다. 사소한 자극이나 기대 어긋남을 초기에 알아차리게 해 주어, 억지로 참거나 크게 다투기 전에 원인을 짚고 호흡을 고르며 필요한 경계나 환경 조정을 차분하게 선택하도록 돕는 긍정적인 역할을 합니다. 특히 존중, 자율, 평온, 집중 같은 대표적인 욕구가 충족되지 않았을 때 ‘거슬리는’ 감정이 들기 쉽습니다. 내 의견이나 노력이 가볍게 다뤄져 존중 욕구가 흔들리거나, 흐름과 선택지가 막혀 자율·집중 욕구가 채워지지 않을 때, 또는 소음이나 변수로 평온 욕구가 깨질 때 마음 한구석에 먼저 신호가 옵니다. 이때 어떤 욕구가 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
+    return `감정 설명 : ‘거슬리는’ 감정은 분노나 폭발로 커지기 전에 내 편안함·집중·경계선이 침해되고 있음을 일찍 알려 주는 조기 경보 신호입니다. ${similarText} 사소한 자극이나 기대 어긋남을 초기에 알아차리게 해 주어, 억지로 참거나 크게 다투기 전에 원인을 짚고 호흡을 고르며 필요한 경계나 환경 조정을 차분하게 선택하도록 돕는 긍정적인 역할을 합니다. 특히 존중, 자율, 평온, 집중 같은 대표적인 욕구가 충족되지 않았을 때 ‘거슬리는’ 감정이 들기 쉽습니다. 내 의견이나 노력이 가볍게 다뤄져 존중 욕구가 흔들리거나, 흐름과 선택지가 막혀 자율·집중 욕구가 채워지지 않을 때, 또는 소음이나 변수로 평온 욕구가 깨질 때 마음 한구석에 먼저 신호가 옵니다. 이때 어떤 욕구가 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
   }
 
   const isPleasant = style.pleasantScore > 0;
@@ -679,7 +754,7 @@ function buildGeneralEmotionExplanation(ko, en, style, qBase, specific) {
     ? String(specific.meaning).replace(/^‘[^’]+’은\(는\)\s*/, "")
     : qBase.meaningSuffix;
 
-  return `감정 설명 : ‘${ko}(${en})’ 감정은 ${rolePhrase} 상태입니다. ${coreMeaning} ${actionPhrase} 긍정적인 역할을 합니다. 특히 ${needInfo.leadNeeds} 같은 대표적인 욕구와 깊이 맞물려 나타나며, ${needInfo.detailNeeds} 이 감정의 결이 더 뚜렷하게 느껴집니다. 이때 어떤 욕구가 충족되고 있는지 혹은 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
+  return `감정 설명 : ‘${ko}(${en})’ 감정은 ${rolePhrase} 상태입니다. ${similarText} ${coreMeaning} ${actionPhrase} 긍정적인 역할을 합니다. 특히 ${needInfo.leadNeeds} 같은 대표적인 욕구와 깊이 맞물려 나타나며, ${needInfo.detailNeeds} 이 감정의 결이 더 뚜렷하게 느껴집니다. 이때 어떤 욕구가 충족되고 있는지 혹은 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
 }
 
 function buildEmotionProfile(r, c) {
