@@ -3,6 +3,13 @@ const GLOSSARY_STORAGE_KEY = "ruler_book_glossary_v1";
 const CUSTOM_CHIPS_KEY = "ruler_custom_chips_v1";
 const REG_DESC_STORAGE_KEY = "ruler_reg_strategy_desc_v1";
 
+/* Supabase 설정 (저장된 기록 전용) */
+const SUPABASE_CONFIG = {
+  url: "https://YOUR_PROJECT_REF.supabase.co",
+  anonKey: "YOUR_SUPABASE_ANON_KEY",
+  recordsTable: "ruler_records"
+};
+
 const IDB_NAME = "RulerAppDB";
 const IDB_VERSION = 1;
 const STORE_RECORDS = "records";
@@ -102,7 +109,7 @@ const SPECIFIC_RELATED_NEEDS_MAP = {
   "긍정적인": ["희망", "효능감", "신뢰", "도전"],
   "흥겨운": ["어울리기", "재미", "놀이", "연결·친밀함"],
   "아주 신나는": ["도전", "창조성", "성취", "재미"],
-  "황홀한": ["충만", "감사", "사랑", "존재감"].filter(Boolean),
+  "황홀한": ["충만", "감사", "사랑", "존재감"],
   "좌절한": ["효능감", "선택", "인정", "회복"],
   "불안한": ["안전", "예측가능성", "안정감", "도움·지지"],
   "평온한": ["평온함", "평화", "여유", "편안함"],
@@ -143,6 +150,122 @@ const idbCache = {
   customChips: {},
   regStrategyDesc: {}
 };
+
+function isSupabaseConfigured() {
+  return (
+    Boolean(SUPABASE_CONFIG.url) &&
+    !SUPABASE_CONFIG.url.includes("YOUR_PROJECT_REF") &&
+    Boolean(SUPABASE_CONFIG.anonKey) &&
+    !SUPABASE_CONFIG.anonKey.includes("YOUR_SUPABASE_ANON_KEY") &&
+    Boolean(SUPABASE_CONFIG.recordsTable)
+  );
+}
+
+function getSupabaseRestUrl(query = "") {
+  const base = SUPABASE_CONFIG.url.replace(/\/+$/, "");
+  return `${base}/rest/v1/${SUPABASE_CONFIG.recordsTable}${query}`;
+}
+
+function getSupabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_CONFIG.anonKey,
+    Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+    "Content-Type": "application/json",
+    ...extra
+  };
+}
+
+function mapRecordToSupabaseRow(rec, idx = 0) {
+  const normalizedId = Number(rec && rec.id ? rec.id : (Date.now() + idx));
+  return {
+    id: normalizedId,
+    date: rec.date || getTodayString(),
+    time_slot: rec.timeSlot || "아침 체크인",
+    event_title: rec.eventTitle || "",
+    emotion: rec.emotion || null,
+    body_signals: Array.isArray(rec.bodySignals) ? rec.bodySignals : [],
+    r_note: rec.rNote || "",
+    u_note: rec.uNote || "",
+    u_needs: Array.isArray(rec.uNeeds) ? rec.uNeeds : [],
+    l_note: rec.lNote || "",
+    exp_strategies: Array.isArray(rec.expStrategies) ? rec.expStrategies : [],
+    e_note: rec.eNote || "",
+    reg_strategies: Array.isArray(rec.regStrategies) ? rec.regStrategies : [],
+    reg_note: rec.regNote || ""
+  };
+}
+
+function mapSupabaseRowToRecord(row) {
+  if (!row || typeof row !== "object") return null;
+  return {
+    id: Number(row.id),
+    date: row.date || getTodayString(),
+    timeSlot: row.time_slot || "아침 체크인",
+    eventTitle: row.event_title || "",
+    emotion: row.emotion || null,
+    bodySignals: Array.isArray(row.body_signals) ? row.body_signals : [],
+    rNote: row.r_note || "",
+    uNote: row.u_note || "",
+    uNeeds: Array.isArray(row.u_needs) ? row.u_needs : [],
+    lNote: row.l_note || "",
+    expStrategies: Array.isArray(row.exp_strategies) ? row.exp_strategies : [],
+    eNote: row.e_note || "",
+    regStrategies: Array.isArray(row.reg_strategies) ? row.reg_strategies : [],
+    regNote: row.reg_note || ""
+  };
+}
+
+async function fetchRecordsFromSupabase() {
+  if (!isSupabaseConfigured()) return null;
+  const res = await fetch(getSupabaseRestUrl("?select=*&order=id.desc"), {
+    method: "GET",
+    headers: getSupabaseHeaders()
+  });
+  if (!res.ok) {
+    throw new Error(`Supabase GET failed: ${res.status}`);
+  }
+  const rows = await res.json();
+  return Array.isArray(rows)
+    ? rows.map(mapSupabaseRowToRecord).filter(Boolean).sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
+    : [];
+}
+
+async function syncRecordsToSupabase(nextRecords, prevRecords = []) {
+  if (!isSupabaseConfigured()) return;
+  const nextList = Array.isArray(nextRecords) ? nextRecords : [];
+  const prevList = Array.isArray(prevRecords) ? prevRecords : [];
+
+  const nextIdSet = new Set(nextList.map(r => String(r && r.id)));
+  const deletedIds = prevList
+    .filter(r => r && r.id !== undefined && r.id !== null && !nextIdSet.has(String(r.id)))
+    .map(r => Number(r.id))
+    .filter(n => Number.isFinite(n));
+
+  if (deletedIds.length > 0) {
+    const idFilter = `in.(${deletedIds.join(",")})`;
+    const delRes = await fetch(getSupabaseRestUrl(`?id=${encodeURIComponent(idFilter)}`), {
+      method: "DELETE",
+      headers: getSupabaseHeaders({ Prefer: "return=minimal" })
+    });
+    if (!delRes.ok) {
+      throw new Error(`Supabase DELETE failed: ${delRes.status}`);
+    }
+  }
+
+  if (nextList.length > 0) {
+    const payload = nextList.map((rec, idx) => mapRecordToSupabaseRow(rec, idx));
+    const upsertRes = await fetch(getSupabaseRestUrl("?on_conflict=id"), {
+      method: "POST",
+      headers: getSupabaseHeaders({
+        Prefer: "resolution=merge-duplicates,return=minimal"
+      }),
+      body: JSON.stringify(payload)
+    });
+    if (!upsertRes.ok) {
+      throw new Error(`Supabase UPSERT failed: ${upsertRes.status}`);
+    }
+  }
+}
 
 function getGlossarySortTimestamp(item) {
   if (!item || typeof item !== "object") return 0;
@@ -314,6 +437,18 @@ async function hydrateFromIndexedDB() {
     idbReplaceAllRecords(idbCache.records);
   } else {
     idbCache.records = [];
+  }
+
+  if (isSupabaseConfigured()) {
+    try {
+      const remoteRecords = await fetchRecordsFromSupabase();
+      if (Array.isArray(remoteRecords)) {
+        idbCache.records = remoteRecords;
+        idbReplaceAllRecords(remoteRecords);
+      }
+    } catch (err) {
+      console.warn("Supabase records load failed, using local cache:", err);
+    }
   }
 
   if (dbGlossary.length > 0) {
@@ -3152,11 +3287,19 @@ function loadRecords() {
 }
 
 function saveRecords(records) {
+  const prevRecords = Array.isArray(idbCache.records) ? [...idbCache.records] : [];
   const nextRecords = Array.isArray(records)
     ? [...records].sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
     : [];
   idbCache.records = nextRecords;
   idbReplaceAllRecords(nextRecords);
+
+  if (isSupabaseConfigured()) {
+    syncRecordsToSupabase(nextRecords, prevRecords).catch(err => {
+      console.error("Supabase records sync error:", err);
+      showToast("Supabase 기록 동기화에 실패했습니다.");
+    });
+  }
 }
 
 function updateRecordEditUI() {
