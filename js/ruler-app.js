@@ -90,6 +90,32 @@ const QUADRANT_SIMILAR_CARD_MAP = {
   green: ["평온하다", "편안하다", "만족하다", "든든하다", "감사하다", "따뜻하다", "사랑스럽다", "애틋하다", "안도하다", "부럽다"]
 };
 
+/* 감정별 관련 욕구 매핑 */
+const SPECIFIC_RELATED_NEEDS_MAP = {
+  "거슬리는": ["존중", "자유·자율성", "평온함", "명확함"],
+  "격분한": ["존중", "공정함", "평화", "수용"],
+  "공황에 빠진": ["안전", "보호", "안정감", "공기"],
+  "스트레스 받는": ["여유", "휴식", "효율성", "명확함"],
+  "초조한": ["예측가능성", "여유", "명확함", "정서적 안정"],
+  "충격받은": ["예측가능성", "안전", "이해", "회복"],
+  "놀란": ["예측가능성", "명확함", "안전", "배움"],
+  "긍정적인": ["희망", "효능감", "신뢰", "도전"],
+  "흥겨운": ["어울리기", "재미", "놀이", "연결·친밀함"],
+  "아주 신나는": ["도전", "창조성", "성취", "재미"],
+  "황홀한": ["충만", "감사", "사랑", "존재감"].filter(Boolean),
+  "좌절한": ["효능감", "선택", "인정", "회복"],
+  "불안한": ["안전", "예측가능성", "안정감", "도움·지지"],
+  "평온한": ["평온함", "평화", "여유", "편안함"],
+  "지친": ["휴식", "잠", "회복", "혼자만의 시간과 공간"]
+};
+
+const QUADRANT_RELATED_NEEDS_MAP = {
+  red: ["존중", "자유·자율성", "평온함", "명확함", "공정함", "여유", "예측가능성", "안전"],
+  yellow: ["성취", "도전", "창조성", "어울리기", "인정", "자신감", "기여", "재미"],
+  blue: ["휴식", "회복", "공감", "위로", "이해", "연결·친밀함", "희망", "수용"],
+  green: ["평온함", "편안함", "감사", "신뢰", "조화", "안정감", "사랑", "배려"]
+};
+
 let currentRow = null;
 let currentCol = null;
 let selectedCell = null;
@@ -740,6 +766,17 @@ function getSimilarAttachedCards(ko, style, specific) {
   return rotated.slice(0, 4);
 }
 
+/* 선택한 감정과 관련된 욕구 목록 반환 */
+function getRelatedNeedsForEmotion(ko, style) {
+  if (SPECIFIC_RELATED_NEEDS_MAP[ko]) {
+    return SPECIFIC_RELATED_NEEDS_MAP[ko].slice(0, 4);
+  }
+  const pool = QUADRANT_RELATED_NEEDS_MAP[style.quadKey] || QUADRANT_RELATED_NEEDS_MAP.red;
+  const offset = (Math.abs(ko.charCodeAt(0) || 0) + Math.abs(style.energyScore + style.pleasantScore * 2)) % Math.max(1, pool.length);
+  const rotated = pool.slice(offset).concat(pool.slice(0, offset));
+  return rotated.slice(0, 4);
+}
+
 /* 100개 모든 감정에 '거슬리는' 설명 스타일 적용 */
 function buildGeneralEmotionExplanation(ko, en, style, qBase, specific) {
   if (ko === "거슬리는") {
@@ -826,6 +863,7 @@ function buildEmotionProfile(r, c) {
     specific
   );
   const similarCards = getSimilarAttachedCards(item.ko, styleWithQuad, specific);
+  const relatedNeeds = getRelatedNeedsForEmotion(item.ko, styleWithQuad);
 
   if (specific) {
     return {
@@ -846,6 +884,7 @@ function buildEmotionProfile(r, c) {
       positiveMsg: formattedPositive,
       generalExplanation,
       similarCards,
+      relatedNeeds,
       body5: specific.body5,
       exp5: specific.exp5 || defaultExp5,
       reg5: specific.reg5
@@ -884,6 +923,7 @@ function buildEmotionProfile(r, c) {
     positiveMsg: formattedPositive,
     generalExplanation,
     similarCards,
+    relatedNeeds,
     body5: qBase.bodyDefault,
     exp5: defaultExp5,
     reg5: qBase.regDefault
@@ -2640,19 +2680,37 @@ function selectQuickRegulation(emotionKo, strategyText) {
   showToast(cleanLabel ? `'${cleanLabel}' 조절 뱃지를 선택했습니다.` : "조절하기 단계로 이동했습니다.");
 }
 
-function renderSimilarEmotionsBadgeBox(similarCards = []) {
-  const list = Array.isArray(similarCards) ? similarCards.filter(Boolean) : [];
-  if (list.length === 0) return "";
+function renderSimilarAndRelatedNeedsBox(similarCards = [], relatedNeeds = []) {
+  const simList = Array.isArray(similarCards) ? similarCards.filter(Boolean) : [];
+  const needList = Array.isArray(relatedNeeds) ? relatedNeeds.filter(Boolean) : [];
+  if (simList.length === 0 && needList.length === 0) return "";
 
-  const badgesHtml = list.map(cardLabel => {
+  const simBadgesHtml = simList.map(cardLabel => {
     const toneClass = CARD_TONE_MAP[cardLabel] || "card-tone-yellow";
     return `<span class="similar-card-badge ${toneClass}">${escapeHTML(cardLabel)}</span>`;
   }).join("");
 
+  const needBadgesHtml = needList.map(needLabel => {
+    const catClass = typeof window.getNeedCategoryClassByLabel === "function"
+      ? window.getNeedCategoryClassByLabel(needLabel)
+      : "need-cat-mint";
+    return `<span class="related-need-badge ${catClass}">${escapeHTML(needLabel)}</span>`;
+  }).join("");
+
   return `
     <div id="modalSimilarEmotionBadges" class="similar-emotions-box">
-      <div class="similar-emotions-label">유사한 감정 (내 감정 카드)</div>
-      <div class="similar-emotions-chips">${badgesHtml}</div>
+      ${simList.length > 0 ? `
+        <div class="similar-emotions-group">
+          <div class="similar-emotions-label">유사한 감정 (내 감정 카드)</div>
+          <div class="similar-emotions-chips">${simBadgesHtml}</div>
+        </div>
+      ` : ""}
+      ${needList.length > 0 ? `
+        <div class="similar-emotions-group">
+          <div class="similar-emotions-label">관련된 욕구</div>
+          <div class="similar-emotions-chips">${needBadgesHtml}</div>
+        </div>
+      ` : ""}
     </div>
   `;
 }
@@ -2702,7 +2760,10 @@ function openEmotionModal(r, c) {
     if (parentBlock) {
       const existingSimBox = parentBlock.querySelector("#modalSimilarEmotionBadges");
       if (existingSimBox) existingSimBox.remove();
-      parentBlock.insertAdjacentHTML("beforeend", renderSimilarEmotionsBadgeBox(info.similarCards));
+      parentBlock.insertAdjacentHTML(
+        "beforeend",
+        renderSimilarAndRelatedNeedsBox(info.similarCards, info.relatedNeeds)
+      );
     }
   }
 
