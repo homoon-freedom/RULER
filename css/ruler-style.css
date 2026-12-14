@@ -1060,7 +1060,6 @@ button.danger {
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
 }
 
-/* 입력창 우측 전체 지우기(x) 버튼 래퍼 및 버튼 스타일 */
 .input-clear-wrap {
   position: relative;
   display: flex;
@@ -1700,6 +1699,71 @@ input[type="text"].auto-expand:focus {
 
 .modal-paragraph:last-child {
   margin-bottom: 0;
+}
+
+/* 2번 설명 하단 유사 감정 뱃지 영역 */
+.similar-emotions-box {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.similar-emotions-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.similar-emotions-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.similar-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.25;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  white-space: nowrap;
+}
+
+.similar-card-badge.card-tone-yellow {
+  background: #fef08a;
+  color: #422006;
+  border-color: #facc15;
+}
+
+.similar-card-badge.card-tone-pink {
+  background: #f5a9c8;
+  color: #ffffff;
+  border-color: #e88db4;
+}
+
+.similar-card-badge.card-tone-purple {
+  background: #cbb6eb;
+  color: #ffffff;
+  border-color: #b79de0;
+}
+
+.similar-card-badge.card-tone-red {
+  background: #f28b82;
+  color: #ffffff;
+  border-color: #e57373;
+}
+
+.similar-card-badge.card-tone-blue {
+  background: #93c5fd;
+  color: #0f172a;
+  border-color: #60a5fa;
 }
 
 .needs-filter-bar {
