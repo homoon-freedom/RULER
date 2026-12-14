@@ -16,7 +16,7 @@ const CELL_H = 72;
 const GAP = 6;
 const VP_PAD = 8;
 
-/* 첨부 감정 카드 기반 유사 감정 매핑 */
+/* 첨부 감정 카드 목록 및 카드 색상 톤 매핑 */
 const ATTACHED_EMOTION_CARDS = [
   "기쁘다", "감사하다", "행복하다", "감동하다", "감격스럽다", "만족하다", "든든하다", "자랑스럽다", "편안하다",
   "뿌듯하다", "기대하다", "반갑다", "신나다", "재미있다", "당당하다", "평온하다", "사랑스럽다", "설레다",
@@ -28,6 +28,42 @@ const ATTACHED_EMOTION_CARDS = [
   "무기력하다", "무력하다", "후회하다", "좌절하다", "지루하다", "피곤하다", "지친다", "의욕이 없다", "침울하다",
   "부럽다", "괴롭다", "그리워하다", "실망하다", "자괴감이 든다", "서럽다", "안타깝다", "아쉽다", "허탈하다"
 ];
+
+const CARD_TONE_MAP = {
+  "기쁘다": "card-tone-yellow", "감사하다": "card-tone-yellow", "행복하다": "card-tone-yellow",
+  "감동하다": "card-tone-yellow", "감격스럽다": "card-tone-yellow", "만족하다": "card-tone-yellow",
+  "든든하다": "card-tone-yellow", "자랑스럽다": "card-tone-yellow", "편안하다": "card-tone-yellow",
+  "뿌듯하다": "card-tone-yellow", "기대하다": "card-tone-yellow", "반갑다": "card-tone-yellow",
+  "신나다": "card-tone-yellow", "재미있다": "card-tone-yellow", "당당하다": "card-tone-yellow",
+  "평온하다": "card-tone-yellow",
+
+  "사랑스럽다": "card-tone-pink", "설레다": "card-tone-pink", "미안하다": "card-tone-pink",
+  "따뜻하다": "card-tone-pink", "애틋하다": "card-tone-pink", "안도하다": "card-tone-pink",
+
+  "불안하다": "card-tone-purple", "걱정하다": "card-tone-purple", "혼란스럽다": "card-tone-purple",
+  "긴장하다": "card-tone-purple", "조마조마하다": "card-tone-purple", "놀라다": "card-tone-purple",
+  "당황하다": "card-tone-purple", "두렵다": "card-tone-purple", "무섭다": "card-tone-purple",
+  "초조하다": "card-tone-purple", "당혹스럽다": "card-tone-purple", "무안하다": "card-tone-purple",
+  "부담스럽다": "card-tone-purple", "막막하다": "card-tone-purple", "위축되다": "card-tone-purple",
+  "꺼림칙하다": "card-tone-purple", "찜찜하다": "card-tone-purple",
+
+  "답답하다": "card-tone-red", "억울하다": "card-tone-red", "짜증나다": "card-tone-red",
+  "불쾌하다": "card-tone-red", "거슬린다": "card-tone-red", "언짢다": "card-tone-red",
+  "화나다": "card-tone-red", "분하다": "card-tone-red", "증오하다": "card-tone-red",
+  "격노하다": "card-tone-red", "괘씸하다": "card-tone-red", "밉다": "card-tone-red",
+  "원망스럽다": "card-tone-red", "질투하다": "card-tone-red", "불편하다": "card-tone-red",
+  "어색하다": "card-tone-red", "황당하다": "card-tone-red", "어이없다": "card-tone-red",
+  "속상하다": "card-tone-red",
+
+  "서운하다": "card-tone-blue", "외롭다": "card-tone-blue", "슬프다": "card-tone-blue",
+  "쓸쓸하다": "card-tone-blue", "우울하다": "card-tone-blue", "무기력하다": "card-tone-blue",
+  "무력하다": "card-tone-blue", "후회하다": "card-tone-blue", "좌절하다": "card-tone-blue",
+  "지루하다": "card-tone-blue", "피곤하다": "card-tone-blue", "지친다": "card-tone-blue",
+  "의욕이 없다": "card-tone-blue", "침울하다": "card-tone-blue", "부럽다": "card-tone-blue",
+  "괴롭다": "card-tone-blue", "그리워하다": "card-tone-blue", "실망하다": "card-tone-blue",
+  "자괴감이 든다": "card-tone-blue", "서럽다": "card-tone-blue", "안타깝다": "card-tone-blue",
+  "아쉽다": "card-tone-blue", "허탈하다": "card-tone-blue"
+};
 
 const SPECIFIC_SIMILAR_CARD_MAP = {
   "거슬리는": ["거슬린다", "짜증나다", "언짢다", "불쾌하다", "불편하다"],
@@ -704,15 +740,10 @@ function getSimilarAttachedCards(ko, style, specific) {
   return rotated.slice(0, 4);
 }
 
-/* 100개 모든 감정에 '거슬리는' 설명 스타일 + 첨부 감정 카드의 유사 감정 반영 */
+/* 100개 모든 감정에 '거슬리는' 설명 스타일 적용 */
 function buildGeneralEmotionExplanation(ko, en, style, qBase, specific) {
-  const similarCards = getSimilarAttachedCards(ko, style, specific);
-  const similarText = similarCards.length > 0
-    ? `내 감정 카드 중 이 감정과 결이 비슷한 감정으로는 ‘${similarCards.join(", ")}’ 등이 있습니다.`
-    : "";
-
   if (ko === "거슬리는") {
-    return `감정 설명 : ‘거슬리는’ 감정은 분노나 폭발로 커지기 전에 내 편안함·집중·경계선이 침해되고 있음을 일찍 알려 주는 조기 경보 신호입니다. ${similarText} 사소한 자극이나 기대 어긋남을 초기에 알아차리게 해 주어, 억지로 참거나 크게 다투기 전에 원인을 짚고 호흡을 고르며 필요한 경계나 환경 조정을 차분하게 선택하도록 돕는 긍정적인 역할을 합니다. 특히 존중, 자율, 평온, 집중 같은 대표적인 욕구가 충족되지 않았을 때 ‘거슬리는’ 감정이 들기 쉽습니다. 내 의견이나 노력이 가볍게 다뤄져 존중 욕구가 흔들리거나, 흐름과 선택지가 막혀 자율·집중 욕구가 채워지지 않을 때, 또는 소음이나 변수로 평온 욕구가 깨질 때 마음 한구석에 먼저 신호가 옵니다. 이때 어떤 욕구가 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
+    return `감정 설명 : ‘거슬리는’ 감정은 분노나 폭발로 커지기 전에 내 편안함·집중·경계선이 침해되고 있음을 일찍 알려 주는 조기 경보 신호입니다. 사소한 자극이나 기대 어긋남을 초기에 알아차리게 해 주어, 억지로 참거나 크게 다투기 전에 원인을 짚고 호흡을 고르며 필요한 경계나 환경 조정을 차분하게 선택하도록 돕는 긍정적인 역할을 합니다. 특히 존중, 자율, 평온, 집중 같은 대표적인 욕구가 충족되지 않았을 때 ‘거슬리는’ 감정이 들기 쉽습니다. 내 의견이나 노력이 가볍게 다뤄져 존중 욕구가 흔들리거나, 흐름과 선택지가 막혀 자율·집중 욕구가 채워지지 않을 때, 또는 소음이나 변수로 평온 욕구가 깨질 때 마음 한구석에 먼저 신호가 옵니다. 이때 어떤 욕구가 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
   }
 
   const isPleasant = style.pleasantScore > 0;
@@ -754,7 +785,7 @@ function buildGeneralEmotionExplanation(ko, en, style, qBase, specific) {
     ? String(specific.meaning).replace(/^‘[^’]+’은\(는\)\s*/, "")
     : qBase.meaningSuffix;
 
-  return `감정 설명 : ‘${ko}(${en})’ 감정은 ${rolePhrase} 상태입니다. ${similarText} ${coreMeaning} ${actionPhrase} 긍정적인 역할을 합니다. 특히 ${needInfo.leadNeeds} 같은 대표적인 욕구와 깊이 맞물려 나타나며, ${needInfo.detailNeeds} 이 감정의 결이 더 뚜렷하게 느껴집니다. 이때 어떤 욕구가 충족되고 있는지 혹은 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
+  return `감정 설명 : ‘${ko}(${en})’ 감정은 ${rolePhrase} 상태입니다. ${coreMeaning} ${actionPhrase} 긍정적인 역할을 합니다. 특히 ${needInfo.leadNeeds} 같은 대표적인 욕구와 깊이 맞물려 나타나며, ${needInfo.detailNeeds} 이 감정의 결이 더 뚜렷하게 느껴집니다. 이때 어떤 욕구가 충족되고 있는지 혹은 비어 있는지 짚어 보면 불필요한 마찰을 줄이고 지금 나에게 필요한 조치를 분명히 선택할 수 있습니다.`;
 }
 
 function buildEmotionProfile(r, c) {
@@ -786,13 +817,15 @@ function buildEmotionProfile(r, c) {
     ? String(rawPositive || "").trim()
     : `이 감정이 말하고자 하는 긍정적 요소 : ${String(rawPositive || "").trim()}`;
 
+  const styleWithQuad = { ...style, quadKey };
   const generalExplanation = buildGeneralEmotionExplanation(
     item.ko,
     item.en,
-    { ...style, quadKey },
+    styleWithQuad,
     qBase,
     specific
   );
+  const similarCards = getSimilarAttachedCards(item.ko, styleWithQuad, specific);
 
   if (specific) {
     return {
@@ -812,6 +845,7 @@ function buildEmotionProfile(r, c) {
       trapAndTip: `유의점 & 팁 : ${specific.trapAndTip}`,
       positiveMsg: formattedPositive,
       generalExplanation,
+      similarCards,
       body5: specific.body5,
       exp5: specific.exp5 || defaultExp5,
       reg5: specific.reg5
@@ -849,6 +883,7 @@ function buildEmotionProfile(r, c) {
     trapAndTip,
     positiveMsg: formattedPositive,
     generalExplanation,
+    similarCards,
     body5: qBase.bodyDefault,
     exp5: defaultExp5,
     reg5: qBase.regDefault
@@ -2605,6 +2640,23 @@ function selectQuickRegulation(emotionKo, strategyText) {
   showToast(cleanLabel ? `'${cleanLabel}' 조절 뱃지를 선택했습니다.` : "조절하기 단계로 이동했습니다.");
 }
 
+function renderSimilarEmotionsBadgeBox(similarCards = []) {
+  const list = Array.isArray(similarCards) ? similarCards.filter(Boolean) : [];
+  if (list.length === 0) return "";
+
+  const badgesHtml = list.map(cardLabel => {
+    const toneClass = CARD_TONE_MAP[cardLabel] || "card-tone-yellow";
+    return `<span class="similar-card-badge ${toneClass}">${escapeHTML(cardLabel)}</span>`;
+  }).join("");
+
+  return `
+    <div id="modalSimilarEmotionBadges" class="similar-emotions-box">
+      <div class="similar-emotions-label">유사한 감정 (내 감정 카드)</div>
+      <div class="similar-emotions-chips">${badgesHtml}</div>
+    </div>
+  `;
+}
+
 function openEmotionModal(r, c) {
   const info = buildEmotionProfile(r, c);
   lastModalData = info;
@@ -2644,6 +2696,13 @@ function openEmotionModal(r, c) {
     }
     if (genEl) {
       genEl.innerHTML = renderEmotionModalParagraphHtml(info.generalExplanation, "emotionModal");
+    }
+
+    const parentBlock = posEl.closest(".modal-block");
+    if (parentBlock) {
+      const existingSimBox = parentBlock.querySelector("#modalSimilarEmotionBadges");
+      if (existingSimBox) existingSimBox.remove();
+      parentBlock.insertAdjacentHTML("beforeend", renderSimilarEmotionsBadgeBox(info.similarCards));
     }
   }
 
